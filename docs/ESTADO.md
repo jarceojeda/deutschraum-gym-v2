@@ -1,6 +1,8 @@
 # ESTADO · Deutschraum Gym v2
 **Siguiente tarea: T2 (piezas de preposiciones).** T0 y T1 hechas.
 
+Decisión de Jorge (2026-12-05): `wortschatz` se queda en el repo público tal cual.
+
 Decisiones: PWA estática en GitHub Pages (repo público); sin Cloudflare/Netlify por ahora; sin APK; progreso en IndexedDB; datos por tema bajo demanda; piloto = preposiciones (T2–T3), luego orden de la oración (T4–T5).
 
 ## T0 · Esqueleto PWA + CI + publicación — HECHA y verificada en el Pixel
@@ -49,5 +51,4 @@ Decisiones: PWA estática en GitHub Pages (repo público); sin Cloudflare/Netlif
 
 ## Pendiente de Jorge
 - Fusionar el PR de T1 (no cambia nada visible en la app: sigue mostrando «Hallo!»).
-- Decidir si `wortschatz.json` (palabras de una hoja de terceros + vocabulario de tus clases) puede vivir en el repo público tal cual, o prefieres quitarlo.
 - Siguiente: pedir T2 en una sesión nueva.
