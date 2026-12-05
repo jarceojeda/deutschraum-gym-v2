@@ -1,5 +1,5 @@
 // Auditoría de UX/accesibilidad en Chromium real a 390×844 (móvil, una mano), en claro y oscuro y con movimiento reducido.
-// Recorre inicio → lección → práctica (sin responder, tras fallo, tras acierto) → resumen → Sprint → Mi progreso y comprueba, en CADA pantalla:
+// Recorre (T4: también Orden: lección, Clasificar y Mover inicio) inicio → lección → práctica (sin responder, tras fallo, tras acierto) → resumen → Sprint → Mi progreso y comprueba, en CADA pantalla:
 //   · objetivos táctiles ≥ 48×48 px y sin solaparse · contraste de TODO el texto ≥ 4,5:1 (3:1 si es grande) · tamaño de letra ≥ 14 px
 //   · lang="de" en todo el texto alemán (html lang="es") · sin desbordamiento horizontal · acción principal visible sin desplazarse
 //   · con prefers-reduced-motion: ninguna animación ni transición.
@@ -54,7 +54,7 @@ function auditarPantalla({ reducido }) {
   }
   // 3) idioma
   if (document.documentElement.lang !== 'es') hallazgos.push('html sin lang="es"');
-  for (const el of document.querySelectorAll('.de, .frase, button.opcion, .hueco.ok, .hueco.mal')) {
+  for (const el of document.querySelectorAll('.de, .frase, button.opcion:not([lang="es"]), .hueco.ok, .hueco.mal')) {
     if (visible(el) && !el.closest('[lang="de"]')) hallazgos.push(`texto alemán sin lang="de": ${id(el)}`);
   }
   // 4) desbordamiento y acción principal visible
@@ -119,6 +119,32 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
   await p.click('#ver-progreso'); await p.waitForSelector('#dominadas'); await mirar('progreso');
   await p.setInputFiles('#archivo-copia', { name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
   await p.waitForSelector('#confirmar-restaurar'); await mirar('progreso-confirmar-restaurar');
+  // T4: Orden de la oración — lección, Clasificar (pregunta, acierto, fallo), resumen y Mover inicio (pregunta, fallo, acierto, resumen)
+  await p.goto(base); await p.waitForSelector('body[data-listo="1"]'); await p.waitForSelector('#orden-clasificar');
+  await mirar('inicio-con-orden');
+  await p.click('#orden-clasificar'); await p.waitForSelector('#a-practicar-orden'); await mirar('orden-leccion');
+  await p.click('#a-practicar-orden'); await p.waitForSelector('button.opcion'); await mirar('orden-clasificar-pregunta');
+  let oFallo = false, oAcierto = false;
+  for (let i = 0; i < 40 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'orden-clasificar'; i++) {
+    // fallo y acierto alternados: 1.º un fallo (siempre «Al final» o «2.ª» al revés de lo que toca, probando ambos botones), luego aciertos
+    const botones = await p.$$eval('button.opcion', (bs) => bs.map((x) => x.dataset.opcion)); if (!botones.length) break;
+    await p.click(`[data-opcion="${botones[i % 2]}"]`); await p.waitForSelector('#siguiente');
+    const fallo = await p.$('.panel.fallo');
+    if (fallo && !oFallo) { oFallo = true; await mirar('orden-clasificar-fallo'); } else if (!fallo && !oAcierto) { oAcierto = true; await mirar('orden-clasificar-acierto'); }
+    await p.click('#siguiente');
+  }
+  await p.waitForSelector('#resultado'); await mirar('orden-resumen');
+  await p.click('#inicio'); await p.waitForSelector('#orden-mover'); await p.click('#orden-mover'); await p.waitForSelector('button.opcion'); await mirar('orden-mover-pregunta');
+  let mFallo = false, mAcierto = false;
+  for (let i = 0; i < 40 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'orden-mover'; i++) {
+    const botones = await p.$$eval('button.opcion', (bs) => bs.map((x) => x.dataset.opcion)); if (!botones.length) break;
+    await p.click(`[data-opcion="${botones[i % 3]}"]`); await p.waitForSelector('#siguiente');
+    const fallo = await p.$('.panel.fallo');
+    if (fallo && !mFallo) { mFallo = true; await mirar('orden-mover-fallo'); } else if (!fallo && !mAcierto) { mAcierto = true; await mirar('orden-mover-acierto'); }
+    await p.click('#siguiente');
+  }
+  await p.waitForSelector('#resultado'); await mirar('orden-mover-resumen');
+  if (!oFallo || !mFallo) { console.log('  ✖ no se pudo provocar un fallo en Orden'); total++; }
   if (!sFallo) { console.log('  ✖ no se pudo provocar un fallo en el Sprint'); total++; }
   if (!vistoFallo) { console.log('  ✖ no se pudo provocar un fallo para auditar el feedback'); total++; }
   if (errs.length) { console.log('  ✖ errores de consola/página: ' + errs[0]); total++; }

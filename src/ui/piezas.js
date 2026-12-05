@@ -9,13 +9,14 @@ import { TAM_SPRINT, segundos, resumenSprint } from '../piezas/sprint.js';
 import { crearSprint } from './sprint.js';
 import { crearProgreso } from './progreso.js';
 import { icono, anatomia, anillo, confeti } from './visual.js';
+import { crearOrden } from './orden.js';
 import { mensajeResultado } from '../piezas/formato.js';
 
 export const TAM_SERIE = 10;
 const CLAVE_MOTOR = 'dg.piezas';
 const CLAVE_LECCION = 'piezas:leccion-vista';
 
-export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.now(), semilla, historial = true, descargar, recargar }) {
+export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.now(), semilla, historial = true, descargar, recargar, cargarOrden }) {
   const doc = raiz.ownerDocument, win = doc.defaultView, h = crearH(doc);
   const storage = await crearAlmacenMotor(almacen);
   const motor = createEngine({
@@ -26,10 +27,12 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
   const ctx = { feedback: datos.feedback, decision: datos.decision, usos: datos.usos };
   let sesion = null, modo = 'practica', racha = 0, esperando = false, leccionVista = !!(await almacen.get(CLAVE_LECCION));
   const api = { motor, pantalla: 'inicio' };
+  const alMostrarFns = [];   // otros modos (Orden) se enteran de que se cambió de pantalla para cerrar su sesión
 
   // ---------- historial: el botón «atrás» del móvil vuelve a la pantalla anterior en vez de cerrar la app ----------
   const mostrar = (nombre, fn, { empujar = true } = {}) => {
     if (sesion && nombre !== 'practica' && nombre !== 'sprint') { sesion.finish(); sesion = null; }
+    alMostrarFns.forEach((f) => f(nombre));
     api.pantalla = nombre;
     if (historial && empujar && nombre !== 'inicio') win.history.pushState({ p: nombre }, '');
     raiz.replaceChildren(); raiz.dataset.pantalla = nombre; fn();
@@ -52,6 +55,14 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
           h('p', { class: 'dato', id: 'progreso', role: 'status' }, st.answered ? `Llevas ${st.answered} respuestas, ${st.correct} acertadas.` : 'Aún no has practicado. Una serie dura 2–3 minutos.'),
           boton(leccionVista ? `Practicar ${TAM_SERIE} piezas` : 'Empezar (primero, la lección de 30 s)', () => (leccionVista ? practica() : leccion({ primera: true })), 'primario', { id: 'practicar' }),
           boton('Ver la lección (30 s)', () => leccion({ primera: false }), 'secundario', { id: 'ver-leccion' }),
+        ),
+        h('section', { class: 'tarjeta tema orden', 'aria-labelledby': 't-orden' },
+          h('h2', { id: 't-orden' }, icono(h, 'orden'), 'Orden de la oración'),
+          h('p', {}, '¿El verbo va 2.º o al final? ', h('span', { lang: 'de', class: 'de' }, 'Heute fahre ich…'), ' / ', h('span', { lang: 'de', class: 'de' }, 'weil ich müde bin'), '.'),
+          boton('Clasificar: ¿2.º o al final?', () => orden.abrir('clasificar'), 'primario', { id: 'orden-clasificar' }),
+          boton('Mover inicio: la misma frase', () => orden.abrir('mover'), 'primario', { id: 'orden-mover' }),
+          boton('Ver la lección (30 s)', () => orden.abrir('clasificar', { soloLeccion: true }), 'secundario', { id: 'orden-leccion' }),
+          h('p', { id: 'orden-estado', class: 'dato', role: 'status' }),
         ),
         h('section', { class: 'tarjeta tema sprint', 'aria-labelledby': 't-sprint' },
           h('h2', { id: 't-sprint' }, icono(h, 'sprint'), 'Sprint · velocidad'),
@@ -199,8 +210,10 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
   // Contexto compartido con las pantallas de Sprint y Progreso (cada una en su archivo).
   const app = { h, raiz, doc, win, boton, mostrar, inicio, motor, datos, porId, almacen, storage, ahora, descargar, recargar, empezarSprint, progreso: () => progreso.pantalla() };
   Object.defineProperty(app, 'pantalla', { get: () => api.pantalla, set: (v) => { api.pantalla = v; } });
-  const sprint = crearSprint(app), progreso = crearProgreso(app);
+  app.cargarOrden = cargarOrden || (() => Promise.reject(new Error('sin cargador de orden'))); app.semilla = semilla; app.alMostrar = (f) => alMostrarFns.push(f);
+  const sprint = crearSprint(app), progreso = crearProgreso(app), orden = crearOrden(app);
 
+  Object.defineProperty(api, 'ultimoOrden', { get: () => app.ultimoOrden });
   inicio({ empujar: false });
-  return Object.assign(api, { inicio, leccion, practica, empezarSprint, storage });
+  return Object.assign(api, { inicio, leccion, practica, empezarSprint, storage, orden });
 }

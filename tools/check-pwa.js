@@ -52,6 +52,17 @@ for (const prefijo of ['/', '/deutschraum-gym-v2/']) {
   ok(Array.isArray(hist) && hist.length === 1 && hist[0].n === 20, 'el historial del Sprint quedó en IndexedDB');
   await p.click('#ver-progreso'); await p.waitForSelector('#tiempos');
   ok(/\d,\d s/.test(await p.textContent('[data-tema="todas"] dd')), 'Mi progreso muestra el tiempo medio por tema');
+  // T4: Orden de la oración SIN RED: el tema se descarga bajo demanda desde la caché; Clasificar y Mover inicio escriben tiempos en IndexedDB
+  ok(['ejercicios-clasificar', 'ejercicios-mover', 'feedback', 'decision', 'leccion'].every(f => cache.urls.some(u => u.endsWith(`/content/orden/${f}.json`))), 'el tema «orden» está en el precache');
+  await p.goto(base); await p.waitForSelector('body[data-listo="1"]');
+  await p.click('#orden-clasificar'); await p.click('#a-practicar-orden');
+  for (let i = 0; i < 40; i++) { await p.waitForSelector('button.opcion, #resultado'); if (await p.$('#resultado')) break; await p.click('button.opcion'); await p.waitForSelector('#siguiente'); await p.click('#siguiente'); }
+  await p.waitForSelector('#resultado'); ok(/de \d+ a la primera/.test(await p.textContent('#resultado')), 'SIN RED: una serie de Clasificar termina: ' + await p.textContent('#resultado'));
+  await p.click('#inicio'); await p.click('#orden-mover');
+  for (let i = 0; i < 40 && !(await p.$('#resultado')); i++) { await p.waitForSelector('button.opcion, #resultado'); if (await p.$('#resultado')) break; await p.click('button.opcion'); await p.waitForSelector('#siguiente'); await p.click('#siguiente'); }
+  await p.waitForSelector('#resultado'); ok(/a la primera/.test(await p.textContent('#resultado')), 'SIN RED: una serie de Mover inicio (3 frases) termina');
+  const ord = await p.evaluate(() => new Promise(r => { const q = indexedDB.open('deutschraum-gym'); q.onsuccess = () => { const tx = q.result.transaction('kv'), t = tx.objectStore('kv'), a = t.get('motor:dg.orden-clasificar'), b = t.get('motor:dg.orden-mover'); tx.oncomplete = () => r([a.result, b.result].map((x) => { const j = JSON.parse(x); return { n: j.stats.answered, conTiempo: Object.values(j.items).filter((i) => i.lt && i.lt.n > 0).length }; })); }; }));
+  ok(ord[0].n >= 10 && ord[0].conTiempo > 0 && ord[1].n >= 6 && ord[1].conTiempo > 0, 'los tiempos de Orden quedaron en IndexedDB (Chromium real): ' + JSON.stringify(ord));
   ok(errs.length === 0, 'sin errores de página' + (errs.length ? ': ' + errs[0] : ''));
   await ctx.close(); srv.close();
 }
