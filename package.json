@@ -7,10 +7,16 @@
   "scripts": {
     "build": "node tools/build-site.js",
     "test": "node --test --test-concurrency=1 \"tests/*.test.js\"",
+    "test:rapido": "node --test --test-concurrency=1 --test-skip-pattern=SIM \"tests/*.test.js\"",
+    "validar": "node --test --test-concurrency=1 tests/esquemas.test.js tests/contenido.test.js",
+    "migrar": "node tools/migrar-v1.js",
+    "sim": "node sim/simulate.js",
     "check-pwa": "node tools/check-pwa.js"
   },
   "devDependencies": {
     "fake-indexeddb": "^6.2.9"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

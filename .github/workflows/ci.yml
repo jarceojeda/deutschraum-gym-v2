@@ -11,7 +11,9 @@ jobs:
         with: { node-version: 22, cache: npm }
       - name: Instalar
         run: npm ci
-      - name: Pruebas
+      - name: Validar contenido (esquemas + todo content/)
+        run: npm run validar
+      - name: Pruebas (motor, simulaciones, contenido, storage, sitio)
         run: npm test
       - name: El sitio se construye
         run: npm run build

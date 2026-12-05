@@ -1,0 +1,230 @@
+// Validadores de los esquemas de contenido de DISENO §4 (chunk, frame, orden, decision, leccion, feedback).
+// Cada validador recibe UN ítem y devuelve una lista de errores {code, id, campo?, msg}; vacía = válido.
+// `validarArchivo` valida la envoltura {kind, version, tema, items} y cada ítem. Detalle en docs/ESQUEMAS.md.
+
+export const NIVELES = ['A1', 'A2', 'B1'];
+export const CASOS = ['Nom', 'Akk', 'Dat', 'Gen'];
+export const GENEROS = ['m', 'f', 'n', 'pl'];
+export const JERGA_PROHIBIDA = ['MEMORY', 'Satzklammer', 'trigger'];
+export const MAX_PALABRAS_LECCION = 90; // ≈ 30 s de lectura (texto + analogía)
+export const MAX_FRASES_LECCION = 4;
+export const CONJUNCIONES_SUB = [
+  'weil', 'dass', 'ob', 'wenn', 'obwohl', 'obgleich', 'damit', 'bevor', 'nachdem', 'falls', 'sobald', 'sooft',
+  'sodass', 'indem', 'ehe', 'solange', 'seitdem',
+];
+// También son preposiciones («seit Montag», «bis Freitag», «während des Films», «als Lehrer»): sólo cuentan como
+// conjunción si les sigue un sujeto pronominal («als ich jung war»).
+export const CONJUNCIONES_AMBIGUAS = ['als', 'bis', 'seit', 'während'];
+export const SUJETOS = ['ich', 'du', 'er', 'sie', 'es', 'wir', 'ihr', 'man'];
+
+const RE_ID = /^[a-z0-9][a-z0-9_.:-]*$/;
+const err = (code, id, msg, campo) => ({ code, id: id ?? null, ...(campo ? { campo } : {}), msg });
+const esTexto = (v) => typeof v === 'string';
+const palabras = (s) => s.replace(/[.!?,;:]/g, ' ').split(/\s+/).filter(Boolean);
+const nfc = (s) => s.normalize('NFC');
+const lineas = (s) => s.split('\n').length;
+
+// Recorre todas las cadenas de un valor (para NFC y jerga).
+function* cadenas(v) {
+  if (typeof v === 'string') yield v;
+  else if (Array.isArray(v)) for (const x of v) yield* cadenas(x);
+  else if (v && typeof v === 'object') for (const x of Object.values(v)) yield* cadenas(x);
+}
+
+// ---------- comprobaciones comunes ----------
+function comunes(it, errs) {
+  if (!it || typeof it !== 'object' || Array.isArray(it)) { errs.push(err('item-invalido', null, 'el ítem no es un objeto')); return false; }
+  if (!esTexto(it.id) || !it.id) errs.push(err('campo-faltante', null, 'falta id', 'id'));
+  else if (!RE_ID.test(it.id)) errs.push(err('id-invalido', it.id, 'el id sólo admite a-z, 0-9, _ . : -', 'id'));
+  for (const s of cadenas(it)) if (s !== nfc(s)) { errs.push(err('no-nfc', it.id, 'texto fuera de NFC (diéresis en riesgo)')); break; }
+  return true;
+}
+function requerido(it, campo, tipo, errs) {
+  const v = it[campo];
+  if (v === undefined || v === null) { errs.push(err('campo-faltante', it.id, `falta «${campo}»`, campo)); return false; }
+  if (tipo === 'texto') {
+    if (!esTexto(v)) { errs.push(err('tipo-invalido', it.id, `«${campo}» debe ser texto`, campo)); return false; }
+    if (!v.trim()) { errs.push(err('campo-vacio', it.id, `«${campo}» está vacío`, campo)); return false; }
+  } else if (tipo === 'array' && !Array.isArray(v)) { errs.push(err('tipo-invalido', it.id, `«${campo}» debe ser una lista`, campo)); return false; }
+  return true;
+}
+function enumerado(it, campo, valores, errs, obligatorio = true) {
+  if (it[campo] === undefined && !obligatorio) return;
+  if (it[campo] === undefined) { errs.push(err('campo-faltante', it.id, `falta «${campo}»`, campo)); return; }
+  if (!valores.includes(it[campo])) errs.push(err('valor-invalido', it.id, `«${campo}» debe ser uno de ${valores.join(', ')}`, campo));
+}
+function sinJerga(it, textos, errs) {
+  for (const t of textos) {
+    if (!esTexto(t)) continue;
+    const j = JERGA_PROHIBIDA.find((w) => new RegExp(`(^|[^\\p{L}])${w}([^\\p{L}]|$)`, 'iu').test(t));
+    if (j) { errs.push(err('jerga', it.id, `jerga heredada: «${j}»`)); return; }
+  }
+}
+function ejemplosDeEs(it, campo, errs, { min = 1, max = 99 } = {}) {
+  const l = it[campo];
+  if (!Array.isArray(l) || l.length < min) { errs.push(err('sin-ejemplos', it.id, `«${campo}» necesita al menos ${min} ejemplo(s) {de, es}`, campo)); return; }
+  if (l.length > max) errs.push(err('demasiados-ejemplos', it.id, `«${campo}» admite como máximo ${max}`, campo));
+  for (const e of l) {
+    if (!e || !esTexto(e.de) || !e.de.trim() || !esTexto(e.es) || !e.es.trim()) { errs.push(err('campo-faltante', it.id, `cada ejemplo necesita «de» y «es»`, campo)); return; }
+  }
+}
+function tagsOk(it, errs) {
+  if (it.tags === undefined) { errs.push(err('campo-faltante', it.id, 'falta «tags»', 'tags')); return; }
+  if (!Array.isArray(it.tags) || it.tags.some((t) => !esTexto(t) || !t)) { errs.push(err('tipo-invalido', it.id, '«tags» debe ser una lista de textos', 'tags')); return; }
+  if (new Set(it.tags).size !== it.tags.length) errs.push(err('tags-repetidos', it.id, '«tags» tiene repetidos', 'tags'));
+}
+
+// ---------- chunk: {id, de, es, prep, caso, genero?, nivel, tags[]} ----------
+export function validarChunk(it) {
+  const errs = []; if (!comunes(it, errs)) return errs;
+  const okDe = requerido(it, 'de', 'texto', errs), okEs = requerido(it, 'es', 'texto', errs), okPrep = requerido(it, 'prep', 'texto', errs);
+  enumerado(it, 'caso', ['Akk', 'Dat', 'Gen'], errs); enumerado(it, 'genero', GENEROS, errs, false); enumerado(it, 'nivel', NIVELES, errs);
+  tagsOk(it, errs);
+  if (okDe) {
+    if (it.de.includes('___')) errs.push(err('hueco-en-pieza', it.id, 'la pieza es completa, sin hueco', 'de'));
+    if (/[.!?,;:]$/.test(it.de.trim())) errs.push(err('pieza-con-puntuacion', it.id, 'la pieza no lleva puntuación final', 'de'));
+    if (okPrep && nfc(it.de).split(/\s+/)[0].toLowerCase() !== nfc(it.prep).toLowerCase()) errs.push(err('pieza-sin-prep', it.id, `la pieza debe empezar por la preposición «${it.prep}»`, 'de'));
+  }
+  void okEs;
+  return errs;
+}
+
+// ---------- frame (molde): {id, plantilla, huecos[{respuesta, es, distractores?}], caso, nota, nivel} ----------
+export function validarFrame(it) {
+  const errs = []; if (!comunes(it, errs)) return errs;
+  if (requerido(it, 'plantilla', 'texto', errs) && (it.plantilla.match(/___/g) || []).length !== 1) errs.push(err('plantilla-hueco-invalido', it.id, 'la plantilla lleva exactamente un hueco «___»', 'plantilla'));
+  enumerado(it, 'caso', [...CASOS, 'mixto'], errs); enumerado(it, 'nivel', NIVELES, errs);
+  if (requerido(it, 'nota', 'texto', errs)) {
+    if (lineas(it.nota) > 3) errs.push(err('mas-de-3-lineas', it.id, 'la nota ocupa más de 3 líneas', 'nota'));
+    sinJerga(it, [it.nota], errs);
+  }
+  if (requerido(it, 'huecos', 'array', errs)) {
+    if (it.huecos.length < 2) errs.push(err('pocos-huecos', it.id, 'un molde necesita al menos 2 huecos distintos', 'huecos'));
+    const vistos = new Set();
+    for (const h of it.huecos) {
+      if (!h || !esTexto(h.respuesta) || !h.respuesta.trim() || !esTexto(h.es) || !h.es.trim()) { errs.push(err('campo-faltante', it.id, 'cada hueco necesita «respuesta» y «es»', 'huecos')); continue; }
+      if (vistos.has(h.respuesta)) errs.push(err('hueco-repetido', it.id, `hueco repetido: «${h.respuesta}»`, 'huecos')); vistos.add(h.respuesta);
+      if (h.distractores !== undefined && (!Array.isArray(h.distractores) || h.distractores.some((d) => !esTexto(d)))) errs.push(err('tipo-invalido', it.id, '«distractores» debe ser una lista de textos', 'huecos'));
+      else if ((h.distractores || []).includes(h.respuesta)) errs.push(err('distractor-es-respuesta', it.id, `el distractor repite la respuesta «${h.respuesta}»`, 'huecos'));
+    }
+  }
+  return errs;
+}
+
+// ---------- orden: {id, frase, tipo, inicios[], verbo_pos, nivel} ----------
+export function validarOrden(it) {
+  const errs = []; if (!comunes(it, errs)) return errs;
+  const okFrase = requerido(it, 'frase', 'texto', errs);
+  enumerado(it, 'tipo', ['principal', 'subordinada'], errs); enumerado(it, 'nivel', NIVELES, errs);
+  const okInicios = requerido(it, 'inicios', 'array', errs);
+  if (!okFrase) return errs;
+  const pal = palabras(it.frase), n = pal.length, principal = it.tipo === 'principal', sub = it.tipo === 'subordinada';
+  if (principal && !/[.!?]$/.test(it.frase.trim())) errs.push(err('frase-sin-punto-final', it.id, 'una oración principal termina en . ? o !', 'frase'));
+  const w0 = pal[0]?.toLowerCase(), w1 = pal[1]?.toLowerCase();
+  if (sub && !(CONJUNCIONES_SUB.includes(w0) || (CONJUNCIONES_AMBIGUAS.includes(w0) && SUJETOS.includes(w1)))) errs.push(err('subordinada-sin-conjuncion', it.id, 'la subordinada empieza por conjunción (weil, dass, ob…)', 'frase'));
+  if (okInicios) {
+    const min = principal ? 3 : 0;
+    if (it.inicios.length < min || it.inicios.length > 5) errs.push(err('inicios-fuera-de-rango', it.id, `«inicios» debe tener entre ${min} y 5 elementos`, 'inicios'));
+    const minus = it.inicios.map((x) => (esTexto(x) ? x.toLowerCase() : ''));
+    if (new Set(minus).size !== minus.length) errs.push(err('inicios-repetidos', it.id, '«inicios» tiene repetidos', 'inicios'));
+    const f = ` ${palabras(it.frase.toLowerCase()).join(' ')} `;
+    for (const x of it.inicios) {
+      if (!esTexto(x) || !x.trim()) { errs.push(err('campo-vacio', it.id, 'inicio vacío', 'inicios')); continue; }
+      if (!f.includes(` ${palabras(x.toLowerCase()).join(' ')} `)) errs.push(err('inicio-no-esta-en-frase', it.id, `«${x}» no aparece en la frase`, 'inicios'));
+    }
+    const primero = it.inicios[0];
+    if (esTexto(primero) && primero.trim() && !f.startsWith(` ${palabras(primero.toLowerCase()).join(' ')} `)) errs.push(err('primer-inicio-no-abre-la-frase', it.id, 'el primer inicio debe ser el comienzo de «frase»', 'inicios'));
+  }
+  if (!Number.isInteger(it.verbo_pos)) errs.push(err('verbo-pos-invalido', it.id, '«verbo_pos» debe ser un entero (posición 1-based del verbo conjugado)', 'verbo_pos'));
+  else if (principal) {
+    const esperado = okInicios && esTexto(it.inicios[0]) && it.inicios[0].trim() ? palabras(it.inicios[0]).length + 1 : 2;
+    if (it.verbo_pos < 2 || it.verbo_pos > n || it.verbo_pos !== esperado) errs.push(err('verbo-pos-invalido', it.id, `en una principal el verbo va justo tras el primer inicio (posición ${esperado})`, 'verbo_pos'));
+  } else if (sub && it.verbo_pos !== n) errs.push(err('verbo-pos-invalido', it.id, `en una subordinada el verbo va al final (posición ${n})`, 'verbo_pos'));
+  return errs;
+}
+
+// ---------- decision: {id, tema, pasos[2–3 preguntas], ejemplos[{de, es}]} ----------
+export function validarDecision(it) {
+  const errs = []; if (!comunes(it, errs)) return errs;
+  requerido(it, 'tema', 'texto', errs);
+  if (requerido(it, 'pasos', 'array', errs)) {
+    if (it.pasos.length < 2 || it.pasos.length > 3) errs.push(err('pasos-fuera-de-rango', it.id, 'una rutina de decisión tiene 2–3 preguntas', 'pasos'));
+    for (const p of it.pasos) if (!esTexto(p) || !p.trim().startsWith('¿') || !p.trim().endsWith('?')) errs.push(err('paso-no-es-pregunta', it.id, `«${p}» debe ser una pregunta ¿…?`, 'pasos'));
+    sinJerga(it, it.pasos, errs);
+  }
+  ejemplosDeEs(it, 'ejemplos', errs);
+  return errs;
+}
+
+// ---------- leccion: {id, tema, texto, ejemplos[{de, es}], contraste?, analogia_es?} ----------
+export function validarLeccion(it) {
+  const errs = []; if (!comunes(it, errs)) return errs;
+  requerido(it, 'tema', 'texto', errs);
+  let total = 0;
+  if (requerido(it, 'texto', 'texto', errs)) {
+    const frases = it.texto.split(/[.!?…]+(?:\s+|$)/).filter((x) => x.trim()).length;
+    total += palabras(it.texto).length;
+    if (frases > MAX_FRASES_LECCION) errs.push(err('texto-largo', it.id, `el texto tiene ${frases} frases (máximo ${MAX_FRASES_LECCION})`, 'texto'));
+  }
+  if (it.analogia_es !== undefined) {
+    if (!esTexto(it.analogia_es) || !it.analogia_es.trim()) errs.push(err('campo-vacio', it.id, '«analogia_es» está vacía (quítala si no hay)', 'analogia_es'));
+    else total += palabras(it.analogia_es).length;
+  }
+  if (total > MAX_PALABRAS_LECCION && !errs.some((e) => e.code === 'texto-largo')) errs.push(err('texto-largo', it.id, `${total} palabras: no cabe en ~30 s (máximo ${MAX_PALABRAS_LECCION})`, 'texto'));
+  ejemplosDeEs(it, 'ejemplos', errs, { min: 1, max: 4 });
+  if (it.contraste !== undefined) {
+    const c = it.contraste;
+    if (!Array.isArray(c) || c.length !== 2 || c.some((x) => !x || !esTexto(x.de) || !x.de.trim() || !esTexto(x.es) || !x.es.trim())) errs.push(err('contraste-incompleto', it.id, '«contraste» son exactamente 2 ejemplos {de, es}', 'contraste'));
+  }
+  sinJerga(it, [it.texto, it.analogia_es, ...(it.ejemplos || []).map((e) => e && e.es), ...((Array.isArray(it.contraste) ? it.contraste : []).map((e) => e && e.es))], errs);
+  return errs;
+}
+
+// ---------- feedback: {id, tipo, plantilla, parametros[]} ----------
+const RE_PARAM = /\{(\w+)\}/g;
+export function validarFeedback(it) {
+  const errs = []; if (!comunes(it, errs)) return errs;
+  if (requerido(it, 'tipo', 'texto', errs) && !RE_ID.test(it.tipo)) errs.push(err('id-invalido', it.id, 'el «tipo» de error sólo admite a-z, 0-9, _ . : -', 'tipo'));
+  const okPl = requerido(it, 'plantilla', 'texto', errs), okPa = requerido(it, 'parametros', 'array', errs);
+  if (!okPl) return errs;
+  if (lineas(it.plantilla) > 3) errs.push(err('mas-de-3-lineas', it.id, 'el feedback ocupa más de 3 líneas', 'plantilla'));
+  sinJerga(it, [it.plantilla], errs);
+  const usados = new Set([...it.plantilla.matchAll(RE_PARAM)].map((m) => m[1]));
+  if (okPa) {
+    for (const u of usados) if (!it.parametros.includes(u)) errs.push(err('parametro-no-declarado', it.id, `{${u}} no está en «parametros»`, 'parametros'));
+    for (const d of it.parametros) if (!usados.has(d)) errs.push(err('parametro-sin-usar', it.id, `«${d}» se declara pero no se usa`, 'parametros'));
+  }
+  // DISENO P6: qué elegiste → la pregunta que decide → la forma correcta.
+  for (const [p, code] of [['elegida', 'falta-elegida'], ['pregunta', 'falta-pregunta'], ['correcta', 'falta-correcta']]) {
+    if (!usados.has(p)) errs.push(err(code, it.id, `la plantilla debe usar {${p}}`, 'plantilla'));
+  }
+  return errs;
+}
+
+/** Rellena una plantilla de feedback. Lanza si falta algún parámetro (así un hueco nunca llega a la pantalla). */
+export function renderFeedback(fb, valores) {
+  return fb.plantilla.replace(RE_PARAM, (_, p) => {
+    if (valores == null || valores[p] === undefined || valores[p] === null) throw new Error(`falta el parámetro «${p}» del feedback ${fb.id}`);
+    return String(valores[p]).normalize('NFC');
+  });
+}
+
+// ---------- archivos ----------
+export const VALIDADORES = { chunk: validarChunk, frame: validarFrame, orden: validarOrden, decision: validarDecision, leccion: validarLeccion, feedback: validarFeedback };
+
+/** Valida un archivo de contenido nuevo: {kind, version, tema, items[]}. */
+export function validarArchivo(doc) {
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return [err('archivo-invalido', null, 'el archivo no es un objeto')];
+  if (!Number.isInteger(doc.version) || doc.version < 1) return [err('version-invalida', null, '«version» debe ser un entero ≥ 1', 'version')];
+  const v = VALIDADORES[doc.kind];
+  if (!v) return [err('kind-desconocido', null, `«kind» desconocido: ${doc.kind}`, 'kind')];
+  if (!esTexto(doc.tema) || !doc.tema.trim()) return [err('campo-faltante', null, 'falta «tema»', 'tema')];
+  if (!Array.isArray(doc.items)) return [err('tipo-invalido', null, '«items» debe ser una lista', 'items')];
+  if (!doc.items.length) return [err('archivo-vacio', null, 'el archivo no tiene ítems', 'items')];
+  const errs = [], ids = new Set();
+  for (const it of doc.items) {
+    errs.push(...v(it));
+    if (it && it.id) { if (ids.has(it.id)) errs.push(err('id-repetido', it.id, 'id repetido en el archivo')); ids.add(it.id); }
+  }
+  return errs;
+}

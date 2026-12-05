@@ -1,0 +1,165 @@
+{
+ "version": 1,
+ "archivos": [
+  {
+   "archivo": "verben/verben.json",
+   "tema": "verben",
+   "kind": "items",
+   "n": 3662,
+   "nucleo": true,
+   "defecto": true
+  },
+  {
+   "archivo": "verben/gramatica-b1.json",
+   "tema": "verben",
+   "kind": "items",
+   "n": 1767,
+   "nucleo": false,
+   "defecto": true
+  },
+  {
+   "archivo": "artikel/artikel.json",
+   "tema": "artikel",
+   "kind": "items",
+   "n": 1329,
+   "nucleo": true,
+   "defecto": true
+  },
+  {
+   "archivo": "deklination/deklination.json",
+   "tema": "deklination",
+   "kind": "items",
+   "n": 436,
+   "nucleo": true,
+   "defecto": true
+  },
+  {
+   "archivo": "deklination/relativpronomen.json",
+   "tema": "deklination",
+   "kind": "items",
+   "n": 102,
+   "nucleo": false,
+   "defecto": true
+  },
+  {
+   "archivo": "deklination/steigerung.json",
+   "tema": "deklination",
+   "kind": "items",
+   "n": 90,
+   "nucleo": false,
+   "defecto": true
+  },
+  {
+   "archivo": "praepositionen/praepositionen.json",
+   "tema": "praepositionen",
+   "kind": "items",
+   "n": 299,
+   "nucleo": true,
+   "defecto": true
+  },
+  {
+   "archivo": "konnektoren/konnektoren.json",
+   "tema": "konnektoren",
+   "kind": "items",
+   "n": 281,
+   "nucleo": true,
+   "defecto": true
+  },
+  {
+   "archivo": "satzbau/satzbau.json",
+   "tema": "satzbau",
+   "kind": "items",
+   "n": 421,
+   "nucleo": false,
+   "defecto": true
+  },
+  {
+   "archivo": "satzbau/satzbau-b1.json",
+   "tema": "satzbau",
+   "kind": "items",
+   "n": 158,
+   "nucleo": false,
+   "defecto": true
+  },
+  {
+   "archivo": "satzbau/tekamolo.json",
+   "tema": "satzbau",
+   "kind": "items",
+   "n": 96,
+   "nucleo": false,
+   "defecto": true
+  },
+  {
+   "archivo": "satzbau/trampas.json",
+   "tema": "satzbau",
+   "kind": "items",
+   "n": 53,
+   "nucleo": false,
+   "defecto": true
+  },
+  {
+   "archivo": "wortschatz/wortschatz.json",
+   "tema": "wortschatz",
+   "kind": "items",
+   "n": 4150,
+   "nucleo": false,
+   "defecto": true
+  },
+  {
+   "archivo": "wortschatz/mas-alla-b1.json",
+   "tema": "wortschatz",
+   "kind": "items",
+   "n": 693,
+   "nucleo": false,
+   "defecto": false
+  },
+  {
+   "archivo": "wortschatz/pronunciacion.json",
+   "tema": "wortschatz",
+   "kind": "items",
+   "n": 38,
+   "nucleo": false,
+   "defecto": true
+  },
+  {
+   "archivo": "conceptos/conceptos.json",
+   "tema": "conceptos",
+   "kind": "conceptos",
+   "n": 266,
+   "nucleo": false,
+   "defecto": true
+  },
+  {
+   "archivo": "lecciones-v1/reglas.json",
+   "tema": "lecciones-v1",
+   "kind": "lecciones-v1",
+   "n": 245,
+   "nucleo": false,
+   "defecto": true
+  },
+  {
+   "archivo": "sufijos/sufijos.json",
+   "tema": "sufijos",
+   "kind": "referencia",
+   "n": 26,
+   "nucleo": false,
+   "defecto": true
+  },
+  {
+   "archivo": "tablas/tablas.json",
+   "tema": "tablas",
+   "kind": "referencia",
+   "n": 6,
+   "nucleo": false,
+   "defecto": true
+  },
+  {
+   "archivo": "verbos-es/verbos-es.json",
+   "tema": "verbos-es",
+   "kind": "referencia",
+   "n": 263,
+   "nucleo": false,
+   "defecto": true
+  }
+ ]
+}
