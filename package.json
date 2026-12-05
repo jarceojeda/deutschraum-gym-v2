@@ -11,10 +11,13 @@
     "validar": "node --test --test-concurrency=1 tests/esquemas.test.js tests/contenido.test.js",
     "migrar": "node tools/migrar-v1.js",
     "sim": "node sim/simulate.js",
-    "check-pwa": "node tools/check-pwa.js"
+    "check-pwa": "node tools/check-pwa.js",
+    "gen-piezas": "node tools/gen-piezas.js",
+    "audit-ux": "node tools/audit-ux.js"
   },
   "devDependencies": {
-    "fake-indexeddb": "^6.2.9"
+    "fake-indexeddb": "^6.2.9",
+    "jsdom": "^31.0.1"
   },
   "engines": {
     "node": ">=20"

@@ -162,7 +162,10 @@ function migrar() {
     informe.referencia.push({ rel, v1: r.v1, n });
   }
 
-  fs.writeFileSync(path.join(RAIZ, 'content', 'index.json'), JSON.stringify({ version: 1, archivos: manifiesto }, null, 1) + '\n');
+  // Las entradas `propio: true` son contenido nuevo de la v2 (lo escriben sus propios generadores, p. ej. tools/gen-piezas.js): se conservan.
+  const rutaIdx = path.join(RAIZ, 'content', 'index.json');
+  const propias = fs.existsSync(rutaIdx) ? JSON.parse(fs.readFileSync(rutaIdx, 'utf8')).archivos.filter((e) => e.propio) : [];
+  fs.writeFileSync(rutaIdx, JSON.stringify({ version: 1, archivos: [...manifiesto, ...propias] }, null, 1) + '\n');
   return informe;
 }
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { generarSW, listarArchivos, hashDe } from '../tools/build-sw.js';
@@ -53,4 +53,21 @@ test('sitio completo: todo lo referenciado por index.html y el manifest está pr
   for (const n of necesarios) assert.ok(r.assets.includes(n), n);
   assert.ok(!r.assets.some(a => /node_modules|tests|docs/.test(a)));
   assert.ok(existsSync(join(r.destino, 'sw.js')));
+});
+
+test('T2: el tema «preposiciones» viaja en el sitio y en el precache; el resto de content/ no', () => {
+  const r = construir(join(temp(), 'site2'));
+  for (const f of ['piezas', 'ejercicios', 'feedback', 'decision', 'leccion', 'usos']) assert.ok(r.assets.includes(`./content/preposiciones/${f}.json`), f);
+  assert.ok(!r.assets.some(a => a.startsWith('./content/') && !a.startsWith('./content/preposiciones/')), 'sólo los temas públicos');
+  for (const f of ['./src/piezas/diagnostico.js', './src/contenido/esquemas.js', './src/engine/engine.js', './src/storage/motor.js']) assert.ok(r.assets.includes(f), f);
+  const bytes = r.assets.filter(a => a !== './').reduce((s, a) => s + readFileSync(join(r.destino, a)).length, 0);
+  assert.ok(bytes < 1.5e6, 'el sitio sigue siendo pequeño: ' + bytes);
+});
+
+test('T2: todo el código y los textos de la interfaz están en NFC y el progreso nunca usa localStorage', () => {
+  const lista = (d) => readdirSync(d, { withFileTypes: true }).flatMap(x => x.isDirectory() ? lista(join(d, x.name)) : [join(d, x.name)]);
+  for (const f of [...lista('src').filter(x => !x.startsWith('src/engine')), 'index.html', 'tools/piezas-datos.js', 'tools/gen-piezas.js']) {
+    const t = leer(f); assert.equal(t, t.normalize('NFC'), f);
+    if (/^src\/(ui|piezas|app)/.test(f)) assert.doesNotMatch(t.replace(/\/\/.*$/gm, ''), /localStorage|sessionStorage/, f);
+  }
 });

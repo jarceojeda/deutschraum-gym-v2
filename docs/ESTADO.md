@@ -1,5 +1,5 @@
 # ESTADO · Deutschraum Gym v2
-**Siguiente tarea: T2 (piezas de preposiciones).** T0 y T1 hechas.
+**Siguiente tarea: T3 (latencia + Sprint; 🧪 Jorge prueba 1–2 semanas).** T0, T1 y T2 hechas.
 
 Decisiones: PWA estática en GitHub Pages (repo público); sin Cloudflare/Netlify por ahora; sin APK; progreso en IndexedDB; datos por tema bajo demanda; piloto = preposiciones (T2–T3), luego orden de la oración (T4–T5).
 
@@ -47,7 +47,27 @@ Decisiones: PWA estática en GitHub Pages (repo público); sin Cloudflare/Netlif
 
 **Revisión de contenido (`revisor-contenido`, un modelo, no una persona nativa):** aprobado con cambios; ya aplicados: pista de `brechen` ampliada con ejemplos y «valen las dos»; `CONJUNCIONES_SUB` sin interrogativos y con als/bis/seit/während sólo antes de un sujeto; nota y analogía de los ejemplos de esquema; regla de `orden` documentada (sólo declarativas). Sin hallazgos graves. Menores no aplicados: variante regional «ist gehangen» (hängen), posible doble punto en una plantilla de feedback con `{porque}`.
 
+## T2 · Piezas de preposiciones — HECHA (PR abierto, falta que Jorge lo fusione y lo pruebe en el Pixel)
+**Qué hay:**
+- `content/preposiciones/` (tema nuevo, entradas `propio` en `content/index.json`): `piezas.json` (214 `chunk`), `ejercicios.json` (214 ítems `cloze` del motor, módulo `praepositionen`, skill `piezas`, 4 opciones, 1 válida; traen `meta` con el tipo de cada error), `feedback.json` (3 plantillas: otra preposición / artículo equivocado / wo-wohin), `decision.json` (rutina de 3 preguntas), `leccion.json` (≤ 30 s), `usos.json`. Lo genera `tools/gen-piezas.js` desde la tabla **original** `tools/piezas-datos.js` (`npm run gen-piezas`; reproducible, con prueba). **No se usaron datos de la v1** (traen etiquetas de clase; repo público).
+- Cobertura: las 9 de Dativ, durch/für/gegen/ohne/um, `bis zum/zur…`, las 9 de dos vías con pares wo/wohin y las contracciones zum, zur, im, am, ins, ans, beim, vom. **`entlang` no está**: va detrás del sustantivo y el esquema `chunk` exige que la pieza empiece por la preposición.
+- `src/piezas/diagnostico.js` (puro): elige el feedback según lo que tocaste. `src/ui/` (dom, contenido, piezas): inicio → lección (1.ª vez, reabrible) → series de 10 (fallo vuelve en la misma serie) → resumen. Motor aparte (clave `dg.piezas`) sobre IndexedDB vía `src/storage/motor.js`. Botón «atrás» del móvil vuelve al inicio.
+- `tools/build-site.js` publica `content/preposiciones/` (`TEMAS_PUBLICOS`) y el SW lo precachea; el resto de `content/` (≈ 8 MB) aún no viaja. `jsdom` añadido como dependencia de desarrollo.
+- `tools/migrar-v1.js` conserva las entradas `propio` del índice; su prueba de reproducibilidad sólo responde de lo migrado.
+- `tools/navegador.js` (servidor + Playwright), `tools/check-pwa.js` actualizado, `tools/audit-ux.js` nuevo (también en `ci.yml`).
+
+**Verificado automáticamente:** `npm test` 244/244 en verde (incluye las 9 simulaciones con los umbrales originales, sin tocar). Prueba de diagnóstico escrita antes y vista fallar. e2e en jsdom (8): lección, ejercicio, fallo con diagnóstico exacto, serie completa con reintento, guardado en IndexedDB, reabrir la app, botón atrás, fallo de escritura visible, `lang="de"`. En **Chromium real** (`check-pwa`, raíz y subruta): service worker, caché con el tema, instalable, el motor escribe en IndexedDB, recarga y práctica **sin red**. `audit-ux` a 390×844, claro y oscuro, con y sin movimiento reducido: 0 hallazgos en táctiles ≥ 48 px, contraste (≥ 4,5:1), letra ≥ 14 px, `lang`, desbordamiento, acción principal visible, sin animaciones con movimiento reducido (se comprobó que el auditor detecta defectos rompiendo el CSS a propósito). Algunas pasadas no ven un «acierto» (depende del azar): 23–24 pantallas.
+**Revisión de contenido:** `revisor-contenido` (un modelo, no una persona nativa), 2 pasadas. 1.ª: «aprobado con cambios» (distractores también válidos, wo/wohin ambiguos, `vor` temporal mal tipificado, español, usos, rutina): corregido. 2.ª: «aprobado con cambios» sin graves; aplicado lo medio y varios menores.
+
+**NO verificado / límites:**
+- **Nada se probó en el Pixel** (toques, tamaño real, una mano, TalkBack, instalación): lo hace Jorge.
+- Varios distractores son alemán gramatical que **sólo la traducción descarta** (p. ej. «nach meinem Umzug»); es inherente a mostrar la traducción. No hay revisión de una persona nativa.
+- La variedad de español es la de España en algunas palabras (zumo, móvil, ordenador, tarta): pendiente de que Jorge diga cuál prefiere.
+- Pendientes menores de revisión no aplicados: algunas frases con artículo suenan «didácticas» (`ohne den Schlüssel`); niveles de `bis`/`gegenüber` (B1) discutibles.
+- Sin tiempos de respuesta, ni Sprint, ni «dominado» (T3); la copia de seguridad no incluye aún nada nuevo (el progreso ya entra por `motor:dg.piezas`).
+
 ## Pendiente de Jorge
 - Fusionar el PR de T1 (no cambia nada visible en la app: sigue mostrando «Hallo!»).
 - Decidir si `wortschatz.json` (palabras de una hoja de terceros + vocabulario de tus clases) puede vivir en el repo público tal cual, o prefieres quitarlo.
-- Siguiente: pedir T2 en una sesión nueva.
+- Fusionar el PR de T2, abrir la app en el Pixel y probar 2–3 series (claro/oscuro, una mano). Decirme: ¿se lee bien?, ¿los botones son cómodos?, ¿qué variedad de español prefieres?
+- Siguiente: T3 en una sesión nueva.
