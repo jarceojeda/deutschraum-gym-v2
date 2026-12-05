@@ -1,0 +1,95 @@
+// Panel «Mi progreso» (T3): tiempo medio por tema, piezas dominadas (sólo con evidencia), piezas lentas, últimos Sprints y copia de seguridad.
+import { progresoPorTema, piezasLentas } from '../piezas/progreso.js';
+import { segundos, leerHistorial } from '../piezas/sprint.js';
+import { exportar, importar, ErrorCopia } from '../storage/backup.js';
+
+const fecha = (t) => new Date(t).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' });
+
+/** Descarga por defecto: un enlace temporal a un Blob. En las pruebas se inyecta otra. */
+function descargarPorDefecto(win, nombre, texto) {
+  const url = win.URL.createObjectURL(new win.Blob([texto], { type: 'application/json' }));
+  const a = win.document.createElement('a'); a.href = url; a.download = nombre; win.document.body.append(a); a.click(); a.remove();
+  setTimeout(() => win.URL.revokeObjectURL(url), 10000);
+}
+
+export function crearProgreso(app) {
+  const { h, raiz, boton, mostrar, inicio, doc, win } = app;
+  const descargar = app.descargar || ((n, t) => descargarPorDefecto(win, n, t));
+  const recargar = app.recargar || (() => win.location.reload());
+
+  async function pantalla() {
+    const historial = await leerHistorial(app.almacen);
+    const temas = progresoPorTema(app.motor, app.datos.ejercicios), lentas = piezasLentas(app.motor, app.datos.ejercicios);
+    const lim = segundos(app.motor.cfg.fastMs), dias = app.motor.cfg.masteryDays;
+    const todas = temas[0];
+    mostrar('progreso', () => {
+      const msg = h('p', { id: 'copia-estado', class: 'dato', role: 'status', 'aria-live': 'polite' });
+      raiz.append(
+        h('header', { class: 'cabecera' }, boton('← Volver', () => inicio(), 'enlace', { 'aria-label': 'Volver al inicio' }), h('h1', {}, 'Mi progreso')),
+        h('section', { class: 'tarjeta', 'aria-labelledby': 'p-dom' },
+          h('h2', { id: 'p-dom' }, 'Piezas dominadas'),
+          h('p', { class: 'gran', id: 'dominadas' }, `${todas.dominados} de ${todas.total}`),
+          h('p', { class: 'dato' }, `Una pieza cuenta como dominada si la acertaste a la primera y en menos de ${lim}, en ${dias} días distintos.`),
+          todas.conDatos ? h('p', { class: 'dato' }, `Has practicado ${todas.conDatos} piezas distintas con tiempo medido.`) : h('p', { class: 'dato' }, 'Aún no hay tiempos medidos: haz una serie o un Sprint.'),
+        ),
+        h('section', { class: 'tarjeta', 'aria-labelledby': 'p-tiempo' },
+          h('h2', { id: 'p-tiempo' }, 'Tiempo medio por tema'),
+          h('dl', { class: 'cifras', id: 'tiempos' }, temas.map((t) => h('div', { 'data-tema': t.id },
+            h('dt', {}, t.nombre, t.ejemplos ? [' (', h('span', { lang: 'de', class: 'de' }, t.ejemplos), ')'] : null),
+            h('dd', {}, t.mediaMs == null ? 'sin datos aún' : `${segundos(t.mediaMs)} de media · ${t.rapidos} de ${t.conDatos} rápidas · ${t.dominados} dominadas`)))),
+          h('p', { class: 'dato' }, `Rápida = en promedio menos de ${lim}. Si el tiempo baja con los días, te está saliendo más solo.`),
+        ),
+        lentas.length ? h('section', { class: 'tarjeta', 'aria-labelledby': 'p-lentas' },
+          h('h2', { id: 'p-lentas' }, 'Las que más demoras'),
+          h('ul', { class: 'ejemplos', id: 'lentas' }, lentas.map((l) => h('li', {}, h('span', { lang: 'de', class: 'de' }, l.pieza), h('span', { class: 'dato' }, ` — ${segundos(l.mediaMs)} (${l.n} veces)`))))) : null,
+        historial.length ? h('section', { class: 'tarjeta', 'aria-labelledby': 'p-sprints' },
+          h('h2', { id: 'p-sprints' }, 'Tus últimos Sprints'),
+          h('ul', { class: 'ejemplos', id: 'sprints' }, historial.slice(-5).reverse().map((s) => h('li', {}, `${fecha(s.t)}: ${s.aciertos}/${s.n} correctas, ${segundos(s.mediaMs)} de media, racha de ${s.racha}`)))) : null,
+        h('section', { class: 'tarjeta', 'aria-labelledby': 'p-copia' },
+          h('h2', { id: 'p-copia' }, 'Copia de seguridad'),
+          h('p', { class: 'dato' }, 'Guarda tu progreso en un archivo (por ejemplo, en Drive) por si cambias de celular o borras los datos del navegador.'),
+          boton('Guardar copia', () => guardarCopia(msg), 'secundario', { id: 'guardar-copia' }),
+          h('label', { for: 'archivo-copia' }, 'Restaurar una copia (elige el archivo)'),
+          h('input', { type: 'file', id: 'archivo-copia', accept: 'application/json,.json', class: 'archivo', onchange: (e) => pedirConfirmacion(e.target.files && e.target.files[0], msg) }),
+          msg),
+        h('div', { class: 'barra', id: 'barra' }, boton('Inicio', () => inicio(), 'secundario', { id: 'inicio' })),
+      );
+    });
+  }
+
+  async function guardarCopia(msg) {
+    try {
+      await app.storage.vaciar();   // la cola de escritura es asíncrona: sin esto la copia podría no traer la última respuesta
+      const texto = await exportar(app.almacen);
+      descargar(`deutschraum-gym-copia-${new Date(app.ahora()).toISOString().slice(0, 10)}.json`, texto);
+      msg.textContent = 'Listo: se descargó el archivo de la copia.';
+    } catch { msg.textContent = 'No pude armar la copia. Inténtalo de nuevo.'; }
+  }
+
+  async function pedirConfirmacion(archivo, msg) {
+    if (!archivo) return;
+    let texto;
+    try { texto = await archivo.text(); } catch { msg.textContent = 'No pude leer ese archivo.'; return; }
+    // La confirmación va en la barra fija de abajo: así siempre se ve, sin desplazarse.
+    const barra = raiz.querySelector('#barra'), volver = boton('Inicio', () => inicio(), 'secundario', { id: 'inicio' });
+    msg.textContent = '';
+    barra.replaceChildren(
+      h('p', { class: 'aviso', role: 'alert' }, 'Esto reemplaza todo tu progreso actual por el de la copia.'),
+      boton('Sí, restaurar', () => restaurar(texto, msg), 'primario', { id: 'confirmar-restaurar' }),
+      boton('Cancelar', () => { msg.textContent = 'No se cambió nada.'; barra.replaceChildren(volver); }, 'secundario', { id: 'cancelar-restaurar' }));
+    barra.querySelector('p').scrollIntoView?.({ block: 'nearest' });
+  }
+
+  async function restaurar(texto, msg) {
+    try {
+      await app.storage.vaciar();
+      await importar(app.almacen, texto);
+      msg.textContent = 'Copia restaurada. Reiniciando la app…';
+      recargar();   // el motor lee el progreso al abrirse: hay que reiniciar para que use el restaurado
+    } catch (e) {
+      msg.textContent = e instanceof ErrorCopia ? `${e.message} No se cambió nada.` : 'No pude restaurar la copia. No se cambió nada.';
+    }
+  }
+
+  return { pantalla };
+}

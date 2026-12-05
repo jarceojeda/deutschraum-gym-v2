@@ -5,12 +5,15 @@ import { createEngine, rng as Rng } from '../engine/index.js';
 import { crearAlmacenMotor } from '../storage/motor.js';
 import { textoFeedback, diagnosticar, PASO_DECISIVO } from '../piezas/diagnostico.js';
 import { crearH, conAleman } from './dom.js';
+import { TAM_SPRINT, segundos } from '../piezas/sprint.js';
+import { crearSprint } from './sprint.js';
+import { crearProgreso } from './progreso.js';
 
 export const TAM_SERIE = 10;
 const CLAVE_MOTOR = 'dg.piezas';
 const CLAVE_LECCION = 'piezas:leccion-vista';
 
-export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.now(), semilla, historial = true }) {
+export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.now(), semilla, historial = true, descargar, recargar }) {
   const doc = raiz.ownerDocument, win = doc.defaultView, h = crearH(doc);
   const storage = await crearAlmacenMotor(almacen);
   const motor = createEngine({
@@ -19,12 +22,12 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
   });
   const porId = new Map(datos.ejercicios.map((e) => [e.id, e]));
   const ctx = { feedback: datos.feedback, decision: datos.decision, usos: datos.usos };
-  let sesion = null, leccionVista = !!(await almacen.get(CLAVE_LECCION));
+  let sesion = null, modo = 'practica', racha = 0, esperando = false, leccionVista = !!(await almacen.get(CLAVE_LECCION));
   const api = { motor, pantalla: 'inicio' };
 
   // ---------- historial: el botón «atrás» del móvil vuelve a la pantalla anterior en vez de cerrar la app ----------
   const mostrar = (nombre, fn, { empujar = true } = {}) => {
-    if (sesion && nombre !== 'practica') { sesion.finish(); sesion = null; }
+    if (sesion && nombre !== 'practica' && nombre !== 'sprint') { sesion.finish(); sesion = null; }
     api.pantalla = nombre;
     if (historial && empujar && nombre !== 'inicio') win.history.pushState({ p: nombre }, '');
     raiz.replaceChildren(); raiz.dataset.pantalla = nombre; fn();
@@ -48,8 +51,14 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
           boton(leccionVista ? `Practicar ${TAM_SERIE} piezas` : 'Empezar (primero, la lección de 30 s)', () => (leccionVista ? practica() : leccion({ primera: true })), 'primario', { id: 'practicar' }),
           boton('Ver la lección (30 s)', () => leccion({ primera: false }), 'secundario', { id: 'ver-leccion' }),
         ),
+        h('section', { class: 'tarjeta', 'aria-labelledby': 't-sprint' },
+          h('h2', { id: 't-sprint' }, 'Sprint · velocidad'),
+          h('p', {}, `${TAM_SPRINT} elecciones cronometradas: mide si ya te salen solas.`),
+          boton(`Sprint de ${TAM_SPRINT}`, () => sprint.listo(), 'primario', { id: 'sprint' }),
+          boton('Mi progreso', () => progreso.pantalla(), 'secundario', { id: 'progreso-btn' }),
+        ),
         h('p', { id: 'estado', class: 'dato', role: 'status', 'aria-live': 'polite' }),
-        h('button', { id: 'instalar', type: 'button', class: 'secundario', hidden: true }, 'Instalar en el teléfono'),
+        h('button', { id: 'instalar', type: 'button', class: 'secundario', hidden: true }, 'Instalar en el celular'),
       );
     }, { empujar });
   }
@@ -76,14 +85,28 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
 
   // ---------- práctica ----------
   function practica() {
+    modo = 'practica';
     sesion = motor.startSession({ modules: ['praepositionen'], size: TAM_SERIE, mode: 'touch' });
     if (!sesion.length()) { inicio(); return; }
     mostrar('practica', pintarEjercicio);
   }
 
+  // Sprint: 20 elecciones, sin reintentos dentro de la serie (cada pieza cuenta una vez, con su tiempo).
+  function empezarSprint() {
+    modo = 'sprint'; racha = 0;
+    sesion = motor.startSession({ modules: ['praepositionen'], size: TAM_SPRINT, mode: 'touch', retries: false });
+    if (!sesion.length()) { inicio(); return; }
+    mostrar('sprint', pintarEjercicio);
+  }
+
+  // Si la pantalla se oculta mientras se espera la respuesta (llamada, otra app), ese tiempo no es fiable: se descarta.
+  doc.addEventListener('visibilitychange', () => { if (doc.hidden && esperando && sesion) sesion.skipTiming(); });
+
   function pintarEjercicio() {
+    if (!sesion) return;   // doble toque en «Ver resultado» mientras se guarda el Sprint
     if (sesion.done()) { resumen(); return; }
     const v = sesion.view(), it = porId.get(v.id), pos = sesion.position() + 1, total = sesion.length();
+    esperando = true;
     raiz.replaceChildren();
     const [antes, despues] = v.prompt.split('___');
     const hueco = h('span', { class: 'hueco', role: 'img', 'aria-label': 'hueco' }, '___');
@@ -92,8 +115,10 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
       v.options.map((o) => boton(o, () => responder(o, it, opciones, panel, hueco), 'opcion', { lang: 'de', 'data-opcion': o })));
     raiz.append(
       h('header', { class: 'cabecera practica-cab' },
-        boton('✕ Salir', () => inicio(), 'enlace', { 'aria-label': 'Salir de la serie' }),
-        h('p', { class: 'progreso', id: 'avance' }, `${pos} / ${total}`, v.retry ? h('span', { class: 'repaso' }, ' · otra vez') : null)),
+        boton('✕ Salir', () => inicio(), 'enlace', { 'aria-label': modo === 'sprint' ? 'Salir del Sprint' : 'Salir de la serie' }),
+        h('p', { class: 'progreso', id: 'avance' }, `${pos} / ${total}`,
+          modo === 'sprint' && racha > 0 ? h('span', { class: 'repaso', id: 'racha' }, ` · racha ${racha}`) : null,
+          v.retry ? h('span', { class: 'repaso' }, ' · otra vez') : null)),
       h('div', { class: 'cuerpo' },
         h('p', { class: 'frase', lang: 'de' }, antes, h('span', { class: 'junto' }, hueco, despues.match(/^[.,!?;:]*/)[0]), despues.replace(/^[.,!?;:]*/, '')),
         h('p', { class: 'traduccion', lang: 'es' }, v.translation),
@@ -107,15 +132,20 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
 
   function responder(elegida, it, opciones, panel, hueco) {
     const correcta = elegida === it.answer;
-    const r = sesion.answer(elegida);
+    const r = sesion.answer(elegida); esperando = false;
+    if (modo === 'sprint') racha = correcta ? racha + 1 : 0;
     hueco.textContent = it.answer; hueco.classList.add(correcta ? 'ok' : 'mal'); hueco.setAttribute('lang', 'de'); hueco.removeAttribute('role'); hueco.removeAttribute('aria-label');
     const barra = raiz.querySelector('#barra');
     const siguiente = boton(sesion.done() ? 'Ver resultado' : 'Siguiente', pintarEjercicio, 'primario', { id: 'siguiente' });
     barra.replaceChildren(siguiente);
     panel.replaceChildren();
     panel.classList.add(correcta ? 'acierto' : 'fallo');
+    const tiempo = modo === 'sprint' && r.ms != null ? ` · ${segundos(r.ms)}` : '';
     if (correcta) {
-      panel.append(h('p', { class: 'veredicto' }, '✓ Richtig'), h('p', {}, h('span', { lang: 'de', class: 'de' }, it.answer), ' = ', it.hint.replace(/^Pista: «|»$/g, '')));
+      panel.append(h('p', { class: 'veredicto' }, `✓ Richtig${tiempo}`), h('p', {}, h('span', { lang: 'de', class: 'de' }, it.answer), ' = ', it.hint.replace(/^Pista: «|»$/g, '')),
+        modo === 'sprint' && r.ms != null ? h('p', { class: 'dato' }, r.ms <= motor.cfg.fastMs ? 'Rápido.' : `Correcta. La meta es contestar en menos de ${segundos(motor.cfg.fastMs)}; con práctica baja.`) : null);
+    } else if (modo === 'sprint') {
+      panel.append(h('p', { class: 'veredicto' }, `✗ No es esa${tiempo}`), h('div', { class: 'feedback' }, textoFeedback(it, elegida, ctx).split('\n').map((l) => h('p', {}, conAleman(h, l)))));
     } else {
       const lineas = textoFeedback(it, elegida, ctx).split('\n'), decisivo = PASO_DECISIVO[diagnosticar(it, elegida).tipo];
       panel.append(
@@ -134,8 +164,9 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
 
   // ---------- resumen ----------
   function resumen() {
-    const sm = sesion.finish(); sesion = null;
+    const sm = sesion.finish(); sesion = null; esperando = false;
     api.resumen = sm;
+    if (modo === 'sprint') { api.sprintListo = sprint.resumen(sm).then((r) => { api.resumenSprint = r; }); return; }
     raiz.replaceChildren(); api.pantalla = 'resumen'; raiz.dataset.pantalla = 'resumen'; delete raiz.dataset.item;
     const porcentaje = sm.answered ? Math.round((100 * sm.correct) / sm.answered) : 0;
     const falladas = [...new Set(sm.failed)].map((id) => porId.get(id)).filter(Boolean);
@@ -152,6 +183,11 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
     const t = raiz.querySelector('h1'); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true });
   }
 
+  // Contexto compartido con las pantallas de Sprint y Progreso (cada una en su archivo).
+  const app = { h, raiz, doc, win, boton, mostrar, inicio, motor, datos, porId, almacen, storage, ahora, descargar, recargar, empezarSprint, progreso: () => progreso.pantalla() };
+  Object.defineProperty(app, 'pantalla', { get: () => api.pantalla, set: (v) => { api.pantalla = v; } });
+  const sprint = crearSprint(app), progreso = crearProgreso(app);
+
   inicio({ empujar: false });
-  return Object.assign(api, { inicio, leccion, practica });
+  return Object.assign(api, { inicio, leccion, practica, empezarSprint, storage });
 }

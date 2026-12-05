@@ -42,6 +42,16 @@ for (const prefijo of ['/', '/deutschraum-gym-v2/']) {
   await p.waitForSelector('button.opcion');
   const op = await p.$eval('button.opcion', b => b.dataset.opcion); await p.click(`[data-opcion="${op}"]`); await p.waitForSelector('#siguiente');
   ok(true, 'SIN RED se practica una serie: los ejercicios salen de la caché (carga por tema)');
+  // T3: un Sprint completo SIN RED, con tiempos guardados en IndexedDB (Chromium real) y visibles en «Mi progreso»
+  await p.click('button.enlace'); await p.waitForSelector('#sprint');
+  await p.click('#sprint'); await p.click('#empezar-sprint');
+  for (let i = 0; i < 20; i++) { await p.waitForSelector('button.opcion'); await p.click('button.opcion'); await p.waitForSelector('#siguiente'); await p.click('#siguiente'); }
+  await p.waitForSelector('#sprint-media');
+  ok(/^\d+,\d s$/.test(await p.textContent('#sprint-media')), 'SIN RED: un Sprint de 20 termina y muestra el tiempo medio: ' + await p.textContent('#sprint-media'));
+  const hist = await p.evaluate(() => new Promise(r => { const q = indexedDB.open('deutschraum-gym'); q.onsuccess = () => { const g = q.result.transaction('kv').objectStore('kv').get('sprint:historial'); g.onsuccess = () => r(g.result); }; }));
+  ok(Array.isArray(hist) && hist.length === 1 && hist[0].n === 20, 'el historial del Sprint quedó en IndexedDB');
+  await p.click('#ver-progreso'); await p.waitForSelector('#tiempos');
+  ok(/\d,\d s/.test(await p.textContent('[data-tema="todas"] dd')), 'Mi progreso muestra el tiempo medio por tema');
   ok(errs.length === 0, 'sin errores de página' + (errs.length ? ': ' + errs[0] : ''));
   await ctx.close(); srv.close();
 }

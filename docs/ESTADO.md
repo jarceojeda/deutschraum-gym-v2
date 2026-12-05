@@ -67,8 +67,27 @@ Decisiones: PWA estática en GitHub Pages (repo público); sin Cloudflare/Netlif
 - **Sin diseño visual ni «delights»**: la interfaz de T2 es funcional y sobria a propósito. De la v1 NO se portó nada visual (colores de género/caso, insignias, celebración). Está planificado en T3b; los colores de género de los sustantivos también en T6.
 - Sin tiempos de respuesta, ni Sprint, ni «dominado» (T3); la copia de seguridad no incluye aún nada nuevo (el progreso ya entra por `motor:dg.piezas`).
 
+## T3 · Latencia + Sprint — HECHA (PR abierto; 🧪 Jorge prueba 1–2 semanas)
+**Qué hay:**
+- **Motor (`src/engine/engine.js`)**: mide el tiempo de respuesta. El cronómetro arranca cuando se MUESTRA la pieza (`view()`), no cuando se contestó la anterior, así que leer el feedback no cuenta. Sólo el primer intento. Por ítem guarda `lt {n, avg}` (promedio móvil en ms) y `fd` (hasta 5 días locales distintos con acierto rápido). Parámetros en `CFG`: `fastMs` 4000 («rápido»), `latCapMs` 30000 (recorte), `masteryDays` 3. API nueva: `engine.dominado(id)`, `engine.latencia(ids)`, `session.skipTiming()`, `answer().ms`, `log[].ms` y la opción de sesión `retries:false`. Sin tiempo fiable (ítem nunca mostrado o pantalla oculta) no se inventa uno. El progreso antiguo sigue cargando (campos opcionales; no se subió la versión del progreso).
+- **«Dominada»** = último intento correcto Y acierto a la primera en menos de 4 s en ≥ 3 días distintos. La interfaz lo dice con ese criterio a la vista y muestra «0 de 214» mientras no haya evidencia.
+- **Sprint** (`src/ui/sprint.js`, `src/piezas/sprint.js`): pantalla «listo» (el cronómetro no corre mientras lees), 20 elecciones sin reintentos, tiempo y racha en vivo, resumen con tiempo medio, racha más larga, correctas en menos de 4 s, comparación con el Sprint anterior, mejor tiempo medio (sólo con ≥ 90 % de aciertos) y listas «para repasar» / «correctas pero lentas». Historial de los últimos 30 en IndexedDB (`sprint:historial`). Un Sprint abandonado no se guarda.
+- **Mi progreso** (`src/ui/progreso.js`, `src/piezas/progreso.js`): piezas dominadas, tiempo medio por tema (todas / Dativ / Akkusativ), las 5 piezas que más cuestan, últimos 5 Sprints y copia de seguridad.
+- **Copia de seguridad — decisión (con prueba `tests/backup-motor.test.js`)**: UN solo mecanismo, `src/storage/backup.js` (todo IndexedDB, SHA-256). El progreso del motor, la lección vista y el historial de Sprints entran solos. El `exportJSON` del motor queda como herramienta heredada que la interfaz no usa. Antes de exportar o importar se vacía la cola de escritura del motor; tras restaurar se recarga la app (el motor lee el progreso al abrirse). Una copia dañada se rechaza sin tocar nada. Botones «Guardar copia» / «Restaurar una copia» (con confirmación en la barra fija).
+- `tools/audit-ux.js` recorre ahora Sprint (listo, pregunta, acierto, fallo, resumen), Mi progreso y la confirmación de restaurar; `tools/check-pwa.js` juega un Sprint completo sin red.
+
+**Verificado automáticamente:** `npm test` 284/284 en verde, incluidas las 9 simulaciones con los umbrales originales (no se tocó `sim/`). Pruebas del motor escritas ANTES y vistas fallar (15 de 15), más una para `answer().ms`. e2e en jsdom (10): Sprint de 20 con tiempos y racha exactos, sin reintentos, comparación, abandono, pantalla oculta, progreso, «dominada» sólo con 3 días, copia/restauración entre «teléfonos», copia dañada, cancelar. `audit-ux`: 0 hallazgos en 50–52 pantallas (a veces no sale un acierto/fallo por azar) (390×844, claro/oscuro × con/sin movimiento reducido); encontró un defecto real (botón «Sí, restaurar» fuera de pantalla) y se corrigió. `check-pwa` (Chromium, raíz y subruta): Sprint completo SIN RED, historial en IndexedDB y tiempo en Mi progreso.
+**Revisión de contenido:** `revisor-contenido` (un modelo, no una persona nativa) revisó los textos nuevos de interfaz en español de Chile (no hay alemán nuevo): «aprobado con cambios», sin graves. Aplicado: ejemplos alemanes de los temas con `lang="de"`, tono menos de reproche tras un tiempo lento o un fallo («Esta vez demoraste X más…», «Para repasar», «Las que más demoras»), definición de «dominada» sin frase meta, racha oculta mientras vale 0, «celular», «Dura pocos minutos». Quedó como estaba: «Piezas con Dativ/Akkusativ» (se mantienen los términos alemanes).
+
+**NO verificado / límites:**
+- **Nada probado en el Pixel** (toques, una mano, descarga y subida de la copia desde Drive, TalkBack, el cronómetro en el tren con la pantalla que se apaga).
+- **4 s como «rápido» es una elección mía, no un dato:** parte de la base de que leer la frase y tocar una de 4 piezas ya automatizada toma 2–3 s. Podría ser muy exigente o muy fácil; el piloto lo dirá. Está en `CFG.fastMs`.
+- La descarga/subida de archivos y `location.reload()` se probaron en jsdom con piezas inyectadas; en Chromium sólo se probó el Sprint, no la copia. En el Pixel puede comportarse distinto (dónde cae el archivo).
+- El tiempo usa `Date.now()` (puede saltar si cambia la hora del sistema; el recorte a 30 s limita el daño). Si la pantalla se oculta se descarta el tiempo; un apagón de pantalla sin evento de visibilidad podría colar un tiempo largo (se recorta, pero cuenta como lento).
+- Los «temas» del panel son sólo Dativ y Akkusativ (lo que hay hoy); con T4+ habrá más.
+- Sin diseño visual ni «delights» (van en T3b).
+
 ## Pendiente de Jorge
-- Fusionar el PR de T1 (no cambia nada visible en la app: sigue mostrando «Hallo!»).
-- Decidir si `wortschatz.json` (palabras de una hoja de terceros + vocabulario de tus clases) puede vivir en el repo público tal cual, o prefieres quitarlo.
-- Fusionar el PR de T2, abrir la app en el Pixel y probar 2–3 series (claro/oscuro, una mano). Decirme: ¿se lee bien?, ¿los botones son cómodos?, ¿se lee natural el español de Chile?
-- Siguiente: T3 en una sesión nueva.
+- Fusionar el PR de T3 y esperar a que Pages despliegue (pestaña Actions en verde).
+- 🧪 **Probar T3 en el Pixel 1–2 semanas** (ver el resumen de la sesión): 1–2 series de piezas o 1 Sprint por día en el tren; guardar una copia de seguridad a mitad de la prueba. Responder: ¿te sale más solo?, ¿qué sobra?, ¿qué falta? Y: ¿4 s como «rápido» te parece justo, muy exigente o muy fácil?
+- Siguiente: T3b (diseño visual; aporta capturas de apps que te gusten) y luego T4, cada una en una sesión nueva.

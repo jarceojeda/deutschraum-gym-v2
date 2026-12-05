@@ -71,4 +71,14 @@ button:disabled { opacity: .6; }
 .opciones { display: grid; gap: .5rem; }
 button.opcion { background: var(--superficie); color: var(--texto); border-color: var(--borde); width: 100%; min-height: 56px; font-size: 1.25rem; }
 .gran { font-size: 1.5rem; font-weight: 700; }
+/* sprint y progreso */
+.cifras { margin: 0 0 .5rem; display: flex; flex-direction: column; gap: .5rem; }
+.cifras > div { background: var(--fondo); border: 1px solid var(--borde); border-radius: .75rem; padding: .5rem .75rem; }
+.cifras dt { color: var(--suave); font-size: 1rem; }
+.cifras dd { margin: 0; font-weight: 700; }
+[data-pantalla="sprint"] .practica-cab { justify-content: space-between; }
+.archivo { width: 100%; min-height: 56px; padding: .5rem; font: inherit; color: var(--texto); background: var(--superficie); border: 2px solid var(--borde); border-radius: .75rem; }
+.archivo::file-selector-button { min-height: 40px; margin-right: .75rem; padding: .5rem 1rem; font: inherit; font-weight: 600; color: var(--acento-texto); background: var(--acento); border: 0; border-radius: .5rem; }
+.archivo:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+label { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
