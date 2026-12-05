@@ -6,7 +6,7 @@
 {"id": "or-sub-005", "frase": "weil heute mein Bus ausfällt", "es": "porque hoy no pasa mi micro", "tipo": "subordinada", "nivel": "A2", "verbo_pos": 5, "inicios": [], "clave": "weil"},
 {"id": "or-sub-006", "frase": "weil ich den Bus verpasst habe", "es": "porque perdí la micro", "tipo": "subordinada", "nivel": "A2", "verbo_pos": 6, "inicios": [], "clave": "weil"},
 {"id": "or-sub-007", "frase": "weil wir morgen früh aufstehen müssen", "es": "porque mañana tenemos que levantarnos temprano", "tipo": "subordinada", "nivel": "A2", "verbo_pos": 6, "inicios": [], "clave": "weil"},
-{"id": "or-sub-008", "frase": "weil sie sich auf die Reise freut", "es": "porque tiene muchas ganas de que llegue el viaje", "tipo": "subordinada", "nivel": "A2", "verbo_pos": 7, "inicios": [], "clave": "weil"},
+{"id": "or-sub-008", "frase": "weil sie sich auf die Reise freut", "es": "porque está ilusionada con el viaje", "tipo": "subordinada", "nivel": "A2", "verbo_pos": 7, "inicios": [], "clave": "weil"},
 {"id": "or-sub-009", "frase": "weil mein Computer nicht funktioniert", "es": "porque mi computador no funciona", "tipo": "subordinada", "nivel": "A2", "verbo_pos": 5, "inicios": [], "clave": "weil"},
 {"id": "or-sub-010", "frase": "weil die Palta noch nicht reif ist", "es": "porque la palta todavía no está madura", "tipo": "subordinada", "nivel": "A2", "verbo_pos": 7, "inicios": [], "clave": "weil"},
 {"id": "or-sub-011", "frase": "weil er seinen Schlüssel verloren hat", "es": "porque perdió sus llaves", "tipo": "subordinada", "nivel": "A2", "verbo_pos": 6, "inicios": [], "clave": "weil"},
