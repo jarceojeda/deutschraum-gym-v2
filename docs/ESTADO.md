@@ -1,5 +1,5 @@
 # ESTADO · Deutschraum Gym v2
-**Siguiente tarea: T3 (latencia + Sprint; 🧪 Jorge prueba 1–2 semanas).** T0, T1 y T2 hechas.
+**Siguiente tarea: T3 (latencia + Sprint; 🧪 Jorge prueba 1–2 semanas); luego T3b (diseño visual y «delights»).** T0, T1 y T2 hechas.
 
 Decisiones: PWA estática en GitHub Pages (repo público); sin Cloudflare/Netlify por ahora; sin APK; progreso en IndexedDB; datos por tema bajo demanda; piloto = preposiciones (T2–T3), luego orden de la oración (T4–T5).
 
@@ -64,6 +64,7 @@ Decisiones: PWA estática en GitHub Pages (repo público); sin Cloudflare/Netlif
 - Varios distractores son alemán gramatical que **sólo la traducción descarta** (p. ej. «nach meinem Umzug»); es inherente a mostrar la traducción. No hay revisión de una persona nativa.
 - **Español de Chile** (pedido por Jorge tras probar T2): micro, auto, celular, computador, torta, jugo, lentes, carnet, frazada, municipalidad, pretérito simple («vinieron», «recibí»). Regla para el contenido nuevo: español de Chile.
 - Pendientes menores de revisión no aplicados: algunas frases con artículo suenan «didácticas» (`ohne den Schlüssel`); niveles de `bis`/`gegenüber` (B1) discutibles.
+- **Sin diseño visual ni «delights»**: la interfaz de T2 es funcional y sobria a propósito. De la v1 NO se portó nada visual (colores de género/caso, insignias, celebración). Está planificado en T3b; los colores de género de los sustantivos también en T6.
 - Sin tiempos de respuesta, ni Sprint, ni «dominado» (T3); la copia de seguridad no incluye aún nada nuevo (el progreso ya entra por `motor:dg.piezas`).
 
 ## Pendiente de Jorge
