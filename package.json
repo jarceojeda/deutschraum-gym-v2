@@ -1,0 +1,16 @@
+{
+  "name": "deutschraum-gym-v2",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PWA para automatizar el alemán A1→B1",
+  "scripts": {
+    "build": "node tools/build-site.js",
+    "test": "node --test --test-concurrency=1 \"tests/*.test.js\"",
+    "check-pwa": "node tools/check-pwa.js"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.9"
+  },
+  "engines": { "node": ">=20" }
+}
