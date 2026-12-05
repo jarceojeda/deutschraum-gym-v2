@@ -58,7 +58,7 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
           boton('Mi progreso', () => progreso.pantalla(), 'secundario', { id: 'progreso-btn' }),
         ),
         h('p', { id: 'estado', class: 'dato', role: 'status', 'aria-live': 'polite' }),
-        h('button', { id: 'instalar', type: 'button', class: 'secundario', hidden: true }, 'Instalar en el teléfono'),
+        h('button', { id: 'instalar', type: 'button', class: 'secundario', hidden: true }, 'Instalar en el celular'),
       );
     }, { empujar });
   }
@@ -117,7 +117,7 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
       h('header', { class: 'cabecera practica-cab' },
         boton('✕ Salir', () => inicio(), 'enlace', { 'aria-label': modo === 'sprint' ? 'Salir del Sprint' : 'Salir de la serie' }),
         h('p', { class: 'progreso', id: 'avance' }, `${pos} / ${total}`,
-          modo === 'sprint' ? h('span', { class: 'repaso', id: 'racha' }, ` · racha ${racha}`) : null,
+          modo === 'sprint' && racha > 0 ? h('span', { class: 'repaso', id: 'racha' }, ` · racha ${racha}`) : null,
           v.retry ? h('span', { class: 'repaso' }, ' · otra vez') : null)),
       h('div', { class: 'cuerpo' },
         h('p', { class: 'frase', lang: 'de' }, antes, h('span', { class: 'junto' }, hueco, despues.match(/^[.,!?;:]*/)[0]), despues.replace(/^[.,!?;:]*/, '')),
@@ -143,7 +143,7 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
     const tiempo = modo === 'sprint' && r.ms != null ? ` · ${segundos(r.ms)}` : '';
     if (correcta) {
       panel.append(h('p', { class: 'veredicto' }, `✓ Richtig${tiempo}`), h('p', {}, h('span', { lang: 'de', class: 'de' }, it.answer), ' = ', it.hint.replace(/^Pista: «|»$/g, '')),
-        modo === 'sprint' && r.ms != null ? h('p', { class: 'dato' }, r.ms <= motor.cfg.fastMs ? 'Rápido.' : `Un poco lenta: apunta a menos de ${segundos(motor.cfg.fastMs)}.`) : null);
+        modo === 'sprint' && r.ms != null ? h('p', { class: 'dato' }, r.ms <= motor.cfg.fastMs ? 'Rápido.' : `Correcta. La meta es contestar en menos de ${segundos(motor.cfg.fastMs)}; con práctica baja.`) : null);
     } else if (modo === 'sprint') {
       panel.append(h('p', { class: 'veredicto' }, `✗ No es esa${tiempo}`), h('div', { class: 'feedback' }, textoFeedback(it, elegida, ctx).split('\n').map((l) => h('p', {}, conAleman(h, l)))));
     } else {

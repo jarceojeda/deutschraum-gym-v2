@@ -9,9 +9,9 @@ export function crearSprint(app) {
       raiz.append(
         h('header', { class: 'cabecera' }, boton('← Volver', () => inicio(), 'enlace', { 'aria-label': 'Volver al inicio' }), h('h1', {}, 'Sprint')),
         h('section', { class: 'tarjeta' },
-          h('p', {}, `${TAM_SPRINT} elecciones, una tras otra. Se mide cuánto demoras desde que ves la frase hasta que tocas una pieza.`),
+          h('p', {}, `${TAM_SPRINT} elecciones, una tras otra. Se mide cuánto demoras desde que ves la frase hasta que tocas tu respuesta.`),
           h('p', {}, 'Contesta lo más rápido que puedas, pero sin adivinar: la meta es acertar y que te salga solo. Ver la explicación después no cuenta como tiempo.'),
-          h('p', { class: 'dato' }, 'Dura unos 2 minutos. Si sales a la mitad, ese Sprint no se guarda.'),
+          h('p', { class: 'dato' }, 'Dura pocos minutos. Si sales a la mitad, ese Sprint no se guarda.'),
         ),
         h('div', { class: 'barra' }, boton('Empezar el Sprint', app.empezarSprint, 'primario', { id: 'empezar-sprint' })),
       );
@@ -37,11 +37,11 @@ export function crearSprint(app) {
           h('div', {}, h('dt', {}, 'Tiempo medio'), h('dd', { id: 'sprint-media' }, segundos(r.mediaMs))),
           h('div', {}, h('dt', {}, 'Racha más larga'), h('dd', { id: 'sprint-racha' }, `${r.racha} seguidas`)),
           h('div', {}, h('dt', {}, `Correctas en menos de ${limite}`), h('dd', { id: 'sprint-rapidas' }, `${r.rapidas} de ${r.n}`))),
-        comp ? h('p', { id: 'sprint-comparacion' }, comp.difMs === 0 ? 'Igual de rápido que tu Sprint anterior.' : comp.difMs < 0 ? `${segundos(-comp.difMs)} más rápido que tu Sprint anterior (${segundos(comp.anteriorMs)}).` : `${segundos(comp.difMs)} más lento que tu Sprint anterior (${segundos(comp.anteriorMs)}). Es normal que varíe.`)
+        comp ? h('p', { id: 'sprint-comparacion' }, comp.difMs === 0 ? 'Igual de rápido que tu Sprint anterior.' : comp.difMs < 0 ? `${segundos(-comp.difMs)} más rápido que tu Sprint anterior (${segundos(comp.anteriorMs)}).` : `Esta vez demoraste ${segundos(comp.difMs)} más que en tu Sprint anterior (${segundos(comp.anteriorMs)}). Es normal que varíe.`)
           : h('p', { class: 'dato', id: 'sprint-comparacion' }, 'Es tu primer Sprint: queda como punto de partida.'),
         mejor != null ? h('p', { class: 'dato' }, `Tu mejor tiempo medio con 90 % o más de aciertos: ${segundos(mejor)}.`) : null,
-        r.falladas.length ? h('div', {}, h('h2', {}, 'Para repasar (las fallaste)'), h('ul', { class: 'ejemplos' }, r.falladas.map((l) => linea(pieza(l))))) : h('p', {}, 'No fallaste ninguna.'),
-        r.lentas.length ? h('div', {}, h('h2', {}, `Correctas, pero lentas (más de ${limite})`), h('ul', { class: 'ejemplos' }, r.lentas.slice(0, 5).map((l) => linea(pieza(l), segundos(l.ms))))) : null,
+        r.falladas.length ? h('div', {}, h('h2', {}, 'Para repasar'), h('ul', { class: 'ejemplos' }, r.falladas.map((l) => linea(pieza(l))))) : h('p', {}, 'No fallaste ninguna.'),
+        r.lentas.length ? h('div', {}, h('h2', {}, `Correctas que puedes afinar (más de ${limite})`), h('ul', { class: 'ejemplos' }, r.lentas.slice(0, 5).map((l) => linea(pieza(l), segundos(l.ms))))) : null,
         saveError ? h('p', { class: 'aviso', role: 'alert' }, 'No pude guardar tu progreso en este dispositivo.') : null,
       ),
       h('div', { class: 'barra' }, boton('Otro Sprint', listo, 'primario', { id: 'otro-sprint' }), boton('Mi progreso', () => app.progreso(), 'secundario', { id: 'ver-progreso' }), boton('Inicio', () => inicio(), 'secundario', { id: 'inicio' })),

@@ -6,14 +6,14 @@ export function temasPiezas(ejercicios) {
   const por = (caso) => ejercicios.filter((e) => e.meta.caso === caso).map((e) => e.id);
   return [
     { id: 'todas', nombre: 'Todas las piezas', ids: ejercicios.map((e) => e.id) },
-    { id: 'Dat', nombre: 'Piezas con Dativ (mit dem Bus, zum Arzt…)', ids: por('Dat') },
-    { id: 'Akk', nombre: 'Piezas con Akkusativ (für ihn, ohne den Mantel…)', ids: por('Akk') },
+    { id: 'Dat', nombre: 'Piezas con Dativ', ejemplos: 'mit dem Bus, zum Arzt…', ids: por('Dat') },
+    { id: 'Akk', nombre: 'Piezas con Akkusativ', ejemplos: 'für ihn, ohne den Mantel…', ids: por('Akk') },
   ];
 }
 
 /** → [{id, nombre, total, conDatos, mediaMs, rapidos, dominados}] */
 export function progresoPorTema(motor, ejercicios) {
-  return temasPiezas(ejercicios).map((t) => ({ id: t.id, nombre: t.nombre, ...motor.latencia(t.ids) }));
+  return temasPiezas(ejercicios).map((t) => ({ id: t.id, nombre: t.nombre, ejemplos: t.ejemplos, ...motor.latencia(t.ids) }));
 }
 
 /** Las piezas con peor tiempo medio (≥ 2 respuestas para no juzgar por un solo toque). */

@@ -51,7 +51,7 @@ test('el inicio ofrece Sprint y Mi progreso; el Sprint avisa antes de arrancar e
   assert.match(raiz.textContent, /20 elecciones/);
   clic(raiz, '#empezar-sprint');
   assert.equal(raiz.dataset.pantalla, 'sprint');
-  assert.equal(q(raiz, '#avance').textContent, '1 / 20 · racha 0');
+  assert.equal(q(raiz, '#avance').textContent, '1 / 20');
 });
 
 test('un Sprint de 20: cada respuesta muestra su tiempo, la racha avanza y el resumen da media y racha exactas', async () => {
@@ -122,12 +122,12 @@ test('Mi progreso: sin práctica no hay tiempos ni «dominadas»; después del S
   await sprint(ctx, () => ({ ms: 2500, bien: true }));
   clic(raiz, '#ver-progreso'); await espera();
   const todas = q(raiz, '[data-tema="todas"] dd').textContent;
-  assert.match(todas, /^2,5 s · 20 de 20 piezas en menos de 4,0 s · 0 dominadas/);
+  assert.match(todas, /^2,5 s de media · 20 de 20 rápidas · 0 dominadas/);
   const dat = q(raiz, '[data-tema="Dat"] dd').textContent, akk = q(raiz, '[data-tema="Akk"] dd').textContent;
   assert.ok(/2,5 s/.test(dat) || /sin datos/.test(dat)); assert.ok(/2,5 s/.test(akk) || /sin datos/.test(akk));
   assert.equal(q(raiz, '#dominadas').textContent, `0 de ${datos.ejercicios.length}`, 'un solo día NO es «dominada»');
   assert.equal(raiz.querySelectorAll('#sprints li').length, 1);
-  assert.match(raiz.textContent, /Sin esa evidencia la app no dice «dominada»/);
+  assert.match(raiz.textContent, /cuenta como dominada si la acertaste a la primera y en menos de 4,0 s, en 3 días distintos/);
 });
 
 test('«dominada» aparece sólo tras acierto rápido en 3 días distintos', async () => {
