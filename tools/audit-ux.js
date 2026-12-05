@@ -1,0 +1,112 @@
+// Auditoría de UX/accesibilidad en Chromium real a 390×844 (móvil, una mano), en claro y oscuro y con movimiento reducido.
+// Recorre inicio → lección → práctica (sin responder, tras fallo, tras acierto) → resumen y comprueba, en CADA pantalla:
+//   · objetivos táctiles ≥ 48×48 px y sin solaparse · contraste de TODO el texto ≥ 4,5:1 (3:1 si es grande) · tamaño de letra ≥ 14 px
+//   · lang="de" en todo el texto alemán (html lang="es") · sin desbordamiento horizontal · acción principal visible sin desplazarse
+//   · con prefers-reduced-motion: ninguna animación ni transición.
+// Uso: node tools/audit-ux.js [--capturas carpeta]   (sale con código 1 si hay hallazgos)
+import { cargarPlaywright, construirSitio, servir } from './navegador.js';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const { chromium } = cargarPlaywright();
+const capIdx = process.argv.indexOf('--capturas'), capturas = capIdx > 0 ? process.argv[capIdx + 1] : null;
+if (capturas) fs.mkdirSync(capturas, { recursive: true });
+construirSitio();
+
+// Se ejecuta DENTRO de la página: devuelve la lista de hallazgos de la pantalla actual.
+function auditarPantalla({ reducido }) {
+  const hallazgos = [];
+  const visible = (el) => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+  const id = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : '') + ' «' + (el.textContent || '').trim().slice(0, 30) + '»';
+  const num = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p[3] === undefined ? 1 : p[3] }; };
+  const mezcla = (f, b) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
+  const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const fondoReal = (el) => {
+    const capas = [];
+    for (let e = el; e; e = e.parentElement) { const c = num(getComputedStyle(e).backgroundColor); if (c && c.a > 0) { capas.push(c); if (c.a === 1) break; } }
+    let base = { r: 255, g: 255, b: 255, a: 1 }; // si ninguna capa es opaca, el lienzo del navegador
+    const bodyBg = num(getComputedStyle(document.body).backgroundColor); if (bodyBg && bodyBg.a === 1) base = bodyBg;
+    for (let i = capas.length - 1; i >= 0; i--) base = mezcla(capas[i], base);
+    return base;
+  };
+
+  // 1) objetivos táctiles
+  const tocables = [...document.querySelectorAll('button, a[href], input, select, textarea, summary, [role="button"]')].filter(visible);
+  for (const el of tocables) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 48 - 0.5 || r.height < 48 - 0.5) hallazgos.push(`objetivo táctil pequeño (${Math.round(r.width)}×${Math.round(r.height)}): ${id(el)}`);
+  }
+  for (let i = 0; i < tocables.length; i++) for (let j = i + 1; j < tocables.length; j++) {
+    const a = tocables[i].getBoundingClientRect(), b = tocables[j].getBoundingClientRect();
+    if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) hallazgos.push(`objetivos táctiles solapados: ${id(tocables[i])} y ${id(tocables[j])}`);
+  }
+  // 2) contraste y tamaño del texto
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const vistos = new Set();
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const el = n.parentElement; if (!n.textContent.trim() || vistos.has(el) || !visible(el) || el.closest('noscript')) continue; vistos.add(el);
+    const cs = getComputedStyle(el), fg = num(cs.color); if (!fg) continue;
+    if (el.closest('button:disabled')) continue;
+    const bg = fondoReal(el), c = ratio(mezcla(fg, bg), bg), px = parseFloat(cs.fontSize), grande = px >= 24 || (px >= 18.66 && parseInt(cs.fontWeight, 10) >= 700);
+    if (c < (grande ? 3 : 4.5)) hallazgos.push(`contraste ${c.toFixed(2)}:1 < ${grande ? 3 : 4.5}: ${id(el)}`);
+    if (px < 14) hallazgos.push(`letra de ${px}px (< 14): ${id(el)}`);
+  }
+  // 3) idioma
+  if (document.documentElement.lang !== 'es') hallazgos.push('html sin lang="es"');
+  for (const el of document.querySelectorAll('.de, .frase, button.opcion, .hueco.ok, .hueco.mal')) {
+    if (visible(el) && !el.closest('[lang="de"]')) hallazgos.push(`texto alemán sin lang="de": ${id(el)}`);
+  }
+  // 4) desbordamiento y acción principal visible
+  if (document.documentElement.scrollWidth > innerWidth + 1) hallazgos.push(`desbordamiento horizontal (${document.documentElement.scrollWidth} > ${innerWidth})`);
+  const primaria = [...document.querySelectorAll('button.primario')].filter(visible)[0];
+  if (primaria) { const r = primaria.getBoundingClientRect(); if (r.bottom > innerHeight + 1 || r.top < 0) hallazgos.push(`la acción principal no se ve sin desplazarse: ${id(primaria)} (bottom ${Math.round(r.bottom)} > ${innerHeight})`); }
+  // 5) movimiento reducido
+  if (reducido) for (const el of document.querySelectorAll('*')) {
+    const cs = getComputedStyle(el), dur = (v) => v.split(',').some((x) => parseFloat(x) > 0);
+    if (dur(cs.animationDuration) || dur(cs.transitionDuration)) { hallazgos.push(`animación/transición con movimiento reducido: ${id(el)}`); break; }
+  }
+  return hallazgos;
+}
+
+let total = 0, comprobadas = 0;
+const b = await chromium.launch({ args: ['--no-sandbox'] });
+const { srv, port } = await servir('/'), base = `http://127.0.0.1:${port}/`;
+for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
+  const nombreCtx = `${esquema}${reducido ? '+reduced-motion' : ''}`;
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: esquema, reducedMotion: reducido ? 'reduce' : 'no-preference', hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e))); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  await p.goto(base); await p.waitForSelector('body[data-listo="1"]');
+  const mirar = async (nombre) => {
+    const h = await p.evaluate(auditarPantalla, { reducido }); comprobadas++;
+    if (capturas && !reducido) await p.screenshot({ path: path.join(capturas, `${esquema}-${nombre}.png`) });
+    console.log(`${h.length ? '  ✖' : '  ✔'} [${nombreCtx}] ${nombre}${h.length ? '' : ''}`);
+    for (const x of h) { console.log('      · ' + x); total++; }
+  };
+  await mirar('inicio');
+  await p.click('#practicar'); await p.waitForSelector('#a-practicar'); await mirar('leccion');
+  await p.click('#a-practicar'); await p.waitForSelector('button.opcion'); await mirar('practica-pregunta');
+  // fallo: se pulsa cualquier opción; si fue la correcta, se pulsa otra en el siguiente ejercicio hasta ver el panel de fallo
+  let vistoFallo = false, vistoAcierto = false;
+  for (let i = 0; i < 10 && !(vistoFallo && vistoAcierto); i++) {
+    const opciones = await p.$$eval('button.opcion', (bs) => bs.map((x) => x.dataset.opcion));
+    if (!opciones.length) break;
+    await p.click(`[data-opcion="${opciones[0]}"]`); await p.waitForSelector('#siguiente');
+    const fallo = await p.$('.panel.fallo');
+    if (fallo && !vistoFallo) { vistoFallo = true; await mirar('practica-fallo'); }
+    else if (!fallo && !vistoAcierto) { vistoAcierto = true; await mirar('practica-acierto'); }
+    await p.click('#siguiente');
+  }
+  // completar la serie para ver el resumen
+  for (let i = 0; i < 30 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'practica'; i++) {
+    const op = await p.$('button.opcion'); if (op) { await op.click(); await p.waitForSelector('#siguiente'); }
+    await p.click('#siguiente');
+  }
+  await p.waitForSelector('#resultado'); await mirar('resumen');
+  if (!vistoFallo) { console.log('  ✖ no se pudo provocar un fallo para auditar el feedback'); total++; }
+  if (errs.length) { console.log('  ✖ errores de consola/página: ' + errs[0]); total++; }
+  await ctx.close();
+}
+srv.close(); await b.close();
+console.log(total ? `\n${total} hallazgos en ${comprobadas} pantallas` : `\nAuditoría de UX sin hallazgos (${comprobadas} pantallas: claro/oscuro × con/sin movimiento reducido, 390×844)`);
+process.exit(total ? 1 : 0);

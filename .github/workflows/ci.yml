@@ -28,3 +28,5 @@ jobs:
         run: npm install -g playwright && playwright install --with-deps chromium
       - name: Comprobación real de la PWA (sin red)
         run: node tools/check-pwa.js
+      - name: Auditoría de UX en Chromium (390×844, claro/oscuro, movimiento reducido)
+        run: node tools/audit-ux.js

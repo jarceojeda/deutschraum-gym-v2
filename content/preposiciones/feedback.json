@@ -1,0 +1,5 @@
+{"kind":"feedback","version":1,"tema":"preposiciones","origen":"v2:original","items":[
+{"id":"fb-prep","tipo":"prep","parametros":["elegida","prep_elegida","uso_elegida","pregunta","correcta","prep_correcta","uso_correcta"],"plantilla":"Elegiste «{elegida}»: «{prep_elegida}» {uso_elegida}.\n{pregunta}\nCorrecto: «{correcta}», porque «{prep_correcta}» {uso_correcta}."},
+{"id":"fb-forma","tipo":"forma","parametros":["elegida","prep","caso_txt","sustantivo","genero_txt","pregunta","correcta"],"plantilla":"Elegiste «{elegida}»: con «{prep}» va {caso_txt} y «{sustantivo}» es {genero_txt}.\n{pregunta}\nCorrecto: «{correcta}»."},
+{"id":"fb-wo-wohin","tipo":"wo-wohin","parametros":["elegida","sentido_elegida","sentido_correcta","pregunta","correcta"],"plantilla":"Elegiste «{elegida}», que dice {sentido_elegida}; la frase pide {sentido_correcta}.\n{pregunta}\nCorrecto: «{correcta}»."}
+]}

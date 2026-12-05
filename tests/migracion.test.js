@@ -58,9 +58,16 @@ test('migrar-v1.js reproduce exactamente content/ y el informe', { skip: !fs.exi
   try {
     execFileSync('node', [path.join(RAIZ, 'tools', 'migrar-v1.js'), '--v1', V1, '--salida', tmp], { stdio: 'pipe' });
     const lista = (d, b = '') => fs.readdirSync(d, { withFileTypes: true }).flatMap((x) => (x.isDirectory() ? lista(path.join(d, x.name), b + x.name + '/') : [b + x.name]));
-    const a = lista(path.join(tmp, 'content')).sort(), b = lista(path.join(RAIZ, 'content')).sort();
+    // content/ también guarda contenido NUEVO de la v2 (entradas `propio` del índice): la migración sólo responde de lo migrado.
+    const idxRepo = JSON.parse(fs.readFileSync(path.join(RAIZ, 'content', 'index.json'), 'utf8'));
+    const propias = idxRepo.archivos.filter((e) => e.propio).map((e) => e.archivo);
+    const temasPropios = new Set(idxRepo.archivos.filter((e) => e.propio).map((e) => e.tema));
+    const migrados = (f) => f !== 'index.json' && !propias.includes(f) && !temasPropios.has(f.split('/')[0]);
+    const a = lista(path.join(tmp, 'content')).filter(migrados).sort(), b = lista(path.join(RAIZ, 'content')).filter(migrados).sort();
     assert.deepEqual(a, b);
     for (const f of a) assert.equal(fs.readFileSync(path.join(tmp, 'content', f), 'utf8'), fs.readFileSync(path.join(RAIZ, 'content', f), 'utf8'), f);
+    const idxTmp = JSON.parse(fs.readFileSync(path.join(tmp, 'content', 'index.json'), 'utf8'));
+    assert.deepEqual(idxTmp, { ...idxRepo, archivos: idxRepo.archivos.filter((e) => !e.propio) }, 'índice migrado = índice del repo sin lo propio');
     assert.equal(fs.readFileSync(path.join(tmp, 'docs', 'MIGRACION-INFORME.md'), 'utf8'), fs.readFileSync(path.join(RAIZ, 'docs', 'MIGRACION-INFORME.md'), 'utf8'));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });

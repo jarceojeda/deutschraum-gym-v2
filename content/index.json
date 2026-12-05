@@ -160,6 +160,60 @@
    "n": 263,
    "nucleo": false,
    "defecto": true
+  },
+  {
+   "archivo": "preposiciones/piezas.json",
+   "tema": "preposiciones",
+   "kind": "chunk",
+   "n": 214,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "preposiciones/ejercicios.json",
+   "tema": "preposiciones",
+   "kind": "items",
+   "n": 214,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "preposiciones/feedback.json",
+   "tema": "preposiciones",
+   "kind": "feedback",
+   "n": 3,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "preposiciones/decision.json",
+   "tema": "preposiciones",
+   "kind": "decision",
+   "n": 1,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "preposiciones/leccion.json",
+   "tema": "preposiciones",
+   "kind": "leccion",
+   "n": 1,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "preposiciones/usos.json",
+   "tema": "preposiciones",
+   "kind": "referencia",
+   "n": 24,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
   }
  ]
 }
