@@ -1,0 +1,50 @@
+# ESQUEMAS DE CONTENIDO · Deutschraum Gym v2
+
+Concreta `DISENO.md` §4. Los validadores viven en `src/contenido/esquemas.js` y sus pruebas en `tests/esquemas.test.js`; `tests/contenido.test.js` valida todo `content/` en cada `npm test`.
+
+## Estructura de `content/`
+```
+content/index.json                 manifiesto (lo genera tools/migrar-v1.js; lo lee el cargador por tema)
+content/<tema>/<archivo>.json      {kind, version, tema, origen?, items|datos}
+```
+- `index.json`: `archivos[{archivo, tema, kind, n, nucleo, defecto}]`. `nucleo: true` = el mazo que carga el motor por defecto (verben, artikel, deklination, praepositionen, konnektoren). `mas-alla-b1` es opcional y está apagado.
+- Cada archivo lleva `version` (entero ≥ 1; se sube si cambia el esquema de ese archivo) y está en **NFC**.
+- `kind: "items"` = ejercicios del motor (esquema de la v1, validado por `DG.items.validate`). `conceptos`, `lecciones-v1` y `referencia` = material de consulta de la v1 (envoltura `{kind, version, tema, datos}`).
+- Los `kind` nuevos (`chunk`, `frame`, `orden`, `decision`, `leccion`, `feedback`) usan `{kind, version, tema, items[]}` y los validan los validadores de abajo.
+
+## Reglas comunes
+`id`: sólo `a-z 0-9 _ . : -`, único dentro del archivo. Todo texto en NFC (un texto en NFD es error `no-nfc`). `nivel`: `A1|A2|B1`. Los textos en español no pueden contener jerga heredada (`MEMORY`, `Satzklammer`, `trigger`; código `jerga`). Los errores son `{code, id, campo?, msg}`.
+
+## `chunk` — la pieza
+`{id, de, es, prep, caso, genero?, nivel, tags[]}`
+- `de`: la pieza completa («mit dem Bus»), sin hueco ni puntuación final, y **empieza por `prep`** (la contracción cuenta: «zum Arzt» → `prep: "zum"`).
+- `caso`: `Akk|Dat|Gen` — el caso del sintagma dentro de la pieza (en «ins Kino» es `Akk`; en «im Kino», `Dat`).
+- `genero` opcional: `m|f|n|pl`. `tags`: lista de textos sin repetir.
+
+## `frame` — el molde
+`{id, plantilla, huecos[{respuesta, es, distractores?}], caso, nota, nivel}`
+- `plantilla` con **un solo** `___`. `huecos` ≥ 2 (la serie de 8–12 se exige en el modo Moldes, T5); sin respuestas repetidas; un distractor nunca repite su respuesta.
+- `caso`: `Nom|Akk|Dat|Gen|mixto`. `nota`: ≤ 3 líneas.
+
+## `orden` — frase para clasificar y mover el inicio
+`{id, frase, tipo, inicios[], verbo_pos, nivel}`
+- `tipo: principal` → la frase termina en `. ? !`; `inicios` tiene **3–5** elementos distintos, todos aparecen en la frase y el primero es su comienzo; `verbo_pos` (posición 1-based del verbo conjugado) = nº de palabras del primer inicio + 1 (normalmente 2).
+- `tipo: principal` vale para declarativas (y preguntas con palabra interrogativa); preguntas de sí/no e imperativos no se modelan todavía (T4 decide).
+- `tipo: subordinada` → `frase` es la cláusula y **empieza por conjunción** (weil, dass, ob…; «als, bis, seit, während» sólo si les sigue un sujeto: «als ich jung war»; las interrogativas indirectas se añaden cuando haga falta); `verbo_pos` = última palabra; `inicios` puede ir vacío (0–5).
+
+## `decision` — rutina de decisión (DISENO P5)
+`{id, tema, pasos[2–3], ejemplos[{de, es}]}` — cada paso es una pregunta `¿…?`; ≥ 1 ejemplo con traducción.
+
+## `leccion` — minilección (DISENO P7)
+`{id, tema, texto, ejemplos[{de, es}], contraste?, analogia_es?}`
+- `texto` ≤ 4 frases; `texto` + `analogia_es` ≤ 90 palabras (≈ 30 s). 1–4 ejemplos con traducción.
+- `contraste`, si existe, son **exactamente 2** ejemplos `{de, es}`. `analogia_es`, si existe, no puede estar vacía.
+
+## `feedback` — plantillas por tipo de error (DISENO P6)
+`{id, tipo, plantilla, parametros[]}`
+- La plantilla usa `{parametro}`; todo parámetro usado está declarado y todo declarado se usa.
+- Debe usar siempre `{elegida}` (qué elegiste), `{pregunta}` (la que decide) y `{correcta}` (la forma correcta); ≤ 3 líneas.
+- `renderFeedback(fb, valores)` rellena la plantilla y **lanza** si falta un parámetro (nunca llega un hueco `{x}` a la pantalla).
+
+## Lo que estos esquemas NO comprueban
+Que el alemán sea correcto, que haya una sola respuesta válida o que la explicación sea clara: eso lo revisa `revisor-contenido` (un modelo, no un hablante nativo) y, al final, Jorge.
