@@ -189,3 +189,50 @@ test('cancelar la restauración no cambia nada', async () => {
   clic(ctx.raiz, '#cancelar-restaurar');
   assert.equal(q(ctx.raiz, '#copia-estado').textContent, 'No se cambió nada.'); assert.equal(ctx.recargas.length, 0);
 });
+
+test('ninguna pantalla muestra «null» ni «undefined» como texto (append nativo con hijos nulos)', async () => {
+  const ctx = await arrancar(), { raiz } = ctx;
+  const limpio = (donde) => assert.ok(!/null|undefined/.test(raiz.textContent), `«null/undefined» visible en ${donde}: ${raiz.textContent.slice(0, 200)}`);
+  limpio('inicio');
+  clic(raiz, '#progreso-btn'); await espera(); limpio('progreso vacío'); clic(raiz, '#inicio');
+  await sprint(ctx, () => ({ ms: 1000, bien: true })); limpio('resumen del sprint');
+  clic(raiz, '#otro-sprint'); clic(raiz, '#empezar-sprint');
+  for (let i = 0; i < 3; i++) {                       // acierto y fallo SIN reintento (Sprint): antes salía «null»
+    const it = porId.get(raiz.dataset.item); pulsa(raiz, i % 2 ? it.options.find((o) => o !== it.answer) : it.answer); limpio('Sprint respuesta ' + i); clic(raiz, '#siguiente');
+  }
+  clic(raiz, 'button.enlace'); clic(raiz, '#practicar'); if (raiz.dataset.pantalla === 'leccion') clic(raiz, '#a-practicar');
+  for (let i = 0; i < 2; i++) { const it = porId.get(raiz.dataset.item); pulsa(raiz, i ? it.options.find((o) => o !== it.answer) : it.answer); limpio('práctica ' + i); clic(raiz, '#siguiente'); }
+  clic(raiz, 'button.enlace'); clic(raiz, '#progreso-btn'); await espera(); limpio('progreso con datos');
+});
+
+test('T3b: tras responder se ve la pieza descompuesta con caso (letra+nombre) y género (forma+artículo+nombre); el color no va solo', async () => {
+  const ctx = await arrancar(), { raiz } = ctx;
+  clic(raiz, '#sprint'); clic(raiz, '#empezar-sprint');
+  let vistos = 0;
+  for (let i = 0; i < 6; i++) {
+    const it = porId.get(raiz.dataset.item); pulsa(raiz, i % 2 ? it.options.find((o) => o !== it.answer) : it.answer);
+    const an = q(raiz, '.panel .anatomia'); assert.ok(an, 'sin anatomía en ' + it.id);
+    const caso = an.querySelector('.chip.caso');
+    assert.match(caso.textContent, /^[NADG](Nominativ|Akkusativ|Dativ|Genitiv)$/); assert.equal(caso.querySelector('[lang="de"]').textContent, it.meta.caso === 'Dat' ? 'Dativ' : 'Akkusativ');
+    assert.equal(an.querySelector('.de').textContent, it.meta.base);
+    const g = an.querySelector('.chip:not(.caso)');
+    if (it.meta.genero) { assert.match(g.className, /\bg-(m|f|n|pl)\b/); assert.match(g.textContent, /^[■●▲◆](der|die|das) \S+\((masculino|femenino|neutro|plural)\)$/); assert.ok(g.querySelector('.forma[aria-hidden="true"]')); assert.equal(g.querySelector('[lang="de"]').textContent.split(' ')[1], it.meta.sustantivo); vistos++; } else assert.equal(g, null);
+    clic(raiz, '#siguiente');
+  }
+  assert.ok(vistos >= 3, 'se vieron chips de género: ' + vistos);
+});
+
+test('T3b: el resumen trae anillo con etiqueta accesible; el confeti sólo en series firmes y sin texto', async () => {
+  const ctx = await arrancar({});
+  await sprint(ctx, () => ({ ms: 1500, bien: true }));          // 20/20
+  const { raiz } = ctx;
+  assert.equal(q(raiz, '.anillo').getAttribute('role'), 'img'); assert.equal(q(raiz, '.anillo').getAttribute('aria-label'), '20 de 20 correctas');
+  assert.equal(q(raiz, '.anillo .num').textContent, '100 %');
+  assert.ok(q(raiz, '.confeti') && q(raiz, '.confeti').textContent === '' && q(raiz, '.confeti').getAttribute('aria-hidden') === 'true');
+  assert.match(q(raiz, '.mensaje').textContent, /Buena serie/);
+  clic(raiz, '#otro-sprint'); clic(raiz, '#empezar-sprint');
+  for (let i = 0; i < 20; i++) { const it = porId.get(raiz.dataset.item); pulsa(raiz, it.options.find((o) => o !== it.answer)); clic(raiz, '#siguiente'); }
+  await ctx.app.sprintListo; await espera();
+  assert.equal(q(raiz, '.confeti'), null); assert.equal(q(raiz, '.anillo .num').textContent, '0 %');
+  assert.ok(!/dominad|genial|perfect/i.test(q(raiz, '.mensaje').textContent));
+});

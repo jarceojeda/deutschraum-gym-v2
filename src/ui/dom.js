@@ -24,3 +24,8 @@ export function conAleman(h, texto) {
   });
   return nodos;
 }
+
+/** `el.append` nativo escribe «null» si un hijo es null: esta versión se salta null, undefined y false. */
+export function agregar(el, ...hijos) {
+  el.append(...hijos.flat().filter((c) => c !== undefined && c !== null && c !== false));
+}

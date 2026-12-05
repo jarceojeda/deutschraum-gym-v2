@@ -1,4 +1,6 @@
 // Pantallas del modo Sprint (T3): «listo» y resumen. La práctica en sí (pintar/responder) la comparte con Piezas en piezas.js.
+import { anillo, confeti } from './visual.js';
+import { mensajeResultado } from '../piezas/formato.js';
 import { TAM_SPRINT, resumenSprint, segundos, guardarSprint, leerHistorial, mejorMedia, comparar } from '../piezas/sprint.js';
 
 export function crearSprint(app) {
@@ -26,13 +28,17 @@ export function crearSprint(app) {
     const comp = comparar(r, previo), mejor = mejorMedia(previo);
     const limite = segundos(app.motor.cfg.fastMs);
     raiz.replaceChildren(); app.pantalla = 'sprint-resumen'; raiz.dataset.pantalla = 'sprint-resumen'; delete raiz.dataset.item;
+    if (app.doc.scrollingElement) app.doc.scrollingElement.scrollTop = 0;
     app.ultimoSprint = r;
     const porId = app.porId, pieza = (l) => porId.get(l.id);
     const linea = (e, extra) => h('li', {}, h('span', { lang: 'de', class: 'de' }, e.answer), ' — ', h('span', { class: 'es' }, e.hint.replace(/^Pista: «|»$/g, '')), extra ? h('span', { class: 'dato' }, ` (${extra})`) : null);
     raiz.append(
       h('header', { class: 'cabecera' }, h('h1', { 'data-foco': '' }, 'Sprint terminado')),
-      h('section', { class: 'tarjeta' },
+      h('section', { class: 'tarjeta resultado' },
+        r.n && r.aciertos / r.n >= 0.9 && r.mediaMs != null && r.mediaMs <= app.motor.cfg.fastMs ? confeti(h) : null,
+        anillo(h, r.n ? r.aciertos / r.n : 0, `${r.aciertos} de ${r.n} correctas`),
         h('p', { class: 'gran', id: 'sprint-aciertos' }, `${r.aciertos} de ${r.n} correctas`),
+        h('p', { class: 'mensaje' }, mensajeResultado(r.n ? r.aciertos / r.n : null).texto),
         h('dl', { class: 'cifras' },
           h('div', {}, h('dt', {}, 'Tiempo medio'), h('dd', { id: 'sprint-media' }, segundos(r.mediaMs))),
           h('div', {}, h('dt', {}, 'Racha más larga'), h('dd', { id: 'sprint-racha' }, `${r.racha} seguidas`)),
@@ -42,7 +48,7 @@ export function crearSprint(app) {
         mejor != null ? h('p', { class: 'dato' }, `Tu mejor tiempo medio con 90 % o más de aciertos: ${segundos(mejor)}.`) : null,
         r.falladas.length ? h('div', {}, h('h2', {}, 'Para repasar'), h('ul', { class: 'ejemplos' }, r.falladas.map((l) => linea(pieza(l))))) : h('p', {}, 'No fallaste ninguna.'),
         r.lentas.length ? h('div', {}, h('h2', {}, `Correctas que puedes afinar (más de ${limite})`), h('ul', { class: 'ejemplos' }, r.lentas.slice(0, 5).map((l) => linea(pieza(l), segundos(l.ms))))) : null,
-        saveError ? h('p', { class: 'aviso', role: 'alert' }, 'No pude guardar tu progreso en este dispositivo.') : null,
+        saveError ? h('p', { class: 'aviso', role: 'alert' }, 'No pude guardar tu progreso en este dispositivo. Haz una copia de seguridad desde «Mi progreso».') : null,
       ),
       h('div', { class: 'barra' }, boton('Otro Sprint', listo, 'primario', { id: 'otro-sprint' }), boton('Mi progreso', () => app.progreso(), 'secundario', { id: 'ver-progreso' }), boton('Inicio', () => inicio(), 'secundario', { id: 'inicio' })),
     );

@@ -4,10 +4,12 @@
 import { createEngine, rng as Rng } from '../engine/index.js';
 import { crearAlmacenMotor } from '../storage/motor.js';
 import { textoFeedback, diagnosticar, PASO_DECISIVO } from '../piezas/diagnostico.js';
-import { crearH, conAleman } from './dom.js';
-import { TAM_SPRINT, segundos } from '../piezas/sprint.js';
+import { crearH, conAleman, agregar } from './dom.js';
+import { TAM_SPRINT, segundos, resumenSprint } from '../piezas/sprint.js';
 import { crearSprint } from './sprint.js';
 import { crearProgreso } from './progreso.js';
+import { icono, anatomia, anillo, confeti } from './visual.js';
+import { mensajeResultado } from '../piezas/formato.js';
 
 export const TAM_SERIE = 10;
 const CLAVE_MOTOR = 'dg.piezas';
@@ -43,19 +45,23 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
     mostrar('inicio', () => {
       const st = motor.state().stats;
       raiz.append(
-        h('header', { class: 'cabecera' }, h('h1', {}, 'Deutschraum Gym')),
-        h('section', { class: 'tarjeta', 'aria-labelledby': 't-piezas' },
-          h('h2', { id: 't-piezas' }, 'Piezas · Preposiciones'),
+        h('header', { class: 'marca-app' }, h('span', { class: 'logo', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), h('div', {}, h('h1', {}, 'Deutschraum Gym'), h('p', { class: 'lema' }, 'Alemán que te sale solo'))),
+        h('section', { class: 'tarjeta tema piezas', 'aria-labelledby': 't-piezas' },
+          h('h2', { id: 't-piezas' }, icono(h, 'piezas'), 'Piezas · Preposiciones'),
           h('p', {}, 'Elige la pieza que cabe en el hueco: ', h('span', { lang: 'de', class: 'de' }, 'mit dem Bus'), ', ', h('span', { lang: 'de', class: 'de' }, 'zum Arzt'), ', ', h('span', { lang: 'de', class: 'de' }, 'ins Kino'), '…'),
           h('p', { class: 'dato', id: 'progreso', role: 'status' }, st.answered ? `Llevas ${st.answered} respuestas, ${st.correct} acertadas.` : 'Aún no has practicado. Una serie dura 2–3 minutos.'),
           boton(leccionVista ? `Practicar ${TAM_SERIE} piezas` : 'Empezar (primero, la lección de 30 s)', () => (leccionVista ? practica() : leccion({ primera: true })), 'primario', { id: 'practicar' }),
           boton('Ver la lección (30 s)', () => leccion({ primera: false }), 'secundario', { id: 'ver-leccion' }),
         ),
-        h('section', { class: 'tarjeta', 'aria-labelledby': 't-sprint' },
-          h('h2', { id: 't-sprint' }, 'Sprint · velocidad'),
+        h('section', { class: 'tarjeta tema sprint', 'aria-labelledby': 't-sprint' },
+          h('h2', { id: 't-sprint' }, icono(h, 'sprint'), 'Sprint · velocidad'),
           h('p', {}, `${TAM_SPRINT} elecciones cronometradas: mide si ya te salen solas.`),
           boton(`Sprint de ${TAM_SPRINT}`, () => sprint.listo(), 'primario', { id: 'sprint' }),
-          boton('Mi progreso', () => progreso.pantalla(), 'secundario', { id: 'progreso-btn' }),
+        ),
+        h('section', { class: 'tarjeta tema progreso', 'aria-labelledby': 't-prog' },
+          h('h2', { id: 't-prog' }, icono(h, 'progreso'), 'Mi progreso'),
+          h('p', {}, 'Tu tiempo medio, las piezas que ya te salen solas y tu copia de seguridad.'),
+          boton('Ver mi progreso', () => progreso.pantalla(), 'secundario', { id: 'progreso-btn' }),
         ),
         h('p', { id: 'estado', class: 'dato', role: 'status', 'aria-live': 'polite' }),
         h('button', { id: 'instalar', type: 'button', class: 'secundario', hidden: true }, 'Instalar en el celular'),
@@ -119,10 +125,12 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
         h('p', { class: 'progreso', id: 'avance' }, `${pos} / ${total}`,
           modo === 'sprint' && racha > 0 ? h('span', { class: 'repaso', id: 'racha' }, ` · racha ${racha}`) : null,
           v.retry ? h('span', { class: 'repaso' }, ' · otra vez') : null)),
+      h('div', { class: 'avance-barra', role: 'progressbar', 'aria-label': 'Avance de la serie', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': pos, 'aria-valuetext': `${pos} de ${total}` }, h('span', { style: `width:${Math.round((100 * pos) / total)}%` })),
       h('div', { class: 'cuerpo' },
-        h('p', { class: 'frase', lang: 'de' }, antes, h('span', { class: 'junto' }, hueco, despues.match(/^[.,!?;:]*/)[0]), despues.replace(/^[.,!?;:]*/, '')),
-        h('p', { class: 'traduccion', lang: 'es' }, v.translation),
-        h('p', { class: 'pista', lang: 'es' }, v.hint),
+        h('div', { class: 'frase-tarjeta' },
+          h('p', { class: 'frase', lang: 'de' }, antes, h('span', { class: 'junto' }, hueco, despues.match(/^[.,!?;:]*/)[0]), despues.replace(/^[.,!?;:]*/, '')),
+          h('p', { class: 'traduccion', lang: 'es' }, v.translation),
+          h('p', { class: 'pista', lang: 'es' }, v.hint)),
         panel),
       h('div', { class: 'barra', id: 'barra' }, opciones),
     );
@@ -142,15 +150,16 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
     panel.classList.add(correcta ? 'acierto' : 'fallo');
     const tiempo = modo === 'sprint' && r.ms != null ? ` · ${segundos(r.ms)}` : '';
     if (correcta) {
-      panel.append(h('p', { class: 'veredicto' }, `✓ Richtig${tiempo}`), h('p', {}, h('span', { lang: 'de', class: 'de' }, it.answer), ' = ', it.hint.replace(/^Pista: «|»$/g, '')),
+      agregar(panel, h('p', { class: 'veredicto' }, `✓ Richtig${tiempo}`), h('p', {}, h('span', { lang: 'de', class: 'de' }, it.answer), ' = ', it.hint.replace(/^Pista: «|»$/g, '')), anatomia(h, it),
         modo === 'sprint' && r.ms != null ? h('p', { class: 'dato' }, r.ms <= motor.cfg.fastMs ? 'Rápido.' : `Correcta. La meta es contestar en menos de ${segundos(motor.cfg.fastMs)}; con práctica baja.`) : null);
     } else if (modo === 'sprint') {
-      panel.append(h('p', { class: 'veredicto' }, `✗ No es esa${tiempo}`), h('div', { class: 'feedback' }, textoFeedback(it, elegida, ctx).split('\n').map((l) => h('p', {}, conAleman(h, l)))));
+      agregar(panel, h('p', { class: 'veredicto' }, `✗ No es esa${tiempo}`), h('div', { class: 'feedback' }, textoFeedback(it, elegida, ctx).split('\n').map((l) => h('p', {}, conAleman(h, l)))), anatomia(h, it));
     } else {
       const lineas = textoFeedback(it, elegida, ctx).split('\n'), decisivo = PASO_DECISIVO[diagnosticar(it, elegida).tipo];
-      panel.append(
+      agregar(panel,
         h('p', { class: 'veredicto' }, '✗ No es esa'),
         h('div', { class: 'feedback' }, lineas.map((l) => h('p', {}, conAleman(h, l)))),
+        anatomia(h, it),
         h('div', { class: 'rutina' },
           h('h2', {}, 'Tu rutina de 3 preguntas'),
           h('ol', {}, datos.decision.pasos.map((p, i) => h('li', { class: i === decisivo ? 'decisivo' : null }, p, i === decisivo ? h('span', { class: 'marca' }, ' ← la que decidía aquí') : null)))),
@@ -168,12 +177,16 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
     api.resumen = sm;
     if (modo === 'sprint') { api.sprintListo = sprint.resumen(sm).then((r) => { api.resumenSprint = r; }); return; }
     raiz.replaceChildren(); api.pantalla = 'resumen'; raiz.dataset.pantalla = 'resumen'; delete raiz.dataset.item;
+    if (doc.scrollingElement) doc.scrollingElement.scrollTop = 0;
     const porcentaje = sm.answered ? Math.round((100 * sm.correct) / sm.answered) : 0;
     const falladas = [...new Set(sm.failed)].map((id) => porId.get(id)).filter(Boolean);
     raiz.append(
       h('header', { class: 'cabecera' }, h('h1', { 'data-foco': '' }, 'Serie terminada')),
-      h('section', { class: 'tarjeta' },
+      h('section', { class: 'tarjeta resultado' },
+        mensajeResultado(sm.answered ? sm.correct / sm.answered : null).nivel === 'alto' && resumenSprint(sm.log, { fastMs: motor.cfg.fastMs }).mediaMs <= motor.cfg.fastMs ? confeti(h) : null,
+        anillo(h, sm.answered ? sm.correct / sm.answered : 0, `${porcentaje} % a la primera`),
         h('p', { class: 'gran', id: 'resultado' }, `${sm.correct} de ${sm.answered} a la primera (${porcentaje} %)`),
+        h('p', { class: 'mensaje' }, mensajeResultado(sm.answered ? sm.correct / sm.answered : null).texto),
         sm.newUnits ? h('p', {}, `Piezas nuevas acertadas hoy: ${sm.newUnits}.`) : null,
         falladas.length ? h('div', {}, h('h2', {}, 'Para repasar'), h('ul', { class: 'ejemplos' }, falladas.map((e) => h('li', {}, h('span', { lang: 'de', class: 'de' }, e.answer), ' — ', h('span', { class: 'es' }, e.hint.replace(/^Pista: «|»$/g, '')))))) : h('p', {}, 'Ninguna pieza fallada en esta serie.'),
         sm.saveError ? h('p', { class: 'aviso', role: 'alert' }, 'No pude guardar tu progreso en este dispositivo.') : null,
