@@ -2,7 +2,7 @@
 Marca `[x]` al cerrar. Cada tarea: una rama, un PR, pruebas en verde, `docs/ESTADO.md` actualizado. Modelo: Sonnet medium. 🧪 = Jorge prueba en el Pixel antes de seguir.
 
 ## Fase 0 · Base
-- [ ] **T0 · Esqueleto PWA + CI + publicación.** `package.json` (`"type":"module"`, script `test`), `index.html`, `manifest.webmanifest`, iconos (copiar de la v1), `sw.js` con precache generado por `tools/build-sw.js` (versión por hash), capa `src/storage/` sobre IndexedDB con exportar/importar y checksum, `ci.yml` (pruebas) y `pages.yml` (despliegue a GitHub Pages desde Actions).
+- [x] **T0 · Esqueleto PWA + CI + publicación.** `package.json` (`"type":"module"`, script `test`), `index.html`, `manifest.webmanifest`, iconos (copiar de la v1), `sw.js` con precache generado por `tools/build-sw.js` (versión por hash), capa `src/storage/` sobre IndexedDB con exportar/importar y checksum, `ci.yml` (pruebas) y `pages.yml` (despliegue a GitHub Pages desde Actions).
   *Hecho cuando:* pruebas del storage pasan (con `fake-indexeddb` como única dependencia de desarrollo); la URL de Pages muestra una pantalla «Hola» instalable y que abre sin red (comprobado con `tools/check-pwa.js` portado de la v1); Jorge sabe la URL.
 - [ ] **T1 · Migración + esquemas.** `tools/migrar-v1.js` según `docs/MIGRACION.md`; motor portado a `src/engine/` (módulos ES) con **todas** sus pruebas; contenido en `content/<tema>/`; validadores de los esquemas de `DISENO.md` §4 con pruebas; informe `docs/MIGRACION-INFORME.md`.
   *Hecho cuando:* `npm test` en verde, 0 errores de validación sobre todo el contenido, NFC, y el informe lista qué se copió y qué se descartó.

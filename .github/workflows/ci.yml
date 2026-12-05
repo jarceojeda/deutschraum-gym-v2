@@ -8,9 +8,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: 22, cache: npm }
       - name: Instalar
-        run: |
-          if [ -f package-lock.json ]; then npm ci; elif [ -f package.json ]; then npm install; else echo "sin package.json todavía"; fi
+        run: npm ci
       - name: Pruebas
-        run: if [ -f package.json ]; then npm test --if-present; fi
+        run: npm test
+      - name: El sitio se construye
+        run: npm run build
+  pwa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Instalar Chromium para Playwright
+        run: npm install -g playwright && playwright install --with-deps chromium
+      - name: Comprobación real de la PWA (sin red)
+        run: node tools/check-pwa.js
