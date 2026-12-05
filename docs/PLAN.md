@@ -13,6 +13,9 @@ Marca `[x]` al cerrar. Cada tarea: una rama, un PR, pruebas en verde, `docs/ESTA
 - [ ] **T3 · Latencia + Sprint.** Extender el motor para guardar el **tiempo de respuesta** (prueba que falla primero); modo **Sprint** (20 elecciones cronometradas, tiempo medio, racha); «dominado» = acierto y rapidez en ≥ 3 días; panel «Mi progreso» mínimo con tiempo medio por tema.
   *Hecho cuando:* pruebas del motor y de la UI en verde; el tiempo medio se ve en el progreso. 🧪 **Jorge prueba 1–2 semanas** y responde: ¿le sale más solo?, ¿qué sobra?, ¿qué falta?
 
+- [ ] **T3b · Diseño visual y «delights».** Jorge es una persona muy visual: la app debe ser atractiva, no sólo correcta. Rescatar de la v1 (`ui/style.css`, `ui/dgui-*.js`, sólo para leer): **colores de género** (der ■ azul, die ● roja, das ▲ verde, plural violeta; color + forma + palabra), **colores de caso** (Nom/Akk/Dat/Gen) aplicados a las piezas y al feedback, colores por tema, chips/insignias, celebración breve al cerrar una serie, micro-animaciones que respeten `prefers-reduced-motion`, e identidad visual propia (tipografía, tarjetas, iconos). Un sistema de «tokens» CSS único (claro/oscuro, contraste ≥ 4,5:1) que reutilicen T4–T9. Jorge aporta referencias de lo que le gusta (capturas).
+  *Hecho cuando:* auditoría de UX sin hallazgos, el color nunca es la única señal (también forma/texto), y Jorge dice que le gusta cómo se ve. 🧪 **Jorge prueba.**
+
 ## Fase 2 · Orden de la oración
 - [ ] **T4 · Orden: Clasificar y Mover inicio.** Contenido `content/orden/` (≥ 150 frases originales con tipo principal/subordinada y 3–5 inicios válidos); modo **Clasificar** (¿verbo 2.º o al final?, con la palabra clave resaltada) y **Mover inicio** (verbo resaltado); minilección; feedback diagnóstico.
 - [ ] **T5 · Moldes.** Modo **Moldes** genérico (marco fijo + huecos, series de 8–12 y luego intercalado) usado para preposiciones (wo/wohin) y conectores (weil/denn/deshalb). 🧪 **Jorge prueba.**
