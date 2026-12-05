@@ -20,12 +20,12 @@ export const USOS = {
   mit: 'indica compañía, medio de transporte o instrumento («mit dem Bus»)',
   nach: 'indica después de algo, o el destino con ciudades y «nach Hause» («nach der Arbeit», «nach Hamburg»)',
   seit: 'indica desde cuándo dura algo («seit einem Jahr»)',
-  von: 'indica de quién viene algo o desde qué punto («vom Bahnhof», «von meiner Mutter»); para países y ciudades se usa «aus»',
-  zu: 'indica destino (una persona o un lugar) o motivo («zum Arzt», «zum Geburtstag»); «zu Hause» es en casa',
+  von: 'indica de quién viene o es algo, o desde qué punto («vom Bahnhof», «von meiner Mutter»); para países y ciudades se usa «aus»',
+  zu: 'indica destino (una persona o un lugar) u ocasión («zum Arzt», «zum Geburtstag»); «zu Hause» es en casa',
   gegenüber: 'significa enfrente de',
   durch: 'indica pasar a través de algo («durch den Park»)',
-  für: 'indica para quién o para qué, y también por al agradecer («für meinen Bruder», «Danke für die Hilfe»)',
-  gegen: 'indica choque, oposición o remedio («gegen die Wand», «gegen Erkältung»)',
+  für: 'indica para quién o para qué, y también «por» al agradecer («für meinen Bruder», «Danke für die Hilfe»)',
+  gegen: 'indica choque, oposición o remedio («gegen die Wand», «gegen die Erkältung»)',
   ohne: 'significa sin',
   um: 'indica alrededor de algo o a la vuelta de él («um die Ecke», «um den Tisch»)',
   bis: 'indica hasta dónde («bis zum Bahnhof»); el Dativ lo pone «zu», no «bis»',
@@ -49,7 +49,7 @@ aus|Dat|n|Glas|del vaso|Sie trinkt Saft ___.|Ella bebe zumo del vaso.|gegen|für
 aus|Dat|f|Stadt|de la ciudad|Mein Freund kommt ___.|Mi amigo es de la ciudad.|bei|durch|A1
 außer|Dat|m|Chef|excepto el jefe|Alle sind schon da, ___.|Todos están ya aquí, excepto el jefe.|mit|seit|B1
 außer|Dat|m:mein|Bruder|excepto mi hermano|Meine ganze Familie wohnt hier, ___.|Toda mi familia vive aquí, excepto mi hermano.|gegen|bei|B1
-außer|Dat|f|Nachbarin|excepto la vecina|Alle haben gewonnen, ___.|Todos han ganado, excepto la vecina.|mit|seit|B1
+außer|Dat|f|Nachbarin|excepto la vecina|Alle sind gekommen, ___.|Todos han venido, excepto la vecina.|mit|seit|B1
 außer|Dat|pl|Kindern|excepto los niños|Alle essen Fisch, ___.|Todos comen pescado, excepto los niños.|für|durch|B1
 bei|Dat|m|Arzt|en la consulta del médico|Ich bin heute ___.|Hoy estoy en la consulta del médico.|zu|nach|A1
 bei|Dat|f:mein|Oma|en casa de mi abuela|Wir übernachten ___.|Dormimos en casa de mi abuela.|zu|von|A1
