@@ -32,6 +32,7 @@ const slug = (s) => s.toLowerCase().replace(/ß/g, 'ss').replace(/ä/g, 'ae').re
 function leerLinea(l, n) {
   const f = l.split('|').map((x) => x.trim().normalize('NFC'));
   const [base, caso, gen, sust, es, frase, trad, ...resto] = f;
+  const soloDat = resto.includes('solo-dat'); if (soloDat) resto.splice(resto.indexOf('solo-dat'), 1);
   const nivel = /^(A1|A2|B1)$/.test(resto[resto.length - 1]) ? resto.pop() : 'A1';
   const dosVias = DOS_VIAS.includes(base);
   const err = (m) => { throw new Error(`piezas-datos línea ${n + 1} («${l.slice(0, 40)}…»): ${m}`); };
@@ -44,7 +45,7 @@ function leerLinea(l, n) {
   if (!literal && !['m', 'f', 'n', 'pl'].includes(g)) err('género inválido');
   const det = literal ? null : (det0 || 'def');
   if (det === 'ein' && g === 'pl') err('«ein» no tiene plural');
-  return { base, caso, g: literal ? null : g, det, sust, es, frase, trad, malas: resto, nivel, literal, dosVias };
+  return { base, caso, g: literal ? null : g, det, sust, es, frase, trad, malas: resto, nivel, literal, dosVias, soloDat };
 }
 
 function construir(l) {
@@ -53,7 +54,7 @@ function construir(l) {
   const poner = (p, t, base) => { if (p === de || tipos[p]) throw new Error(`distractor repetido o igual a la respuesta: «${p}» (${de})`); tipos[p] = { t, base }; };
   // 1) distractor «mismo base, otro caso»: wo/wohin (dos vías) o artículo equivocado (el resto)
   if (!l.literal) {
-    if (l.dosVias) {
+    if (l.dosVias && !l.soloDat) {
       const sustOtro = l.g === 'pl' ? pluralOtro(l.sust, l.caso) : l.sust;
       poner(pieza(l.base, OTRO[l.caso], l.g, l.det, sustOtro), 'wo-wohin', l.base);
     } else {
@@ -69,7 +70,7 @@ function construir(l) {
       const caso = c || PREP_CASO[b];
       if (!caso) throw new Error(`«${b}» es de dos vías: escribe ${b}:Dat o ${b}:Akk`);
       if (l.literal) throw new Error(`línea literal «${de}»: los distractores van como pieza completa`);
-      poner(pieza(b, caso, l.g, l.det, l.sust), 'prep', b);
+      poner(pieza(b, caso, l.g, l.det, l.g === 'pl' && caso !== l.caso ? pluralOtro(l.sust, l.caso) : l.sust), 'prep', b);
     }
   }
   if (Object.keys(tipos).length !== 3) throw new Error(`«${de}»: se necesitan 3 distractores y hay ${Object.keys(tipos).length}`);
@@ -119,8 +120,8 @@ export function generar() {
   const decision = [{
     id: 'dec-piezas', tema: TEMA,
     pasos: [
-      '¿Qué función tiene: compañía o medio, origen, destino, lugar o tiempo?',
-      '¿Qué caso pide: Dativ, Akkusativ o, en las de dos vías, Dativ si estás y Akkusativ si vas?',
+      '¿Qué quiero decir: con quién o con qué, de dónde, hacia dónde, para quién, cuándo…?',
+      '¿Qué caso pide: Dativ, Akkusativ o, en las de dos vías, Dativ si estoy y Akkusativ si voy?',
       '¿Qué género tiene: masculino, femenino, neutro o plural?',
     ],
     ejemplos: [
@@ -130,17 +131,18 @@ export function generar() {
   }];
   const leccion = [{
     id: 'lec-piezas', tema: TEMA,
-    texto: 'Aprende la pieza entera, no la preposición suelta: «mit dem Bus» (en autobús). Unas preposiciones piden siempre Dativ (mit, nach, zu, von), otras siempre Akkusativ (für, ohne, durch). Con nueve depende: Dativ si estás en un lugar, Akkusativ si vas hacia él.',
+    texto: 'Aprende la pieza entera, no la preposición suelta: «mit dem Bus» (en autobús). Unas preposiciones piden siempre Dativ (como mit, nach, zu, von), otras siempre Akkusativ (como für, ohne, durch, um). Con nueve depende: Dativ si estás en un lugar, Akkusativ si vas hacia él.',
     ejemplos: [
       { de: 'mit dem Bus', es: 'en autobús' },
       { de: 'für meinen Bruder', es: 'para mi hermano' },
       { de: 'zum Arzt', es: 'al médico' },
+      { de: 'mit den Kollegen', es: 'con los colegas (plural: «den»)' },
     ],
     contraste: [
       { de: 'Ich bin im Kino.', es: 'Estoy en el cine (estoy dentro).' },
       { de: 'Ich gehe ins Kino.', es: 'Voy al cine (me muevo hacia él).' },
     ],
-    analogia_es: 'Como en español: no piensas «a + el», dices «al»; en alemán «zu dem» ya es «zum».',
+    analogia_es: 'Como en español “a + el” se dice “al”, en alemán «zu + dem» se dice «zum» (y «zu + der», «zur»).',
   }];
 
   const usos = { kind: 'referencia', version: 1, tema: TEMA, origen: 'v2:original', datos: USOS };

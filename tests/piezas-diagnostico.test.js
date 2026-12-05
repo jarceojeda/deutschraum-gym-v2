@@ -55,3 +55,17 @@ test('el feedback no deja huecos {x} ni salta de 3 líneas para NINGUNA opción 
   }
   assert.equal(n, items.length * 3);
 });
+
+test('«vor» de tiempo sólo admite Dativ: «vor das Essen» es un error de artículo, no de wo/wohin', () => {
+  for (const id of ['pz-vor-dem-essen', 'pz-vor-dem-unterricht']) {
+    const it = item(id), otro = Object.keys(it.meta.tipos).find((p) => /^vor (das|den) /.test(p));
+    assert.equal(it.meta.tipos[otro].t, 'forma', id);
+    assert.doesNotMatch(textoFeedback(it, otro, ctx), /adónde vas/);
+  }
+});
+
+test('un distractor de otra preposición con plural usa el plural correcto («für die Kinder», no «die Kindern»)', () => {
+  const it = item('pz-von-den-kindern');
+  assert.ok(Object.keys(it.meta.tipos).some((p) => /^für die Kinder$/.test(p)), Object.keys(it.meta.tipos).join());
+  assert.ok(!Object.entries(it.meta.tipos).some(([p, t]) => t.t === 'prep' && /die Kindern/.test(p)), 'los distractores de otra preposición no enseñan formas agramaticales');
+});

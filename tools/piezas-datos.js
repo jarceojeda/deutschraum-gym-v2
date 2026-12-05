@@ -14,21 +14,21 @@ export const DOS_VIAS = ['an', 'auf', 'hinter', 'in', 'neben', 'über', 'unter',
 
 // Para qué sirve cada preposición (una línea; se usa en el feedback: «“von” indica…»).
 export const USOS = {
-  aus: 'indica origen o salir de dentro («aus Chile», «aus dem Haus») y va con Dativ',
-  außer: 'significa excepto y va con Dativ',
-  bei: 'indica estar junto a alguien o en su casa o lugar de trabajo («beim Arzt») y va con Dativ',
-  mit: 'indica compañía, medio de transporte o instrumento («mit dem Bus») y va con Dativ',
-  nach: 'indica después de algo o la vuelta a casa («nach Hause») y va con Dativ',
-  seit: 'indica desde cuándo dura algo («seit einem Jahr») y va con Dativ',
-  von: 'indica origen, punto de partida o de quién es algo («vom Bahnhof») y va con Dativ',
-  zu: 'indica ir hacia una persona o un lugar concreto («zum Arzt») y va con Dativ',
-  gegenüber: 'significa enfrente de y va con Dativ',
-  durch: 'indica pasar a través de algo («durch den Park») y va con Akkusativ',
-  für: 'indica para quién o para qué («für meinen Bruder») y va con Akkusativ',
-  gegen: 'indica choque, oposición o remedio («gegen die Wand») y va con Akkusativ',
-  ohne: 'significa sin y va con Akkusativ',
-  um: 'indica rodear algo («um die Ecke») y va con Akkusativ',
-  bis: 'indica hasta dónde o hasta cuándo («bis zum Bahnhof»)',
+  aus: 'indica salir de dentro de un sitio, o venir de un país o ciudad («aus dem Haus», «aus der Schweiz»); con personas se usa «von»',
+  außer: 'significa excepto',
+  bei: 'indica estar en casa o en el lugar de alguien, o durante algo («beim Arzt», «beim Essen»); ir hacia allí es «zu»',
+  mit: 'indica compañía, medio de transporte o instrumento («mit dem Bus»)',
+  nach: 'indica después de algo, o el destino con ciudades y «nach Hause» («nach der Arbeit», «nach Hamburg»)',
+  seit: 'indica desde cuándo dura algo («seit einem Jahr»)',
+  von: 'indica de quién viene algo o desde qué punto («vom Bahnhof», «von meiner Mutter»); para países y ciudades se usa «aus»',
+  zu: 'indica destino (una persona o un lugar) o motivo («zum Arzt», «zum Geburtstag»); «zu Hause» es en casa',
+  gegenüber: 'significa enfrente de',
+  durch: 'indica pasar a través de algo («durch den Park»)',
+  für: 'indica para quién o para qué, y también por al agradecer («für meinen Bruder», «Danke für die Hilfe»)',
+  gegen: 'indica choque, oposición o remedio («gegen die Wand», «gegen Erkältung»)',
+  ohne: 'significa sin',
+  um: 'indica alrededor de algo o a la vuelta de él («um die Ecke», «um den Tisch»)',
+  bis: 'indica hasta dónde («bis zum Bahnhof»); el Dativ lo pone «zu», no «bis»',
   an: 'indica junto a un borde o una pared («am Fenster», «an der Wand»)',
   auf: 'indica encima de una superficie («auf dem Tisch»)',
   hinter: 'indica detrás de algo («hinter dem Haus»)',
@@ -36,22 +36,22 @@ export const USOS = {
   neben: 'indica al lado de algo («neben der Tür»)',
   über: 'indica por encima de algo o cruzar («über die Straße»)',
   unter: 'indica debajo de algo («unter dem Tisch»)',
-  vor: 'indica delante de algo o antes en el tiempo («vor dem Haus»)',
+  vor: 'indica delante de algo o antes en el tiempo («vor dem Haus», «vor dem Essen»)',
   zwischen: 'indica entre dos o más cosas («zwischen den Stühlen»)',
 };
 
 export const LINEAS = `
 aus|Dat|f|Schweiz|de Suiza|Ich komme ___.|Soy de Suiza.|von|nach|A1
 aus|Dat|n|Haus|de la casa|Die Kinder laufen schnell ___.|Los niños salen corriendo de la casa.|zu|bei|A1
-aus|Dat|f|Küche|de la cocina|Es riecht gut ___.|Huele bien desde la cocina.|durch|für|A1
+aus|Dat|f|Küche|de la cocina|Es duftet ___.|Huele bien: viene de la cocina.|durch|für|A1
 aus|Dat|f|Flasche|de la botella|Er trinkt das Wasser direkt ___.|Él bebe el agua directamente de la botella.|mit|um|A1
 aus|Dat|n|Glas|del vaso|Sie trinkt Saft ___.|Ella bebe zumo del vaso.|gegen|für|A1
 aus|Dat|f|Stadt|de la ciudad|Mein Freund kommt ___.|Mi amigo es de la ciudad.|bei|durch|A1
-außer|Dat|m|Chef|excepto el jefe|Alle sind schon da, ___.|Todos están ya aquí, excepto el jefe.|ohne|für|B1
+außer|Dat|m|Chef|excepto el jefe|Alle sind schon da, ___.|Todos están ya aquí, excepto el jefe.|mit|seit|B1
 außer|Dat|m:mein|Bruder|excepto mi hermano|Meine ganze Familie wohnt hier, ___.|Toda mi familia vive aquí, excepto mi hermano.|gegen|bei|B1
-außer|Dat|f|Lehrerin|excepto la profesora|Alle haben die Prüfung bestanden, ___.|Todos aprobaron el examen, excepto la profesora.|ohne|um|B1
+außer|Dat|f|Nachbarin|excepto la vecina|Alle haben gewonnen, ___.|Todos han ganado, excepto la vecina.|mit|seit|B1
 außer|Dat|pl|Kindern|excepto los niños|Alle essen Fisch, ___.|Todos comen pescado, excepto los niños.|für|durch|B1
-bei|Dat|m|Arzt|en el médico|Ich bin heute ___.|Hoy estoy en el médico.|zu|nach|A1
+bei|Dat|m|Arzt|en la consulta del médico|Ich bin heute ___.|Hoy estoy en la consulta del médico.|zu|nach|A1
 bei|Dat|f:mein|Oma|en casa de mi abuela|Wir übernachten ___.|Dormimos en casa de mi abuela.|zu|von|A1
 bei|Dat|f|Arbeit|en el trabajo|Er hat sich ___ verletzt.|Se hizo daño en el trabajo.|mit|nach|A2
 bei|Dat|n|Essen|durante la comida|Wir sprechen nicht ___ über die Arbeit.|No hablamos del trabajo durante la comida.|nach|zu|A2
@@ -77,10 +77,10 @@ mit|Dat|f:mein|Freundin|con mi amiga|Ich gehe heute Abend ___ ins Kino.|Esta noc
 mit|Dat|pl|Kollegen|con los colegas|Ich esse mittags ___.|Al mediodía como con los colegas.|von|aus|A1
 mit|Dat|m|Hund|con el perro|Sie geht jeden Morgen ___ spazieren.|Ella pasea cada mañana con el perro.|bei|nach|A1
 mit|Dat|f|Familie|con la familia|Wir feiern Weihnachten ___.|Celebramos la Navidad con la familia.|von|bei|A1
-mit|Dat|m|Kuli|con el bolígrafo|Bitte schreiben Sie ___.|Por favor, escriba con el bolígrafo.|aus|von|A1
+mit|Dat|m|Kugelschreiber|con el bolígrafo|Bitte schreiben Sie ___.|Por favor, escriba con el bolígrafo.|aus|von|A1
 mit|Dat|m:ein|Freund|con un amigo|Ich war gestern ___ im Café.|Ayer estuve en el café con un amigo.|nach|zu|A1
 mit|Dat|n|Handy|con el móvil|Er macht Fotos ___.|Él hace fotos con el móvil.|von|bei|A1
-mit|Dat|f|Schere|con las tijeras|Das Kind schneidet das Papier ___.|La niña corta el papel con las tijeras.|bei|von|A1
+mit|Dat|f|Schere|con las tijeras|Das Mädchen schneidet das Papier ___.|La niña corta el papel con las tijeras.|bei|von|A1
 nach|Dat|=|Hause|a casa|Ich gehe jetzt ___.|Ahora me voy a casa.|zu Hause|bei Hause|von Hause|A1
 nach|Dat|n|Essen|después de comer|Wir gehen ___ spazieren.|Después de comer damos un paseo.|bei|aus|A1
 nach|Dat|f|Arbeit|después del trabajo|Ich treffe dich ___.|Quedo contigo después del trabajo.|bei|aus|A1
@@ -95,12 +95,12 @@ seit|Dat|f|Hochzeit|desde la boda|Er raucht nicht mehr ___.|Él no fuma desde la
 seit|Dat|f:ein|Stunde|desde hace una hora|Ich warte schon ___ auf den Bus.|Ya llevo una hora esperando el autobús.|nach|vor:Dat|A2
 seit|Dat|m:mein|Umzug|desde mi mudanza|Ich habe viel Stress ___.|Tengo mucho estrés desde mi mudanza.|nach|vor:Dat|B1
 von|Dat|m|Bahnhof|de la estación|Ich rufe dich ___ an.|Te llamo desde la estación.|zu|nach|A1
-von|Dat|f:mein|Mutter|de mi madre|Das Geschenk ist ___.|El regalo es de mi madre.|für|bei|A1
+von|Dat|f:mein|Mutter|de mi madre|Dieses Geschenk habe ich ___ bekommen.|Este regalo lo he recibido de mi madre.|mit|zu|A1
 von|Dat|f|Arbeit|del trabajo|Ich komme gerade ___.|Acabo de llegar del trabajo.|zu|nach|A1
 von|Dat|m|Chef|del jefe|Ich habe einen Brief ___ bekommen.|He recibido una carta del jefe.|für|gegen|A1
 von|Dat|pl|Kindern|de los niños|Das Bild ist ___.|El dibujo es de los niños.|für|gegen|A1
 von|Dat|m|Arzt|del médico|Ich komme gerade ___.|Acabo de venir del médico.|zu|nach|A1
-von|Dat|m:ein|Freund|de un amigo|Ich habe die Idee ___.|Tengo la idea de un amigo.|für|mit|A2
+von|Dat|m:ein|Freund|de un amigo|Die Idee stammt ___.|La idea viene de un amigo.|bei|nach|A2
 zu|Dat|m|Arzt|al médico|Ich gehe morgen ___.|Mañana voy al médico.|bei|nach|A1
 zu|Dat|f|Arbeit|al trabajo|Er geht jeden Tag zu Fuß ___.|Él va cada día al trabajo a pie.|bei|von|A1
 zu|Dat|m|Bahnhof|a la estación|Wir fahren ___.|Vamos a la estación.|bei|von|A1
@@ -109,14 +109,14 @@ zu|Dat|m|Supermarkt|al supermercado|Ich gehe schnell ___.|Voy un momento al supe
 zu|Dat|f|Bank|al banco|Sie geht ___.|Ella va al banco.|bei|von|A1
 zu|Dat|f:mein|Tante|a casa de mi tía|Wir fahren am Sonntag ___.|El domingo vamos a casa de mi tía.|bei|von|A1
 zu|Dat|n|Essen|a comer|Ich lade dich ___ ein.|Te invito a comer.|bei|nach|A1
-zu|Dat|m|Geburtstag|por tu cumpleaños|Ich schenke dir ___ ein Buch.|Te regalo un libro por tu cumpleaños.|bei|nach|A1
+zu|Dat|m|Geburtstag|para tu cumpleaños|Ich schenke dir ___ ein Buch.|Te regalo un libro para tu cumpleaños.|mit|seit|A1
 zu|Dat|f|Party|a la fiesta|Kommst du auch ___?|¿Tú también vienes a la fiesta?|bei|von|A1
 zu|Dat|=|Hause|en casa|Ich bin heute den ganzen Tag ___.|Hoy estoy todo el día en casa.|nach Hause|bei Hause|aus Hause|A1
 zu|Dat|m|Friseur|a la peluquería|Ich muss morgen ___.|Mañana tengo que ir a la peluquería.|bei|von|A1
 zu|Dat|f|Apotheke|a la farmacia|Er geht schnell ___.|Él va rápido a la farmacia.|bei|aus|A1
-gegenüber|Dat|m|Bahnhof|enfrente de la estación|Das Hotel liegt ___.|El hotel está enfrente de la estación.|hinter:Dat|neben:Dat|B1
-gegenüber|Dat|f|Schule|enfrente del colegio|Es gibt einen Supermarkt ___.|Hay un supermercado enfrente del colegio.|hinter:Dat|vor:Dat|B1
-gegenüber|Dat|n|Rathaus|enfrente del ayuntamiento|Das Café ist ___.|El café está enfrente del ayuntamiento.|hinter:Dat|zwischen:Dat|B1
+gegenüber|Dat|m|Bahnhof|enfrente de la estación|Das Hotel liegt ___.|El hotel está enfrente de la estación.|in:Dat|aus|B1
+gegenüber|Dat|f|Schule|enfrente del colegio|Es gibt einen Supermarkt ___.|Hay un supermercado enfrente del colegio.|in:Dat|aus|B1
+gegenüber|Dat|n|Rathaus|enfrente del ayuntamiento|Das Café ist ___.|El café está enfrente del ayuntamiento.|in:Dat|aus|B1
 durch|Akk|m|Park|por el parque|Wir gehen ___ nach Hause.|Volvemos a casa por el parque.|um|ohne|A2
 durch|Akk|f|Stadt|por la ciudad|Der Bus fährt ___.|El autobús recorre la ciudad.|mit|aus|A2
 durch|Akk|n|Fenster|por la ventana|Die Sonne scheint ___.|El sol entra por la ventana.|gegen|ohne|A2
@@ -133,15 +133,15 @@ für|Akk|n|Abendessen|para la cena|Ich kaufe Gemüse ___.|Compro verdura para la
 für|Akk|m:ein|Freund|para un amigo|Ich suche ein Buch ___.|Busco un libro para un amigo.|ohne|gegen|A1
 gegen|Akk|m|Baum|contra el árbol|Das Auto fährt ___.|El coche choca contra el árbol.|durch|um|A2
 gegen|Akk|f|Wand|contra la pared|Er wirft den Ball ___.|Él lanza la pelota contra la pared.|durch|um|A2
-gegen|Akk|f|Erkältung|contra el resfriado|Ich nehme Tabletten ___.|Tomo pastillas contra el resfriado.|für|ohne|A2
+gegen|Akk|f|Erkältung|contra el resfriado|Ich nehme Tabletten ___.|Tomo pastillas contra el resfriado.|durch|ohne|A2
 gegen|Akk|m|Lärm|contra el ruido|Wir protestieren ___.|Protestamos contra el ruido.|für|ohne|B1
 gegen|Akk|m|Wind|contra el viento|Sie fährt mit dem Rad ___.|Ella va en bici contra el viento.|für|ohne|A2
-ohne|Akk|m|Schlüssel|sin la llave|Ich komme nicht ins Haus ___.|No puedo entrar en casa sin la llave.|für|gegen|A1
+ohne|Akk|m|Schlüssel|sin la llave|Ich komme nicht ___ ins Haus.|No puedo entrar en casa sin la llave.|für|gegen|A1
 ohne|Akk|n|Handy|sin el móvil|Ich gehe nie ___ aus dem Haus.|Nunca salgo de casa sin el móvil.|für|gegen|A1
 ohne|Akk|f:dein|Hilfe|sin tu ayuda|Ich schaffe das nicht ___.|No lo consigo sin tu ayuda.|für|gegen|A2
-ohne|Akk|m:ein|Pass|sin pasaporte|Man kann nicht ___ reisen.|No se puede viajar sin pasaporte.|für|gegen|A1
-ohne|Akk|pl|Kinder|sin los niños|Wir fahren dieses Mal ___ in den Urlaub.|Esta vez nos vamos de vacaciones sin los niños.|für|gegen|A1
-ohne|Akk|m|Zucker|sin el azúcar|Ich trinke den Kaffee ___.|Me tomo el café sin el azúcar.|für|gegen|A1
+ohne|Akk|m:ein|Ausweis|sin documento|Man kommt nicht ___ in den Club.|No se entra al club sin documento.|für|gegen|A1
+ohne|Akk|pl|Kinder|sin los niños|Wir fahren dieses Mal ___ in den Urlaub.|Esta vez nos vamos de vacaciones sin los niños.|mit|gegen|A1
+ohne|Akk|m|Mantel|sin el abrigo|Es ist kalt, aber er geht ___ aus dem Haus.|Hace frío, pero él sale de casa sin el abrigo.|für|gegen|A1
 um|Akk|f|Ecke|a la vuelta de la esquina|Das Café ist gleich ___.|El café está justo a la vuelta de la esquina.|durch|gegen|A1
 um|Akk|m|Tisch|alrededor de la mesa|Die Kinder sitzen ___.|Los niños están sentados alrededor de la mesa.|durch|gegen|A1
 um|Akk|n|Haus|alrededor de la casa|Der Hund läuft ___.|El perro corre alrededor de la casa.|durch|gegen|A2
@@ -167,7 +167,7 @@ in|Dat|m|Zug|en el tren|Ich sitze ___ und lese.|Estoy sentado en el tren y leo.|
 in|Akk|m|Zug|al tren|Wir steigen gleich ___ ein.|Enseguida subimos al tren.|hinter:Akk|unter:Akk|A1
 an|Dat|n|Fenster|junto a la ventana|Er sitzt ___.|Él está sentado junto a la ventana.|über:Dat|unter:Dat|A1
 an|Akk|n|Fenster|a la ventana|Er geht ___ und schaut hinaus.|Él se acerca a la ventana y mira fuera.|über:Akk|unter:Akk|A1
-an|Dat|n|Meer|en el mar|Wir sind im Urlaub ___.|Estamos de vacaciones en el mar.|über:Dat|unter:Dat|A1
+an|Dat|n|Meer|junto al mar|Wir sind im Urlaub ___.|Estamos de vacaciones junto al mar.|über:Dat|unter:Dat|A1
 an|Akk|n|Meer|al mar|Wir fahren im Sommer ___.|En verano vamos al mar.|über:Akk|unter:Akk|A1
 an|Dat|m|Tisch|a la mesa|Wir sitzen ___ und essen.|Estamos sentados a la mesa y comemos.|über:Dat|unter:Dat|A1
 an|Akk|m|Tisch|a la mesa|Komm bitte ___, das Essen ist fertig.|Ven a la mesa, por favor, la comida está lista.|über:Akk|unter:Akk|A1
@@ -192,9 +192,9 @@ auf|Akk|n|Dach|al tejado|Er klettert ___.|Él trepa al tejado.|unter:Akk|vor:Akk
 über|Dat|m|Tisch|encima de la mesa|Die Lampe hängt ___.|La lámpara cuelga encima de la mesa.|unter:Dat|hinter:Dat|A2
 über|Dat|f|Tür|encima de la puerta|Die Uhr hängt ___.|El reloj cuelga encima de la puerta.|unter:Dat|hinter:Dat|A2
 über|Akk|n|Sofa|sobre el sofá|Er legt eine Decke ___.|Él pone una manta sobre el sofá.|unter:Akk|hinter:Akk|A2
-über|Akk|f|Straße|al otro lado de la calle|Wir gehen ___.|Cruzamos la calle.|unter:Akk|hinter:Akk|A2
-über|Akk|f|Brücke|por el puente|Der Zug fährt ___.|El tren cruza el puente.|unter:Akk|hinter:Akk|A2
-über|Akk|m|Platz|por la plaza|Sie geht ___.|Ella cruza la plaza.|unter:Akk|hinter:Akk|A2
+über|Akk|f|Straße|cruzando la calle|Wir gehen ___.|Cruzamos la calle.|unter:Akk|hinter:Akk|A2
+über|Akk|f|Brücke|por el puente|Wir laufen ___ ans andere Ufer.|Cruzamos el puente hasta la otra orilla.|unter:Akk|hinter:Akk|A2
+über|Akk|m|Platz|por la plaza|Sie geht ___ zum Café.|Ella cruza la plaza hacia el café.|unter:Akk|hinter:Akk|A2
 unter|Dat|m|Tisch|debajo de la mesa|Der Hund schläft ___.|El perro duerme debajo de la mesa.|über:Dat|auf:Dat|A2
 unter|Akk|m|Tisch|debajo de la mesa|Der Hund kriecht ___.|El perro se mete debajo de la mesa.|über:Akk|auf:Akk|A2
 unter|Dat|n|Bett|debajo de la cama|Die Schuhe stehen ___.|Los zapatos están debajo de la cama.|über:Dat|auf:Dat|A2
@@ -207,15 +207,15 @@ vor|Akk|n|Haus|delante de la casa|Ich stelle das Fahrrad ___.|Pongo la bicicleta
 vor|Dat|f|Tür|delante de la puerta|Er wartet ___.|Él espera delante de la puerta.|hinter:Dat|in:Dat|A1
 vor|Akk|f|Tür|delante de la puerta|Ich stelle den Müll ___.|Dejo la basura delante de la puerta.|hinter:Akk|in:Akk|A1
 vor|Dat|m|Bahnhof|delante de la estación|Wir treffen uns ___.|Quedamos delante de la estación.|hinter:Dat|in:Dat|A1
-vor|Akk|m|Bahnhof|delante de la estación|Der Bus fährt ___.|El autobús llega delante de la estación.|hinter:Akk|in:Akk|A2
-vor|Dat|n|Essen|antes de comer|Ich wasche mir ___ die Hände.|Me lavo las manos antes de comer.|nach|hinter:Dat|A1
-vor|Dat|m|Unterricht|antes de la clase|Wir trinken noch einen Kaffee ___.|Tomamos todavía un café antes de la clase.|nach|hinter:Dat|A1
+vor|Akk|m|Eingang|delante de la entrada|Ich stelle das Fahrrad ___.|Pongo la bicicleta delante de la entrada.|hinter:Akk|unter:Akk|A1
+vor|Dat|n|Essen|antes de comer|Ich wasche mir ___ die Hände.|Me lavo las manos antes de comer.|nach|hinter:Dat|A1|solo-dat
+vor|Dat|m|Unterricht|antes de la clase|Wir trinken noch einen Kaffee ___.|Tomamos todavía un café antes de la clase.|nach|hinter:Dat|A1|solo-dat
 hinter|Dat|n|Haus|detrás de la casa|Der Garten ist ___.|El jardín está detrás de la casa.|vor:Dat|über:Dat|A2
-hinter|Akk|n|Haus|detrás de la casa|Wir gehen ___.|Nos vamos detrás de la casa.|vor:Akk|über:Akk|A2
+hinter|Akk|n|Haus|detrás de la casa|Ich stelle das Fahrrad ___.|Pongo la bicicleta detrás de la casa.|vor:Akk|über:Akk|A2
 hinter|Dat|f|Tür|detrás de la puerta|Der Mantel hängt ___.|El abrigo cuelga detrás de la puerta.|vor:Dat|über:Dat|A2
 hinter|Akk|f|Tür|detrás de la puerta|Er hängt den Mantel ___.|Él cuelga el abrigo detrás de la puerta.|vor:Akk|über:Akk|A2
-hinter|Dat|n|Sofa|detrás del sofá|Die Katze sitzt ___.|El gato está sentado detrás del sofá.|vor:Dat|über:Dat|A2
-hinter|Akk|n|Sofa|detrás del sofá|Die Katze läuft ___.|El gato corre detrás del sofá.|vor:Akk|über:Akk|A2
+hinter|Dat|n|Sofa|detrás del sofá|Die Lampe steht ___.|La lámpara está detrás del sofá.|vor:Dat|über:Dat|A2
+hinter|Akk|n|Sofa|detrás del sofá|Er stellt die Lampe ___.|Él pone la lámpara detrás del sofá.|vor:Akk|über:Akk|A2
 hinter|Dat|m|Schrank|detrás del armario|Die Tasche liegt ___.|El bolso está detrás del armario.|vor:Dat|über:Dat|A2
 hinter|Akk|m|Schrank|detrás del armario|Ich schiebe den Tisch ___.|Empujo la mesa detrás del armario.|vor:Akk|über:Akk|A2
 neben|Dat|m|Bahnhof|al lado de la estación|Das Hotel ist ___.|El hotel está al lado de la estación.|vor:Dat|hinter:Dat|A2
@@ -229,8 +229,8 @@ zwischen|Dat|pl|Stühlen|entre las sillas|Der Tisch steht ___.|La mesa está ent
 zwischen|Akk|pl|Stühle|entre las sillas|Ich stelle den Tisch ___.|Pongo la mesa entre las sillas.|vor:Akk|hinter:Akk|A2
 zwischen|Dat|pl|Büchern|entre los libros|Der Brief liegt ___.|La carta está entre los libros.|vor:Dat|hinter:Dat|A2
 zwischen|Akk|pl|Bücher|entre los libros|Er legt den Brief ___.|Él pone la carta entre los libros.|vor:Akk|hinter:Akk|A2
-zwischen|Dat|pl|Häusern|entre las casas|Die Katze sitzt ___.|El gato está sentado entre las casas.|vor:Dat|hinter:Dat|A2
-zwischen|Akk|pl|Häuser|entre las casas|Die Katze läuft ___.|El gato corre entre las casas.|vor:Akk|hinter:Akk|A2
+zwischen|Dat|pl|Häusern|entre las casas|Das Auto steht ___.|El coche está entre las casas.|vor:Dat|hinter:Dat|A2
+zwischen|Akk|pl|Häuser|entre las casas|Er stellt das Auto ___.|Él pone el coche entre las casas.|vor:Akk|hinter:Akk|A2
 mit|Dat|m:mein|Vater|con mi padre|Ich telefoniere jeden Sonntag ___.|Hablo por teléfono con mi padre cada domingo.|für|gegen|A1
 mit|Dat|m|Computer|con el ordenador|Ich arbeite den ganzen Tag ___.|Trabajo todo el día con el ordenador.|von|bei|A1
 mit|Dat|n|Schiff|en barco|Wir fahren ___ nach Mallorca.|Vamos a Mallorca en barco.|aus|bei|A1
@@ -243,8 +243,8 @@ für|Akk|f|Hilfe|por la ayuda|Danke ___!|¡Gracias por la ayuda!|ohne|gegen|A1
 für|Akk|n|Geschenk|por el regalo|Danke ___!|¡Gracias por el regalo!|ohne|gegen|A1
 für|Akk|m|Geburtstag|para el cumpleaños|Ich kaufe einen Kuchen ___.|Compro una tarta para el cumpleaños.|ohne|gegen|A1
 gegen|Akk|m|Hunger|contra el hambre|Ich esse einen Apfel ___.|Como una manzana contra el hambre.|für|ohne|A2
-ohne|Akk|f|Milch|sin leche|Ich trinke den Tee ___.|Tomo el té sin leche.|für|gegen|A1
-ohne|Akk|m|Regenschirm|sin paraguas|Er geht ___ aus dem Haus.|Él sale de casa sin paraguas.|für|gegen|A1
+ohne|Akk|f|Tasche|sin el bolso|Sie geht ___ einkaufen.|Ella va de compras sin el bolso.|für|gegen|A1
+ohne|Akk|n|Fahrrad|sin la bicicleta|Ich komme heute ___ zur Arbeit.|Hoy llego al trabajo sin la bicicleta.|für|gegen|A1
 ohne|Akk|f:mein|Brille|sin mis gafas|Ich kann ___ nichts lesen.|Sin mis gafas no puedo leer nada.|für|gegen|A2
 durch|Akk|f|Straße|por la calle|Wir laufen ___.|Caminamos por la calle.|um|ohne|A2
 durch|Akk|n|Dorf|por el pueblo|Der Fluss fließt ___.|El río atraviesa el pueblo.|gegen|ohne|A2
@@ -253,6 +253,6 @@ in|Dat|f|Bäckerei|en la panadería|Ich kaufe Brot ___.|Compro pan en la panader
 in|Akk|f|Bäckerei|a la panadería|Ich gehe schnell ___.|Voy un momento a la panadería.|hinter:Akk|unter:Akk|A1
 auf|Dat|f|Wiese|en el prado|Die Kühe stehen ___.|Las vacas están en el prado.|unter:Dat|hinter:Dat|A1
 auf|Akk|f|Wiese|al prado|Die Kinder laufen ___.|Los niños corren al prado.|unter:Akk|hinter:Akk|A1
-vor|Akk|n|Kino|delante del cine|Ich fahre das Auto ___.|Llevo el coche delante del cine.|hinter:Akk|unter:Akk|A2
+vor|Akk|n|Kino|delante del cine|Ich stelle das Auto ___.|Dejo el coche delante del cine.|hinter:Akk|unter:Akk|A2
 vor|Dat|n|Kino|delante del cine|Das Auto steht ___.|El coche está delante del cine.|hinter:Dat|unter:Dat|A2
 `.trim().split('\n');

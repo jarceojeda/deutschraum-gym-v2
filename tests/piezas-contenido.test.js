@@ -50,7 +50,8 @@ test('cada ejercicio: 4 opciones distintas, UNA sola válida, un solo hueco y fr
     for (const t of Object.values(e.meta.tipos)) assert.ok(['prep', 'forma', 'wo-wohin'].includes(t.t), e.id);
     // dos vías → siempre hay el distractor wo/wohin (el otro caso); el resto → el artículo equivocado
     const tipos = Object.values(e.meta.tipos).map((t) => t.t);
-    if (porId.get(e.id).tags.includes('dos-vias')) assert.ok(tipos.includes('wo-wohin'), e.id);
+    const temporal = e.meta.base === 'vor' && /^antes /.test(porId.get(e.id).es); // «vor» de tiempo sólo admite Dativ
+    if (porId.get(e.id).tags.includes('dos-vias')) assert.ok(tipos.includes(temporal ? 'forma' : 'wo-wohin'), e.id);
   }
 });
 

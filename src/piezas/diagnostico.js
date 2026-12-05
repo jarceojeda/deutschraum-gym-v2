@@ -31,7 +31,7 @@ export function textoFeedback(item, elegida, ctx) {
   } else if (tipo === 'forma') {
     valores = { ...comunes, prep: m.base, caso_txt: CASO[m.caso], sustantivo: m.sustantivo, genero_txt: GENERO[m.genero], pregunta: pasos[2] };
   } else {
-    valores = { ...comunes, sentido_elegida: SENTIDO[OTRO[m.caso]], sentido_correcta: SENTIDO[m.caso], pregunta: pasos[1] };
+    valores = { ...comunes, sentido_elegida: SENTIDO[OTRO[m.caso]], sentido_correcta: SENTIDO[m.caso], pregunta: '¿Estás en el sitio (Dativ) o te mueves hacia él (Akkusativ)?' };
   }
   return renderFeedback(fb, valores);
 }
