@@ -1,5 +1,7 @@
 // Panel «Mi progreso» (T3): tiempo medio por tema, piezas dominadas (sólo con evidencia), piezas lentas, últimos Sprints y copia de seguridad.
 import { progresoPorTema, piezasLentas } from '../piezas/progreso.js';
+import { icono, chipCaso } from './visual.js';
+import { agregar } from './dom.js';
 import { segundos, leerHistorial } from '../piezas/sprint.js';
 import { exportar, importar, ErrorCopia } from '../storage/backup.js';
 
@@ -24,10 +26,10 @@ export function crearProgreso(app) {
     const todas = temas[0];
     mostrar('progreso', () => {
       const msg = h('p', { id: 'copia-estado', class: 'dato', role: 'status', 'aria-live': 'polite' });
-      raiz.append(
+      agregar(raiz,
         h('header', { class: 'cabecera' }, boton('← Volver', () => inicio(), 'enlace', { 'aria-label': 'Volver al inicio' }), h('h1', {}, 'Mi progreso')),
-        h('section', { class: 'tarjeta', 'aria-labelledby': 'p-dom' },
-          h('h2', { id: 'p-dom' }, 'Piezas dominadas'),
+        h('section', { class: 'tarjeta tema progreso', 'aria-labelledby': 'p-dom' },
+          h('h2', { id: 'p-dom' }, icono(h, 'progreso'), 'Piezas dominadas'),
           h('p', { class: 'gran', id: 'dominadas' }, `${todas.dominados} de ${todas.total}`),
           h('p', { class: 'dato' }, `Una pieza cuenta como dominada si la acertaste a la primera y en menos de ${lim}, en ${dias} días distintos.`),
           todas.conDatos ? h('p', { class: 'dato' }, `Has practicado ${todas.conDatos} piezas distintas con tiempo medido.`) : h('p', { class: 'dato' }, 'Aún no hay tiempos medidos: haz una serie o un Sprint.'),
@@ -35,7 +37,7 @@ export function crearProgreso(app) {
         h('section', { class: 'tarjeta', 'aria-labelledby': 'p-tiempo' },
           h('h2', { id: 'p-tiempo' }, 'Tiempo medio por tema'),
           h('dl', { class: 'cifras', id: 'tiempos' }, temas.map((t) => h('div', { 'data-tema': t.id },
-            h('dt', {}, t.nombre, t.ejemplos ? [' (', h('span', { lang: 'de', class: 'de' }, t.ejemplos), ')'] : null),
+            h('dt', {}, t.id !== 'todas' ? [chipCaso(h, t.id), ' ', h('span', { lang: 'de', class: 'de' }, t.ejemplos)] : t.nombre),
             h('dd', {}, t.mediaMs == null ? 'sin datos aún' : `${segundos(t.mediaMs)} de media · ${t.rapidos} de ${t.conDatos} rápidas · ${t.dominados} dominadas`)))),
           h('p', { class: 'dato' }, `Rápida = en promedio menos de ${lim}. Si el tiempo baja con los días, te está saliendo más solo.`),
         ),

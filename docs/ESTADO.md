@@ -87,7 +87,14 @@ Decisiones: PWA estática en GitHub Pages (repo público); sin Cloudflare/Netlif
 - Los «temas» del panel son sólo Dativ y Akkusativ (lo que hay hoy); con T4+ habrá más.
 - Sin diseño visual ni «delights» (van en T3b).
 
+## T3b · Diseño visual y «delights» — HECHA
+**Qué hay:** sistema de tokens CSS único en `src/estilo.css` (claro/oscuro): paleta, color por tema (Piezas verde, Sprint naranja, Progreso violeta), sombras, tarjetas con franja. **Género** = color + forma + palabra (der ■ azul, die ● roja, das ▲ verde, plural ◆ violeta) y **caso** = contorno + letra + nombre (N/A/D/G), en `src/piezas/formato.js` (puro) y `src/ui/visual.js` (chips, íconos SVG, anillo, confeti). Tras responder se ve la pieza descompuesta: «mit + (D Dativ) → ■ der Bus (masculino)». Logo y marca en el inicio, barra de avance, tarjeta de frase, anillo de resultado, «pop» al acertar, confeti de formas (sin texto) sólo con serie ≥ 90 % **y** tiempo medio rápido. Todo movimiento sólo con `prefers-reduced-motion: no-preference`.
+**Errores reales encontrados y corregidos al mirar capturas:** salía la palabra «null» en el panel de acierto (regresión de T3: `append` nativo con hijos nulos; también en «Mi progreso» vacío); el resumen quedaba scrolleado. Prueba nueva que falla con el defecto y pasa con el arreglo (`agregar` en `dom.js`).
+**Verificado automáticamente:** `npm test` en verde; e2e (chips de género/caso en feedback, anillo accesible, confeti sólo en series firmes y sin texto, ningún «null» en pantalla); `audit-ux` 0 hallazgos en 52 pantallas (se subieron a 14 px las letras de los chips en vez de relajar el umbral); `check-pwa` OK; `tools/capturas.js` saca capturas del estado final y las **miré a ojo** (inicio, fallo, acierto, resumen, progreso; claro y oscuro).
+**Revisión de contenido:** `revisor-contenido` (un modelo, no una persona nativa): aprobado con cambios, aplicados (mensajes más sobrios, «Buena serie…», `aria-valuetext`, aviso de guardado con qué hacer).
+**NO verificado:** nada en el Pixel; la elección de colores es mía (Jorge aún no ha dicho si le gusta; no hay capturas de referencia suyas); «die» sirve para femenino y plural, los distinguen sólo la forma/color y el texto «(femenino)/(plural)».
+
 ## Pendiente de Jorge
-- Fusionar el PR de T3 y esperar a que Pages despliegue (pestaña Actions en verde).
-- 🧪 **Probar T3 en el Pixel 1–2 semanas** (ver el resumen de la sesión): 1–2 series de piezas o 1 Sprint por día en el tren; guardar una copia de seguridad a mitad de la prueba. Responder: ¿te sale más solo?, ¿qué sobra?, ¿qué falta? Y: ¿4 s como «rápido» te parece justo, muy exigente o muy fácil?
-- Siguiente: T3b (diseño visual; aporta capturas de apps que te gusten) y luego T4, cada una en una sesión nueva.
+- Fusionar el PR de T3b y esperar a que Pages despliegue (si «Publicar PWA» falla con «No artifacts named github-pages», es un problema de GitHub: reintentar o avisar).
+- Mirar cómo se ve y decir qué le gusta o no (colores, formas, tarjetas). Pasar capturas de apps que le gusten si quiere ajustar.
+- Siguiente: T4 (Orden de la oración).
