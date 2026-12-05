@@ -9,7 +9,12 @@ import Sch from './scheduler.js';
 import Rng from './rng.js';
 
 var CFG = { maxRetries: 2, retryGap: 3, retryMinBehind: 2, almostAllowance: 1, ewmaAlpha: 0.1,
-  rescueMinMs: 16 * 3600000 };   // un error sólo se rescata si han pasado ≥16 h desde el último fallo
+  rescueMinMs: 16 * 3600000,     // un error sólo se rescata si han pasado ≥16 h desde el último fallo
+  // Latencia (T3): «rápido» = acierto a la primera en ≤ fastMs; un tiempo se recorta a latCapMs; «dominado» = acierto rápido en ≥ masteryDays días distintos.
+  fastMs: 4000, latCapMs: 30000, latAlpha: 0.3, masteryDays: 3, fastDaysKept: 5 };
+
+// Día local (AAAA-MM-DD): el tren a las 23:50 y a las 00:10 son días distintos para quien practica.
+function dayKey(ts) { var d = new Date(ts); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 
 function createEngine(opts) {
   opts = opts || {};
@@ -82,6 +87,7 @@ function createEngine(opts) {
     var mode = req.mode || st.settings.mode || 'touch';
     var queue = plan.items.map(function (e) { return Object.assign({ retry: 0, almostUsed: 0 }, e); });
     var index = 0, finished = false, committed = false, sessionNo = plan.sessionNo, saveError = null, viewCache = null;
+    var shownAt = null, timingOff = false, noRetry = req.retries === false;   // latencia: instante en que se mostró el ítem actual
     var log = [];            // un registro por PRIMER intento
     var rescued = [], newUnits = {}, modulesTouched = {};
     var S = { id: sessionNo, kind: plan.kind, plan: plan, warnings: plan.warnings, notes: plan.notes, composition: plan.composition };
@@ -97,13 +103,19 @@ function createEngine(opts) {
       var md = m || mode;
       if (viewCache && viewCache.index === index && viewCache.mode === md) return viewCache.v;
       var v = Items.view(it, md, rng);
+      if (shownAt == null && !timingOff) shownAt = clock.now();   // el cronómetro arranca cuando se MUESTRA el ítem
       var e = S.currentEntry(); v.retry = e.retry; v.bucket = e.bucket; v.cls = e.cls;
       viewCache = { index: index, mode: md, v: v };
       return v;
     };
+    // Tiempo de respuesta del ítem actual (ms) o null si nunca se mostró / se descartó. Se recorta a latCapMs.
+    function elapsed() { return shownAt == null ? null : Math.min(cfg.latCapMs, Math.max(0, clock.now() - shownAt)); }
+    function nextItem() { index++; shownAt = null; timingOff = false; }
+    // Descarta el tiempo del ítem actual (p. ej. la pantalla se ocultó): la respuesta cuenta, pero sin tiempo fiable no hay «rápido».
+    S.skipTiming = function () { timingOff = true; shownAt = null; };
     function save() { var r = progress.save(); if (!r || !r.ok) saveError = (r && r.error) || 'save'; else saveError = null; return saveError; }
     // Reintento en sesión sólo si queda margen: con <retryMinBehind ítems por detrás se vería enseguida (no es repaso).
-    function canRetry(e, it) { return e.retry < cfg.maxRetries && R.allowed(st.settings, it.module, it.level) && queue.length - index - 1 >= cfg.retryMinBehind; }
+    function canRetry(e, it) { return !noRetry && e.retry < cfg.maxRetries && R.allowed(st.settings, it.module, it.level) && queue.length - index - 1 >= cfg.retryMinBehind; }
 
     // Confirmación diferida: contador, restos de rampa y entrada de historial (los ids se añaden al contestar).
     // Si otra sesión abierta después ya confirmó (contador ≥ nuestro número), se toma el siguiente libre.
@@ -117,7 +129,7 @@ function createEngine(opts) {
       if (st.history.length > P.HISTORY_MAX) st.history.splice(0, st.history.length - P.HISTORY_MAX);
     }
 
-    function recordFirst(it, e, correct, usedAlmost) {
+    function recordFirst(it, e, correct, usedAlmost, ms) {
       var now = clock.now();
       // historial (memoria del randomizador)
       var h = st.history[st.history.length - 1];
@@ -125,6 +137,15 @@ function createEngine(opts) {
       // ítem
       var is = st.items[it.id] || (st.items[it.id] = { a: 0, f: 0, ls: 0, lr: 1 });
       is.a++; if (!correct) is.f++; is.ls = sessionNo; is.lr = correct ? 1 : 0;
+      // latencia (sólo primer intento): media móvil del tiempo y días distintos con acierto rápido
+      if (ms != null) {
+        var lt = is.lt || (is.lt = { n: 0, avg: 0 }), la = Math.max(cfg.latAlpha, 1 / (lt.n + 1));
+        lt.avg = Math.round(lt.n === 0 ? ms : lt.avg + la * (ms - lt.avg)); lt.n++;
+        if (correct && ms <= cfg.fastMs) {
+          var dk = dayKey(now), fd = is.fd || (is.fd = []);
+          if (fd.indexOf(dk) < 0) { fd.push(dk); if (fd.length > cfg.fastDaysKept) fd.splice(0, fd.length - cfg.fastDaysKept); }
+        }
+      }
       // unidad SRS (calificación SOLO del primer intento)
       var before = st.units[it.unit];
       st.units[it.unit] = SRS.update(before, SRS.gradeFor(correct ? 'correct' : 'wrong', usedAlmost, false), now, rng);
@@ -159,7 +180,7 @@ function createEngine(opts) {
       st.recent.push(correct ? 1 : 0); if (st.recent.length > 60) st.recent.splice(0, st.recent.length - 60);
       modulesTouched[it.module] = true;
       st.stats.answered++; if (correct) st.stats.correct++;
-      log.push({ id: it.id, unit: it.unit, module: it.module, skillId: it.skillId, errorTag: it.errorTag, level: it.level, correct: correct, rescued: res.rescued, bucket: e.bucket });
+      log.push({ id: it.id, unit: it.unit, module: it.module, skillId: it.skillId, errorTag: it.errorTag, level: it.level, correct: correct, rescued: res.rescued, bucket: e.bucket, ms: ms == null ? null : ms });
       return res;
     }
 
@@ -170,14 +191,15 @@ function createEngine(opts) {
       var it = store.byId[e.id];
       var ev = Ev.evaluate(it, response, Object.assign({ mode: mode }, aopts || {}));
       var out = { evaluation: ev, almost: false, advance: true, retryScheduled: false, rescued: false, finished: false };
+      out.ms = elapsed();   // tiempo de esta respuesta (ms) o null si no hay tiempo fiable
       if (ev.verdict === 'almost') {
         if (e.almostUsed < cfg.almostAllowance) { e.almostUsed++; out.almost = true; out.advance = false; return out; }
         ev.verdict = 'wrong'; ev.correct = false; ev.notes = (ev.notes || []).concat('almost-exhausted');
       }
-      var correct = ev.verdict === 'correct';
+      var correct = ev.verdict === 'correct', ms = elapsed();
       commit();
       if (e.retry === 0) {
-        var r = recordFirst(it, e, correct, e.almostUsed > 0);
+        var r = recordFirst(it, e, correct, e.almostUsed > 0, ms);
         out.rescued = r.rescued; out.fails = r.fails;
       }
       if (!correct && canRetry(e, it)) {
@@ -186,7 +208,7 @@ function createEngine(opts) {
         queue.splice(pos, 0, Object.assign({}, e, { retry: e.retry + 1, almostUsed: 0, bucket: 'retry', cls: 'retry' }));
         out.retryScheduled = true;
       }
-      index++;
+      nextItem();
       if (save()) out.saveError = saveError;
       if (S.done()) { out.finished = true; }
       return out;
@@ -197,11 +219,11 @@ function createEngine(opts) {
       var e = S.currentEntry(); if (!e) throw new Error('sin ítem actual');
       var it = store.byId[e.id];
       commit();
-      if (e.retry === 0) recordFirst(it, e, false, false);
+      if (e.retry === 0) recordFirst(it, e, false, false, null);
       if (canRetry(e, it)) {
         queue.splice(Math.min(queue.length, index + 1 + cfg.retryGap), 0, Object.assign({}, e, { retry: e.retry + 1, almostUsed: 0, bucket: 'retry', cls: 'retry' }));
       }
-      index++;
+      nextItem();
       var out = { finished: S.done() };
       if (save()) out.saveError = saveError;
       return out;
@@ -249,6 +271,24 @@ function createEngine(opts) {
     var st = state();
     return Object.keys(st.tags).map(function (t) { return { tag: t, n: st.tags[t].n, f: st.tags[t].f, rate: st.tags[t].n ? st.tags[t].f / st.tags[t].n : 0 }; })
       .filter(function (x) { return x.f > 0; }).sort(function (a, b) { return b.f - a.f; });
+  };
+  /* «Dominado» (DISEÑO P1/P11): acierto a la primera Y rápido (≤ fastMs) en ≥ masteryDays días distintos, y el último intento fue correcto.
+     Sin esa evidencia no se afirma nunca. */
+  engine.dominado = function (id) {
+    var is = state().items[id];
+    return !!is && is.lr === 1 && (is.fd || []).length >= cfg.masteryDays;
+  };
+  /* Resumen de latencia de un grupo de ítems: media (ponderada por nº de respuestas), ítems con datos, rápidos (media ≤ fastMs) y dominados. */
+  engine.latencia = function (ids) {
+    var items = state().items, r = { total: 0, conDatos: 0, dominados: 0, mediaMs: null, rapidos: 0 }, suma = 0, n = 0;
+    (ids || []).forEach(function (id) {
+      r.total++;
+      if (engine.dominado(id)) r.dominados++;
+      var lt = items[id] && items[id].lt; if (!lt || !lt.n) return;
+      r.conDatos++; suma += lt.avg * lt.n; n += lt.n; if (lt.avg <= cfg.fastMs) r.rapidos++;
+    });
+    if (n) r.mediaMs = Math.round(suma / n);
+    return r;
   };
   engine.levelOf = function (module) { return R.currentLevel(state(), store, module); };
   engine.exportJSON = function () { return progress.exportJSON(); };

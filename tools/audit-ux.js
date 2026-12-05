@@ -1,5 +1,5 @@
 // Auditoría de UX/accesibilidad en Chromium real a 390×844 (móvil, una mano), en claro y oscuro y con movimiento reducido.
-// Recorre inicio → lección → práctica (sin responder, tras fallo, tras acierto) → resumen y comprueba, en CADA pantalla:
+// Recorre inicio → lección → práctica (sin responder, tras fallo, tras acierto) → resumen → Sprint → Mi progreso y comprueba, en CADA pantalla:
 //   · objetivos táctiles ≥ 48×48 px y sin solaparse · contraste de TODO el texto ≥ 4,5:1 (3:1 si es grande) · tamaño de letra ≥ 14 px
 //   · lang="de" en todo el texto alemán (html lang="es") · sin desbordamiento horizontal · acción principal visible sin desplazarse
 //   · con prefers-reduced-motion: ninguna animación ni transición.
@@ -103,6 +103,23 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
     await p.click('#siguiente');
   }
   await p.waitForSelector('#resultado'); await mirar('resumen');
+  // T3: Sprint (listo → pregunta → tras acierto/fallo → resumen), Mi progreso y la confirmación de restaurar una copia
+  await p.click('#inicio'); await p.waitForSelector('#sprint');
+  await p.click('#sprint'); await p.waitForSelector('#empezar-sprint'); await mirar('sprint-listo');
+  await p.click('#empezar-sprint'); await p.waitForSelector('button.opcion'); await mirar('sprint-pregunta');
+  let sFallo = false, sAcierto = false;
+  for (let i = 0; i < 40 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'sprint'; i++) {
+    const op = await p.$('button.opcion'); if (!op) break;
+    await op.click(); await p.waitForSelector('#siguiente');
+    const fallo = await p.$('.panel.fallo');
+    if (fallo && !sFallo) { sFallo = true; await mirar('sprint-fallo'); } else if (!fallo && !sAcierto) { sAcierto = true; await mirar('sprint-acierto'); }
+    await p.click('#siguiente');
+  }
+  await p.waitForSelector('#sprint-aciertos'); await mirar('sprint-resumen');
+  await p.click('#ver-progreso'); await p.waitForSelector('#dominadas'); await mirar('progreso');
+  await p.setInputFiles('#archivo-copia', { name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
+  await p.waitForSelector('#confirmar-restaurar'); await mirar('progreso-confirmar-restaurar');
+  if (!sFallo) { console.log('  ✖ no se pudo provocar un fallo en el Sprint'); total++; }
   if (!vistoFallo) { console.log('  ✖ no se pudo provocar un fallo para auditar el feedback'); total++; }
   if (errs.length) { console.log('  ✖ errores de consola/página: ' + errs[0]); total++; }
   await ctx.close();
