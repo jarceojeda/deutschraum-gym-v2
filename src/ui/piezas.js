@@ -211,7 +211,7 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
   const app = { h, raiz, doc, win, boton, mostrar, inicio, motor, datos, porId, almacen, storage, ahora, descargar, recargar, empezarSprint, progreso: () => progreso.pantalla() };
   Object.defineProperty(app, 'pantalla', { get: () => api.pantalla, set: (v) => { api.pantalla = v; } });
   app.cargarOrden = cargarOrden || (() => Promise.reject(new Error('sin cargador de orden'))); app.semilla = semilla; app.alMostrar = (f) => alMostrarFns.push(f);
-  const sprint = crearSprint(app), progreso = crearProgreso(app), orden = crearOrden(app);
+  const sprint = crearSprint(app), progreso = crearProgreso(app), orden = crearOrden(app); app.orden = orden;
 
   Object.defineProperty(api, 'ultimoOrden', { get: () => app.ultimoOrden });
   inicio({ empujar: false });

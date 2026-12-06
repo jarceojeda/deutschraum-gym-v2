@@ -16,7 +16,7 @@ La v1 queda **congelada** como respaldo. La sesión de trabajo debe tener adjunt
 
 ## NO se rescata
 - `dist/` y el HTML único (límite de 6 MB: justamente lo que se evita).
-- `docs/fuentes/aleman-markups/` (apuntes de clase, incluyen datos personales de Jorge y pesan): se consultan en la v1 cuando haga falta; **no** se copian al repo v2 (es público).
+- `docs/fuentes/aleman-markups/` de la v1 (apuntes con datos personales de Jorge): se consultan en la v1; **no** se copian. Las fuentes de la v2 son las 4 de `fuentes/` (ver `docs/VOZ-Y-RELATO.md`); la de clases está anonimizada.
 - `docs/referencia/*.html` (hojas originales de terceros): sólo consulta.
 - La UI monolítica `ui/dgui-app.js` y su CSS tal cual.
 

@@ -195,5 +195,13 @@ export function crearOrden(app) {
     const t = raiz.querySelector('h1'); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true });
   }
 
-  return { abrir, motorDe, get listo() { return !!datos; } };
+  /** Para «Mi progreso»: tiempos y dominio de cada modo de Orden (carga el contenido si hace falta; falla si nunca se descargó y no hay red). */
+  async function progreso() {
+    await preparar();
+    return ['clasificar', 'mover'].map((m) => {
+      const lista = m === 'clasificar' ? datos.clasificar : datos.mover;
+      return { id: m, nombre: m === 'clasificar' ? 'Clasificar' : 'Mover inicio', fastMs: MODOS[m].fastMs, ...motorDe(m).latencia(lista.map((e) => e.id)) };
+    });
+  }
+  return { abrir, motorDe, progreso, get listo() { return !!datos; } };
 }

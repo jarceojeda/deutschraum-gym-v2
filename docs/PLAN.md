@@ -16,9 +16,22 @@ Marca `[x]` al cerrar. Cada tarea: una rama, un PR, pruebas en verde, `docs/ESTA
 - [x] **T3b · Diseño visual y «delights».** Jorge es una persona muy visual: la app debe ser atractiva, no sólo correcta. Rescatar de la v1 (`ui/style.css`, `ui/dgui-*.js`, sólo para leer): **colores de género** (der ■ azul, die ● roja, das ▲ verde, plural violeta; color + forma + palabra), **colores de caso** (Nom/Akk/Dat/Gen) aplicados a las piezas y al feedback, colores por tema, chips/insignias, celebración breve al cerrar una serie, micro-animaciones que respeten `prefers-reduced-motion`, e identidad visual propia (tipografía, tarjetas, iconos). Un sistema de «tokens» CSS único (claro/oscuro, contraste ≥ 4,5:1) que reutilicen T4–T9. Jorge aporta referencias de lo que le gusta (capturas).
   *Hecho cuando:* auditoría de UX sin hallazgos, el color nunca es la única señal (también forma/texto), y Jorge dice que le gusta cómo se ve. 🧪 **Jorge prueba.**
 
+## Fase 1b · Ajustes tras la primera revisión
+- [x] **T4b · «Mi progreso» incluye Orden** (Clasificar y Mover inicio), con prueba. Orden de la carpeta heredada documentado en `content/LEEME.md`.
+- [ ] **T5a · Verbos con Dativ como lista cerrada** (DISENO P3): ~15 verbos (helfen, danken, gefallen, gehören, antworten, gratulieren, passen, schmecken, fehlen…; fuente: competencia GA-23 y teoría A2-13-02), pregunta «¿Wem?», «el resto lleva Akkusativ por defecto». Requiere extender el esquema `chunk` (hoy la pieza empieza por la preposición) con prueba que falle primero.
+- [ ] **T5b · Sprint de Orden** (20 elecciones cronometradas, igual que el de Piezas) y comparación de tiempos.
+- [ ] **T5c · Calibrar «rápido»** (4 s / 8 s) con los tiempos reales de Jorge tras el piloto.
+
 ## Fase 2 · Orden de la oración
 - [x] **T4 · Orden: Clasificar y Mover inicio.** Contenido `content/orden/` (≥ 150 frases originales con tipo principal/subordinada y 3–5 inicios válidos); modo **Clasificar** (¿verbo 2.º o al final?, con la palabra clave resaltada) y **Mover inicio** (verbo resaltado); minilección; feedback diagnóstico.
 - [ ] **T5 · Moldes.** Modo **Moldes** genérico (marco fijo + huecos, series de 8–12 y luego intercalado) usado para preposiciones (wo/wohin) y conectores (weil/denn/deshalb). 🧪 **Jorge prueba.**
+
+## Fase F · Fusión de fuentes y relato (se entrelaza con las demás; lo decide Jorge tras ver `docs/PILOTO-VOZ.md`)
+- [x] **F0 · Mapa de fuentes.** `tools/mapa-fuentes.js` → `fuentes/mapa/` (45 capítulos, 105 temas de teoría, 85 competencias, 1.904 voces) + pruebas; `docs/VOZ-Y-RELATO.md` y `docs/PILOTO-VOZ.md`.
+- [ ] **F1 · Aprobar voz e historia.** Jorge responde las preguntas de `PILOTO-VOZ.md` (reparto, escena de una línea, tono). Sin esto no se reescribe nada en masa.
+- [ ] **F2 · Preposiciones y Orden en la nueva voz.** Reescribir lecciones, feedback y frases de ejercicios de `content/preposiciones/` y `content/orden/` con la voz, la escena y las voces del capítulo correspondiente; `revisor-contenido` con el punto 6.
+- [ ] **F3 · Competencias del mapa a ejercicios.** Para cada competencia (empezando por GA-12/13, GA-15–24, GA-26–30, GA-44–46): lección + práctica + feedback desde su `patron`/`evidencia` y las voces de su capítulo. Un subagente por bloque temático independiente.
+- [ ] **F4 · Consulta única.** Una sola consulta de teoría en la misma voz que reemplace `content/lecciones-v1` (que queda sólo como material).
 
 ## Fase 3 · Género, pasado y voz
 - [ ] **T6 · Género y mazo personal.** Sustantivos con artículo en color y forma; **mazo personal** (lo que fallas + frase/imagen que Jorge escribe); terminaciones fiables (-ung, -heit, -chen…).

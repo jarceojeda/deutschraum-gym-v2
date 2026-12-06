@@ -6,6 +6,7 @@ App de práctica de alemán (A1→B1) para **Jorge** (hispanohablante; responde 
 1. `docs/DISENO.md` — principios pedagógicos y de producto. **Es la fuente de verdad.**
 2. `docs/PLAN.md` — tareas en orden, con «Hecho cuando». Trabaja **sólo la tarea que te pidan** (por defecto, la primera sin marcar).
 3. `docs/MIGRACION.md` — qué se rescata de la app anterior y cómo.
+4. `docs/VOZ-Y-RELATO.md` — **una sola voz y una sola historia** («Un año en Leipzig»). Todo texto nuevo (lecciones, feedback, ejemplos) la sigue. Las 4 fuentes de `fuentes/` se **funden** en ese texto; nunca aparecen como bloques aparte ni con etiquetas de origen.
 
 ## Producto en una frase
 Una PWA que entrena **automatización** (acertar rápido y sin pensar): piezas (preposición+artículo+sustantivo), moldes (marco fijo, hueco variable), orden de la oración, velocidad y voz. Los ejercicios sueltos ya estaban bien en la v1; lo nuevo es el **método** y las **explicaciones**.
@@ -18,6 +19,11 @@ Una PWA que entrena **automatización** (acertar rápido y sin pensar): piezas (
 - Accesibilidad: objetivos táctiles ≥ 48 px, contraste ≥ 4,5:1 (claro y oscuro), `lang="de"` en el texto alemán, `prefers-reduced-motion` respetado, sin `:hover` imprescindible.
 - Un cambio de **motor** (`src/engine/`) necesita primero una prueba que falle y luego pase.
 - No relajar umbrales de pruebas para que pasen: si un diseño los rompe, para y explica.
+
+## Fuentes (`fuentes/`, sólo lectura)
+- `Deutschraum_Gramatica_Das_Leben…` (teoría por unidad), `Deutschraum_Grammatik_Training…` (85 competencias: patrón, evidencia, prerrequisitos, umbrales), `Deutschraum_Vocabulario_Das_Leben…` (1.904 voces por capítulo) y `Clases_de_aleman_anon.md` (apuntes de clase: sólo consulta; **no copiar frases ni ejercicios**).
+- `fuentes/mapa/` (generado con `npm run mapa`) los une por capítulo: `capitulos`, `teoria`, `competencias`, `vocabulario`. Úsalo para elegir qué enseñar, con qué palabras y en qué orden. `fuentes/` NO se publica en el sitio.
+- El español de las fuentes es de España en parte: pasa todo a **español de Chile** (ver `VOZ-Y-RELATO.md` §2).
 
 ## Contenido y pedagogía
 - Explicaciones en español llano, ≤ 3 líneas, con ejemplo alemán **y su traducción**. Nada de jerga heredada («MEMORY», «Satzklammer», «trigger»…).

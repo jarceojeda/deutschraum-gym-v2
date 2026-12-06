@@ -148,3 +148,18 @@ test('ningún texto alemán queda sin lang="de" y nunca se ve «null» ni un hue
   q(raiz, `[data-opcion="${actual(raiz).answer}"]`).click(); assert.deepEqual(sinLang(), []);
   assert.ok(!/null|undefined|[{}]/.test(raiz.textContent));
 });
+
+test('«Mi progreso» incluye Orden (Clasificar y Mover inicio): «sin datos» al principio y tiempos reales después de practicar', async () => {
+  const { raiz } = await arrancar({ semilla: 7 });
+  clic(raiz, '#progreso-btn'); await espera(40);
+  assert.equal(raiz.dataset.pantalla, 'progreso');
+  const orden0 = q(raiz, '#orden-progreso'); assert.ok(orden0, 'falta la sección de Orden');
+  assert.ok(/sin datos aún/.test(q(raiz, '[data-modo-orden="clasificar"]').textContent) && /sin datos aún/.test(q(raiz, '[data-modo-orden="mover"]').textContent));
+  assert.ok(/0 de 181/.test(q(raiz, '[data-modo-orden="clasificar"]').textContent), 'dominadas: 0 de 181 sin evidencia');
+  clic(raiz, '#inicio');
+  await abrir(raiz, '#orden-clasificar'); clic(raiz, '#a-practicar-orden');
+  await jugarSerie(raiz, 'orden-clasificar');
+  clic(raiz, '#inicio'); clic(raiz, '#progreso-btn'); await espera(40);
+  assert.ok(!/sin datos aún/.test(q(raiz, '[data-modo-orden="clasificar"]').textContent), 'Clasificar ya tiene tiempos');
+  assert.ok(/sin datos aún/.test(q(raiz, '[data-modo-orden="mover"]').textContent), 'Mover sigue sin datos');
+});
