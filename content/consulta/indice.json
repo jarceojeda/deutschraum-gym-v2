@@ -1,22 +1,196 @@
-{"kind":"consulta-indice","version":1,"tema":"consulta","origen":"v2:original",
-"archivos":["preposiciones/leccion.json","caso/leccion.json","verbos-dativ/leccion.json","moldes/leccion.json","declinacion/leccion.json","orden/leccion.json","genero/leccion.json","pasado/leccion.json","hablar/leccion.json"],
-"grupos":[
-{"id":"preps","titulo":"Preposiciones y casos","detalle":"Qué caso pide cada pieza","lecciones":[
- {"id":"lec-piezas","titulo":"Preposiciones: la pieza entera"},
- {"id":"lec-caso-prep","titulo":"Dativ o Akkusativ con preposición"},
- {"id":"lec-moldes-donde","titulo":"Dos vías: dónde y adónde"},
- {"id":"lec-verbos-dativ","titulo":"Verbos: Dativ o Akkusativ"},
- {"id":"lec-decl-articulo","titulo":"Artículos: der, den, dem"},
- {"id":"lec-decl-adjetivo","titulo":"Adjetivos: -e, -en, -er…"}]},
-{"id":"orden","titulo":"Orden de la oración","detalle":"Dónde va el verbo","lecciones":[
- {"id":"lec-orden","titulo":"El verbo: 2.º o al final"},
- {"id":"lec-moldes-conectores","titulo":"weil · denn · deshalb"}]},
-{"id":"genero","titulo":"Género","detalle":"der, die, das","lecciones":[
- {"id":"lec-genero","titulo":"Género: terminaciones y excepciones"}]},
-{"id":"pasado","titulo":"Pasado","detalle":"Perfekt para hablar","lecciones":[
- {"id":"lec-pasado","titulo":"Perfekt: habe o bin + participio"},
- {"id":"lec-conjugar","titulo":"Conjugar el pasado completo"},
- {"id":"lec-moldes-pasado","titulo":"Moldes de pasado"}]},
-{"id":"hablar","titulo":"Hablar","detalle":"Oír y decir en voz alta","lecciones":[
- {"id":"lec-hablar","titulo":"Cómo usar Hablar"}]}
-]}
+{
+ "kind": "consulta-indice",
+ "version": 1,
+ "tema": "consulta",
+ "origen": "v2:original",
+ "archivos": [
+  "preposiciones/leccion.json",
+  "caso/leccion.json",
+  "verbos-dativ/leccion.json",
+  "moldes/leccion.json",
+  "declinacion/leccion.json",
+  "orden/leccion.json",
+  "genero/leccion.json",
+  "pasado/leccion.json",
+  "hablar/leccion.json",
+  "consulta/orden-conectores.json",
+  "consulta/pasado.json",
+  "consulta/casos-objetos.json"
+ ],
+ "grupos": [
+  {
+   "id": "preps",
+   "titulo": "Preposiciones y casos",
+   "detalle": "Qué caso pide cada pieza",
+   "lecciones": [
+    {
+     "id": "lec-piezas",
+     "titulo": "Preposiciones: la pieza entera"
+    },
+    {
+     "id": "lec-caso-prep",
+     "titulo": "Dativ o Akkusativ con preposición"
+    },
+    {
+     "id": "lec-moldes-donde",
+     "titulo": "Dos vías: dónde y adónde"
+    },
+    {
+     "id": "lec-verbos-dativ",
+     "titulo": "Verbos: Dativ o Akkusativ"
+    },
+    {
+     "id": "lec-decl-articulo",
+     "titulo": "Artículos: der, den, dem"
+    },
+    {
+     "id": "lec-decl-adjetivo",
+     "titulo": "Adjetivos: -e, -en, -er…"
+    }
+   ]
+  },
+  {
+   "id": "casos",
+   "titulo": "Artículos, negación y pronombres",
+   "detalle": "ein, kein, mein, mich/mir, wer/wen/wem",
+   "lecciones": [
+    {
+     "id": "lec-articulo-ein",
+     "titulo": "ein o der: ¿ya se sabe?"
+    },
+    {
+     "id": "lec-negacion",
+     "titulo": "kein o nicht"
+    },
+    {
+     "id": "lec-nicht-lugar",
+     "titulo": "Dónde va nicht"
+    },
+    {
+     "id": "lec-akkusativ",
+     "titulo": "Objeto: der pasa a den"
+    },
+    {
+     "id": "lec-dativ",
+     "titulo": "Dativ: dem, der, den + -n"
+    },
+    {
+     "id": "lec-wer-wen-wem",
+     "titulo": "Wer, wen, wem: la pregunta"
+    },
+    {
+     "id": "lec-posesivos",
+     "titulo": "Mein, dein, sein, ihr…"
+    },
+    {
+     "id": "lec-welcher-dieser",
+     "titulo": "Welcher y dieser"
+    },
+    {
+     "id": "lec-pronombres",
+     "titulo": "Mich, mir, ihn, ihm…"
+    },
+    {
+     "id": "lec-dos-objetos",
+     "titulo": "Dos objetos, dos pronombres"
+    }
+   ]
+  },
+  {
+   "id": "orden",
+   "titulo": "Orden de la oración",
+   "detalle": "Dónde va el verbo",
+   "lecciones": [
+    {
+     "id": "lec-orden",
+     "titulo": "El verbo: 2.º o al final"
+    },
+    {
+     "id": "lec-moldes-conectores",
+     "titulo": "weil · denn · deshalb"
+    },
+    {
+     "id": "lec-verbo-segundo",
+     "titulo": "El verbo va en 2.º lugar"
+    },
+    {
+     "id": "lec-marco-verbal",
+     "titulo": "Verbo en dos partes"
+    },
+    {
+     "id": "lec-und-aber-denn",
+     "titulo": "Und, aber, denn: sin cambios"
+    },
+    {
+     "id": "lec-deshalb-dann",
+     "titulo": "Deshalb, dann, trotzdem"
+    },
+    {
+     "id": "lec-weil-wenn-dass",
+     "titulo": "Weil, wenn, dass: verbo al final"
+    }
+   ]
+  },
+  {
+   "id": "genero",
+   "titulo": "Género",
+   "detalle": "der, die, das",
+   "lecciones": [
+    {
+     "id": "lec-genero",
+     "titulo": "Género: terminaciones y excepciones"
+    }
+   ]
+  },
+  {
+   "id": "pasado",
+   "titulo": "Pasado",
+   "detalle": "Perfekt para hablar",
+   "lecciones": [
+    {
+     "id": "lec-pasado",
+     "titulo": "Perfekt: habe o bin + participio"
+    },
+    {
+     "id": "lec-conjugar",
+     "titulo": "Conjugar el pasado completo"
+    },
+    {
+     "id": "lec-moldes-pasado",
+     "titulo": "Moldes de pasado"
+    },
+    {
+     "id": "lec-pas-haben",
+     "titulo": "Perfekt con haben"
+    },
+    {
+     "id": "lec-pas-sein",
+     "titulo": "Perfekt con sein"
+    },
+    {
+     "id": "lec-pas-participio",
+     "titulo": "Formar el participio"
+    },
+    {
+     "id": "lec-pas-modales",
+     "titulo": "Modales en pasado"
+    },
+    {
+     "id": "lec-pas-cual",
+     "titulo": "Qué tiempo usar"
+    }
+   ]
+  },
+  {
+   "id": "hablar",
+   "titulo": "Hablar",
+   "detalle": "Oír y decir en voz alta",
+   "lecciones": [
+    {
+     "id": "lec-hablar",
+     "titulo": "Cómo usar Hablar"
+    }
+   ]
+  }
+ ]
+}

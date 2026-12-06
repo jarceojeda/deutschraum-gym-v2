@@ -1,0 +1,288 @@
+{
+ "kind": "leccion",
+ "version": 1,
+ "tema": "consulta",
+ "origen": "v2:original",
+ "items": [
+  {
+   "id": "lec-articulo-ein",
+   "tema": "casos",
+   "texto": "Pregúntate si el oyente ya sabe de qué hablas. Si es algo nuevo o «uno cualquiera», usa «ein/eine»; si ya es conocido, «der/die/das». Sin artículo van los plurales indefinidos, lo que no se cuenta y las profesiones: «Ich bin Lehrerin».",
+   "ejemplos": [
+    {
+     "de": "Ich habe einen Hund.",
+     "es": "Tengo un perro (uno cualquiera)."
+    },
+    {
+     "de": "Der Hund ist klein.",
+     "es": "El perro es chico (ya lo conocemos)."
+    },
+    {
+     "de": "Ich trinke Kaffee.",
+     "es": "Tomo café (sin artículo)."
+    }
+   ],
+   "contraste": [
+    {
+     "de": "Lena kauft eine Tasche.",
+     "es": "Lena compra una cartera (aparece por primera vez)."
+    },
+    {
+     "de": "Die Tasche ist teuer.",
+     "es": "La cartera es cara (ya se habló de ella)."
+    }
+   ],
+   "analogia_es": "Es la misma idea de «un» y «el» en español; la diferencia está en que el alemán además deja el artículo fuera en los plurales: «Ich mag Äpfel»."
+  },
+  {
+   "id": "lec-negacion",
+   "tema": "casos",
+   "texto": "Mira qué niegas. Si es un sustantivo con «ein» o sin artículo, usa «kein»; para todo lo demás (verbo, adjetivo, lugar, algo con «der/die/das») usa «nicht». «Kein» se declina como «ein»: «keinen Bus», «keine Zeit».",
+   "ejemplos": [
+    {
+     "de": "Ich habe keinen Bus.",
+     "es": "No tengo bus (kein + sustantivo)."
+    },
+    {
+     "de": "Ich habe keine Zeit.",
+     "es": "No tengo tiempo."
+    },
+    {
+     "de": "Ich komme nicht.",
+     "es": "No voy a venir (niega el verbo)."
+    }
+   ],
+   "contraste": [
+    {
+     "de": "Das ist kein Auto.",
+     "es": "Eso no es un auto."
+    },
+    {
+     "de": "Das Auto ist nicht neu.",
+     "es": "El auto no es nuevo."
+    }
+   ],
+   "analogia_es": "Piensa en «no tengo ningún…»: eso es «kein». Si no cabe «ningún», es «nicht»."
+  },
+  {
+   "id": "lec-nicht-lugar",
+   "tema": "casos",
+   "texto": "«Nicht» va al final cuando niega toda la frase, y justo antes de lo que quieres negar cuando es una parte. Con adjetivo o lugar va delante: «nicht neu», «nicht im Büro». Si hay un verbo al final, «nicht» se pone antes de él.",
+   "ejemplos": [
+    {
+     "de": "Ich arbeite heute nicht.",
+     "es": "Hoy no trabajo."
+    },
+    {
+     "de": "Das Kind ist nicht müde.",
+     "es": "El niño no está cansado."
+    },
+    {
+     "de": "Ich fahre nicht nach Hause.",
+     "es": "No voy a casa."
+    }
+   ],
+   "contraste": [
+    {
+     "de": "Ich lese das Buch nicht.",
+     "es": "No leo el libro (niego todo)."
+    },
+    {
+     "de": "Ich lese nicht das Buch, sondern die Zeitung.",
+     "es": "No leo el libro, sino el diario (niego sólo una parte)."
+    }
+   ]
+  },
+  {
+   "id": "lec-akkusativ",
+   "tema": "casos",
+   "texto": "Para el objeto directo pregunta «¿wen oder was?» (¿a quién o qué?). Sólo el masculino cambia: «der → den» y «ein → einen». «Die», «das» y «eine» quedan igual, y el plural también.",
+   "ejemplos": [
+    {
+     "de": "Ich kaufe den Kaffee.",
+     "es": "Compro el café."
+    },
+    {
+     "de": "Wir brauchen einen Tisch.",
+     "es": "Necesitamos una mesa."
+    },
+    {
+     "de": "Tom sieht die Frau.",
+     "es": "Tom ve a la mujer."
+    }
+   ],
+   "contraste": [
+    {
+     "de": "Der Bus kommt.",
+     "es": "El bus llega (sujeto: sigue «der»)."
+    },
+    {
+     "de": "Ich nehme den Bus.",
+     "es": "Tomo el bus (objeto: «den»)."
+    }
+   ]
+  },
+  {
+   "id": "lec-dativ",
+   "tema": "casos",
+   "texto": "Si la pregunta es «¿wem?» (¿a quién?), usa Dativ: «dem» para masculino y neutro, «der» para femenino y «den» para plural, con una «-n» al final del sustantivo plural. En «ein» sale «einem» y «einer». El Dativ no sólo sigue a «wem»: también tras «mit», «bei», «von», «zu».",
+   "ejemplos": [
+    {
+     "de": "Ich helfe dem Mann.",
+     "es": "Ayudo al hombre."
+    },
+    {
+     "de": "Ich gebe der Frau das Buch.",
+     "es": "Le doy el libro a la mujer."
+    },
+    {
+     "de": "Sie spielt mit den Kindern.",
+     "es": "Ella juega con los niños (plural + -n)."
+    }
+   ],
+   "contraste": [
+    {
+     "de": "Ich sehe den Mann.",
+     "es": "Veo al hombre (Akkusativ)."
+    },
+    {
+     "de": "Ich danke dem Mann.",
+     "es": "Le agradezco al hombre (Dativ)."
+    }
+   ]
+  },
+  {
+   "id": "lec-wer-wen-wem",
+   "tema": "casos",
+   "texto": "Haz la pregunta antes de poner el artículo: «Wer?» es el sujeto (der), «Wen?» o «Was?» es el objeto directo (den), «Wem?» es el objeto indirecto (dem). La respuesta te dice el caso. Los verbos como «helfen» y «danken» piden siempre «wem».",
+   "ejemplos": [
+    {
+     "de": "Wer kommt? Der Mann.",
+     "es": "¿Quién viene? El hombre."
+    },
+    {
+     "de": "Wen sehe ich? Den Mann.",
+     "es": "¿A quién veo? Al hombre."
+    },
+    {
+     "de": "Wem helfe ich? Dem Mann.",
+     "es": "¿A quién ayudo? Al hombre."
+    }
+   ],
+   "contraste": [
+    {
+     "de": "Was kaufst du? Einen Kaffee.",
+     "es": "¿Qué compras? Un café."
+    },
+    {
+     "de": "Wem schreibst du? Einer Freundin.",
+     "es": "¿A quién le escribes? A una amiga."
+    }
+   ]
+  },
+  {
+   "id": "lec-posesivos",
+   "tema": "casos",
+   "texto": "Los posesivos son «mein, dein, sein, ihr, unser, euer, Ihr» y toman la terminación de «ein». Eso significa: sin terminación en masculino y neutro del Nominativ, «-en» en masculino Akkusativ, «-e» en femenino y plural, «-em» y «-er» en Dativ. «Sein» es de él y «ihr» es de ella.",
+   "ejemplos": [
+    {
+     "de": "Das ist mein Bruder.",
+     "es": "Ese es mi hermano."
+    },
+    {
+     "de": "Ich liebe meine Schwester.",
+     "es": "Quiero a mi hermana."
+    },
+    {
+     "de": "Ich sehe meinen Bruder.",
+     "es": "Veo a mi hermano."
+    },
+    {
+     "de": "Ich helfe meiner Mutter.",
+     "es": "Ayudo a mi mamá."
+    }
+   ]
+  },
+  {
+   "id": "lec-welcher-dieser",
+   "tema": "casos",
+   "texto": "Para preguntar «¿cuál?» usa «welcher», y para señalar «este» usa «dieser». Los dos llevan la terminación de «der/die/das»: «welcher Bus?», «diesen Bus», «dieser Frau». La respuesta repite la misma terminación.",
+   "ejemplos": [
+    {
+     "de": "Welchen Bus nimmst du?",
+     "es": "¿Qué bus tomas?"
+    },
+    {
+     "de": "Diesen Bus.",
+     "es": "Este bus."
+    },
+    {
+     "de": "Welche Tasche gefällt dir?",
+     "es": "¿Qué cartera te gusta?"
+    }
+   ],
+   "contraste": [
+    {
+     "de": "Welcher Zug fährt nach Leipzig?",
+     "es": "¿Qué tren va a Leipzig?"
+    },
+    {
+     "de": "Dieser Zug fährt nach Leipzig.",
+     "es": "Este tren va a Leipzig."
+    }
+   ]
+  },
+  {
+   "id": "lec-pronombres",
+   "tema": "casos",
+   "texto": "Los pronombres objeto cambian según el caso. Akkusativ: «mich, dich, ihn, sie, es, uns, euch, sie». Dativ: «mir, dir, ihm, ihr, ihm, uns, euch, ihnen». Pregunta «¿wen?» o «¿wem?» y elige.",
+   "ejemplos": [
+    {
+     "de": "Ich sehe ihn.",
+     "es": "Lo veo."
+    },
+    {
+     "de": "Ich helfe ihm.",
+     "es": "Le ayudo."
+    },
+    {
+     "de": "Er ruft mich an.",
+     "es": "Me llama."
+    },
+    {
+     "de": "Sie gibt mir das Buch.",
+     "es": "Ella me da el libro."
+    }
+   ],
+   "contraste": [
+    {
+     "de": "Ich kenne sie.",
+     "es": "La conozco (Akkusativ)."
+    },
+    {
+     "de": "Ich danke ihr.",
+     "es": "Le doy las gracias (Dativ)."
+    }
+   ]
+  },
+  {
+   "id": "lec-dos-objetos",
+   "tema": "casos",
+   "texto": "Con dos objetos, el Dativ (persona) va antes del Akkusativ (cosa): «Ich gebe dem Kind einen Apfel». Pero con dos pronombres se invierte el orden: primero el Akkusativ y después el Dativ. Con un sólo pronombre, el pronombre va primero.",
+   "ejemplos": [
+    {
+     "de": "Ich gebe dem Kind einen Apfel.",
+     "es": "Le doy una manzana al niño."
+    },
+    {
+     "de": "Ich gebe ihm einen Apfel.",
+     "es": "Le doy una manzana (un pronombre primero)."
+    },
+    {
+     "de": "Ich gebe ihn ihm.",
+     "es": "Se lo doy (dos pronombres: Akkusativ primero)."
+    }
+   ]
+  }
+ ]
+}

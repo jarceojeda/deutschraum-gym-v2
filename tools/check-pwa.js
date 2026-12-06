@@ -46,6 +46,13 @@ for (const prefijo of ['/', '/deutschraum-gym-v2/']) {
   ok(true, 'SIN RED se practica una serie: los ejercicios salen de la caché (carga por tema)');
   // T3: un Sprint completo SIN RED, con tiempos guardados en IndexedDB (Chromium real) y visibles en «Mi progreso»
   await p.click('button.enlace'); await p.waitForSelector('#sprint');
+  // T10 · B: la Consulta SIN RED: el índice y TODAS las lecciones salen de la caché; cada lección se abre y se vuelve
+  await p.click('#consulta-btn'); await p.waitForSelector('#consulta-volver');
+  { const ids = await p.$$eval('button.consulta-fila', (bs) => bs.map((b) => b.id)); let abiertas = 0;
+    for (const id of ids) { await p.click('#' + id); await p.waitForSelector('#consulta-articulo'); if ((await p.textContent('#consulta-articulo p')).length > 40 && await p.$('#consulta-articulo [lang="de"]')) abiertas++; await p.click('#consulta-atras'); await p.waitForSelector('#consulta-volver'); }
+    ok(ids.length >= 14 && abiertas === ids.length, `SIN RED: la Consulta abre sus ${ids.length} lecciones (${abiertas} con texto y alemán marcado)`); }
+  ok(cache.urls.some(u => u.endsWith('/content/consulta/indice.json')), 'la caché trae el índice de la Consulta');
+  await p.click('#consulta-volver'); await p.waitForSelector('#sprint');
   await p.click('#sprint'); await p.click('#empezar-sprint');
   for (let i = 0; i < 20; i++) { await p.waitForSelector('button.opcion'); await p.click('button.opcion'); await p.waitForSelector('#siguiente'); await p.click('#siguiente'); }
   await p.waitForSelector('#sprint-media');
