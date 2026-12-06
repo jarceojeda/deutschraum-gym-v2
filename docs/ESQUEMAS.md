@@ -10,7 +10,7 @@ content/<tema>/<archivo>.json      {kind, version, tema, origen?, items|datos}
 - `index.json`: `archivos[{archivo, tema, kind, n, nucleo, defecto}]`. `nucleo: true` = el mazo que carga el motor por defecto (verben, artikel, deklination, praepositionen, konnektoren). `mas-alla-b1` es opcional y está apagado.
 - Cada archivo lleva `version` (entero ≥ 1; se sube si cambia el esquema de ese archivo) y está en **NFC**.
 - `kind: "items"` = ejercicios del motor (esquema de la v1, validado por `DG.items.validate`). `conceptos`, `lecciones-v1` y `referencia` = material de consulta de la v1 (envoltura `{kind, version, tema, datos}`).
-- Los `kind` nuevos (`chunk`, `frame`, `orden`, `decision`, `leccion`, `feedback`, `terminacion`, `sustantivo`) usan `{kind, version, tema, items[]}` y los validan los validadores de abajo.
+- Los `kind` nuevos (`chunk`, `frame`, `orden`, `decision`, `leccion`, `feedback`, `terminacion`, `sustantivo`, `participio`) usan `{kind, version, tema, items[]}` y los validan los validadores de abajo.
 
 ## Reglas comunes
 `id`: sólo `a-z 0-9 _ . : -`, único dentro del archivo. Todo texto en NFC (un texto en NFD es error `no-nfc`). `nivel`: `A1|A2|B1`. Los textos en español no pueden contener jerga heredada (`MEMORY`, `Satzklammer`, `trigger`; código `jerga`). Los errores son `{code, id, campo?, msg}`.
@@ -66,6 +66,14 @@ content/<tema>/<archivo>.json      {kind, version, tema, origen?, items|datos}
 - `de` = `articulo` + `sustantivo`. `tipo` ∈ `terminacion` (la terminación decide), `excepcion` (termina como una regla pero lleva otro artículo) o `sin-pista` (se aprende la pieza entera).
 - `fin` es obligatorio en `terminacion` y `excepcion` (y el sustantivo debe terminar así) y está **prohibido** en `sin-pista`.
 - `content/genero/` se genera con `npm run gen-genero` (`tools/genero-datos.js` → `tools/gen-genero.js`); no se edita a mano.
+
+## `participio` — pieza de pasado: auxiliar + participio (T7)
+`{id, de, es, lema, aux, participio, forma, prefijo?, nivel, tags[]}`
+- `de` es siempre «habe/bin + participio» (persona ich), sin puntuación ni hueco. `aux` ∈ `haben|sein` y debe concordar con la **lista cerrada** `VERBOS_SEIN` (`src/contenido/esquemas.js`): sein sólo si el verbo está en ella; el resto lleva haben por defecto.
+- `forma` ∈ `regular` (ge-…-t), `fuerte` (ge-…-en), `mixto` (ge-…-t con cambio de vocal), `separable` (ge- entre el prefijo y la raíz; exige `prefijo`, que debe ser el comienzo del lema) o `inseparable` (sin ge-).
+- Códigos propios: `pieza-no-es-aux-participio`, `aux-contra-lista`, `ge-incorrecto`, `terminacion-incorrecta`.
+- `content/pasado/` se genera con `npm run gen-pasado` (`tools/pasado-datos.js` → `src/pasado/generar.js` → `tools/gen-pasado.js`); no se edita a mano. Archivos: `participios`, `marcos` (grupos `pasado-klammer` y `pasado-ge`), `moldes`, `ejercicios` (226) y `conjugar` (822) con `type:'cloze'` y `meta.tipos[opción] = {t, cual?}` para el diagnóstico por tipo de error, `feedback` (plantillas `fb-pas-*`), `decision` (`dec-pasado|conjugar|gerundio|moldes-pasado`), `leccion` y `datos.json` (`kind: datos-pasado`, los datos compactos).
+- **Lo que viaja en el sitio:** `datos.json`, `marcos`, `moldes`, `feedback`, `decision` y `leccion`. `ejercicios.json`, `conjugar.json` (≈1 MB) y `participios.json` NO se publican: el navegador genera ejercicios y conjugación desde `datos.json` con el mismo `generar()` (`src/ui/contenido.js`), y una prueba comprueba que lo escrito en `content/pasado/` es exactamente lo que genera.
 
 ## Lo que estos esquemas NO comprueban
 Que el alemán sea correcto, que haya una sola respuesta válida o que la explicación sea clara: eso lo revisa `revisor-contenido` (un modelo, no un hablante nativo) y, al final, Jorge.

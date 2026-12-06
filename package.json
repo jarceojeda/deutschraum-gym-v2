@@ -17,6 +17,7 @@
     "gen-moldes": "node tools/gen-moldes.js",
     "gen-verbos-dativ": "node tools/gen-verbos-dativ.js",
     "gen-genero": "node tools/gen-genero.js",
+    "gen-pasado": "node tools/gen-pasado.js",
     "audit-ux": "node tools/audit-ux.js",
     "mapa": "node tools/mapa-fuentes.js"
   },

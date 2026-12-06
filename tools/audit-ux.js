@@ -133,20 +133,23 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
   await p.click('#orden-clasificar'); await p.waitForSelector('#a-practicar-orden'); await mirar('orden-leccion');
   await p.click('#a-practicar-orden'); await p.waitForSelector('button.opcion'); await mirar('orden-clasificar-pregunta');
   let oFallo = false, oAcierto = false;
-  for (let i = 0; i < 40 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'orden-clasificar'; i++) {
-    // fallo y acierto alternados: 1.º un fallo (siempre «Al final» o «2.ª» al revés de lo que toca, probando ambos botones), luego aciertos
-    const botones = await p.$$eval('button.opcion', (bs) => bs.map((x) => x.dataset.opcion)); if (!botones.length) break;
-    await p.click(`[data-opcion="${botones[i % 2]}"]`); await p.waitForSelector('#siguiente');
-    const fallo = await p.$('.panel.fallo');
-    if (fallo && !oFallo) { oFallo = true; await mirar('orden-clasificar-fallo'); } else if (!fallo && !oAcierto) { oAcierto = true; await mirar('orden-clasificar-acierto'); }
-    await p.click('#siguiente');
+  // Si una serie sale perfecta (en CI pasa a veces), se repite con otra fase de botones hasta ver un fallo: lo que se audita es la pantalla de fallo, no la suerte
+  for (let ronda = 0; ronda < 4 && !oFallo; ronda++) {
+    if (ronda) { await p.click('#otra'); await p.waitForSelector('button.opcion'); }
+    for (let i = 0; i < 40 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'orden-clasificar'; i++) {
+      const botones = await p.$$eval('button.opcion', (bs) => bs.map((x) => x.dataset.opcion)); if (!botones.length) break;
+      await p.click(`[data-opcion="${botones[((i >> 1) + ronda) % botones.length]}"]`); await p.waitForSelector('#siguiente');
+      const fallo = await p.$('.panel.fallo');
+      if (fallo && !oFallo) { oFallo = true; await mirar('orden-clasificar-fallo'); } else if (!fallo && !oAcierto) { oAcierto = true; await mirar('orden-clasificar-acierto'); }
+      await p.click('#siguiente');
+    }
+    await p.waitForSelector('#resultado'); if (!ronda) await mirar('orden-resumen');
   }
-  await p.waitForSelector('#resultado'); await mirar('orden-resumen');
   await p.click('#inicio'); await p.waitForSelector('#orden-mover'); await p.click('#orden-mover'); await p.waitForSelector('button.opcion'); await mirar('orden-mover-pregunta');
   let mFallo = false, mAcierto = false;
   for (let i = 0; i < 40 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'orden-mover'; i++) {
     const botones = await p.$$eval('button.opcion', (bs) => bs.map((x) => x.dataset.opcion)); if (!botones.length) break;
-    await p.click(`[data-opcion="${botones[i % 3]}"]`); await p.waitForSelector('#siguiente');
+    await p.click(`[data-opcion="${botones[(i >> 1) % botones.length]}"]`); await p.waitForSelector('#siguiente');
     const fallo = await p.$('.panel.fallo');
     if (fallo && !mFallo) { mFallo = true; await mirar('orden-mover-fallo'); } else if (!fallo && !mAcierto) { mAcierto = true; await mirar('orden-mover-acierto'); }
     await p.click('#siguiente');
@@ -222,6 +225,42 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
   }
   await p.waitForSelector('#resultado'); await mirar('mazo-resumen');
   await p.goto(p.url()); await p.waitForSelector('#progreso-btn'); await p.click('#progreso-btn'); await p.waitForSelector('#genero-progreso'); await mirar('progreso-genero-y-mazo');
+  // T7: Pasado (lección, pregunta, fallo con la rutina, resumen), conjugar (elegir verbo, pregunta, resumen con la ficha), moldes de pasado, Sprint y progreso
+  await p.goto(p.url()); await p.waitForSelector('#pasado-practicar'); await mirar('inicio-con-pasado');
+  await p.click('#pasado-leccion-btn'); await p.waitForSelector('#a-practicar-pasado'); await mirar('pasado-leccion');
+  await p.goto(p.url()); await p.waitForSelector('#pasado-practicar'); await p.click('#pasado-practicar');
+  await p.waitForSelector('#a-practicar-pasado, button.opcion'); if (await p.$('#a-practicar-pasado')) await p.click('#a-practicar-pasado');
+  await p.waitForSelector('button.opcion'); await mirar('pasado-pregunta');
+  let paFallo = false;
+  for (let i = 0; i < 40 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'pasado-practica'; i++) {
+    await p.waitForSelector('button.opcion'); const bs = await p.$$eval('button.opcion', (x) => x.map((y) => y.dataset.opcion));
+    await p.click(`[data-opcion="${bs[i === 0 ? 1 : 0]}"]`); await p.waitForSelector('#siguiente');
+    if (await p.$('.panel.fallo') && !paFallo) { paFallo = true; await mirar('pasado-fallo'); }
+    await siguiente('pasado');
+  }
+  await p.waitForSelector('#resultado'); await mirar('pasado-resumen');
+  if (!paFallo) { console.log('  ✖ no se pudo provocar un fallo en Pasado'); total++; }
+  await p.goto(p.url()); await p.waitForSelector('#pasado-conjugar'); await p.click('#pasado-conjugar'); await p.waitForSelector('#a-practicar-pasado, #conjugar-sugerido'); if (await p.$('#a-practicar-pasado')) { await mirar('pasado-conjugar-leccion'); await p.click('#a-practicar-pasado'); }
+  await p.waitForSelector('#conjugar-sugerido'); await mirar('pasado-elegir-verbo');
+  await p.click('[data-verbo="fahren"]'); await p.waitForSelector('button.opcion'); await mirar('pasado-conjugar-pregunta');
+  for (let i = 0; i < 80 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'pasado-practica'; i++) {
+    await p.waitForSelector('button.opcion'); const bs = await p.$$eval('button.opcion', (x) => x.map((y) => y.dataset.opcion));
+    await p.click(`[data-opcion="${bs[0]}"]`); await p.waitForSelector('#siguiente'); await siguiente('pasado');
+  }
+  await p.waitForSelector('#ficha-verbo'); await mirar('pasado-conjugar-resumen-ficha');
+  await p.goto(p.url()); await p.waitForSelector('#moldes-pasado'); await p.click('#moldes-pasado'); await p.waitForSelector('#a-practicar-moldes, button.opcion');
+  if (await p.$('#a-practicar-moldes')) { await mirar('moldes-pasado-leccion'); await p.click('#a-practicar-moldes'); }
+  await p.waitForSelector('button.opcion'); await mirar('moldes-pasado-pregunta');
+  { const bs = await p.$$eval('button.opcion', (x) => x.map((y) => y.dataset.opcion)); await p.click(`[data-opcion="${bs[0]}"]`); await p.waitForSelector('#siguiente'); await mirar('moldes-pasado-respuesta'); }
+  await p.goto(p.url()); await p.waitForSelector('#sprint-pasado'); await p.click('#sprint-pasado'); await p.waitForSelector('#empezar-sprint-pasado, #a-practicar-pasado');
+  if (await p.$('#a-practicar-pasado')) await p.click('#a-practicar-pasado');
+  await p.waitForSelector('#empezar-sprint-pasado'); await mirar('sprint-pasado-listo'); await p.click('#empezar-sprint-pasado'); await p.waitForSelector('button.opcion');
+  for (let i = 0; i < 20; i++) {
+    await p.waitForSelector('button.opcion'); const bs = await p.$$eval('button.opcion', (x) => x.map((y) => y.dataset.opcion));
+    await p.click(`[data-opcion="${bs[i === 3 ? 1 : 0]}"]`); await p.waitForSelector('#siguiente'); await siguiente('sprint-pasado');
+  }
+  await p.waitForSelector('#sprint-media'); await mirar('sprint-pasado-resumen');
+  await p.goto(p.url()); await p.waitForSelector('#progreso-btn'); await p.click('#progreso-btn'); await p.waitForSelector('#pasado-progreso'); await mirar('progreso-pasado');
   // T5b: Sprint de Orden (listo, pregunta de cada tramo, fallo y resumen con comparación)
   await p.goto(p.url()); await p.waitForSelector('#sprint-orden'); await p.click('#sprint-orden'); await p.waitForSelector('#empezar-sprint-orden'); await mirar('sprint-orden-listo');
   await p.click('#empezar-sprint-orden'); await p.waitForSelector('button.opcion'); await mirar('sprint-orden-clasificar');

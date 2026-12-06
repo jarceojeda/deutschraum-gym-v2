@@ -1,4 +1,5 @@
 // Carga por tema, bajo demanda: la app sólo pide los archivos del tema que va a usar (el service worker ya los tiene en caché).
+import { generar } from '../pasado/generar.js';
 const ARCHIVOS = ['ejercicios', 'feedback', 'decision', 'leccion', 'usos'];
 
 export async function cargarPreposiciones({ cargar, base = 'content/preposiciones/' } = {}) {
@@ -18,10 +19,16 @@ export async function cargarOrden({ cargar, base = 'content/orden/' } = {}) {
 
 // Moldes (T5): sólo se pide cuando la persona abre un molde.
 const ARCHIVOS_MOLDES = ['marcos', 'ejercicios-donde', 'ejercicios-conectores', 'feedback', 'decision', 'leccion'];
+const ARCHIVOS_PASADO_MOLDES = ['marcos', 'moldes', 'feedback', 'decision', 'leccion'];
 export async function cargarMoldes({ cargar, base = 'content/moldes/' } = {}) {
   const pedir = cargar || (async (ruta) => { const r = await fetch(new URL(ruta, document.baseURI)); if (!r.ok) throw new Error(`${ruta}: ${r.status}`); return r.json(); });
-  const [marcos, donde, conectores, feedback, decision, leccion] = await Promise.all(ARCHIVOS_MOLDES.map((a) => pedir(`${base}${a}.json`)));
-  return { marcos: marcos.items, donde: donde.items, conectores: conectores.items, feedback: feedback.items, decision: decision.items, leccion: leccion.items };
+  const basePasado = base.replace(/moldes\/$/, 'pasado/');   // T7: los moldes de pasado viven en content/pasado/ (marcos, moldes y sus textos)
+  const [marcos, donde, conectores, feedback, decision, leccion, pMarcos, pMoldes, pFeedback, pDecision, pLeccion] = await Promise.all([
+    ...ARCHIVOS_MOLDES.map((a) => pedir(`${base}${a}.json`)), ...ARCHIVOS_PASADO_MOLDES.map((a) => pedir(`${basePasado}${a}.json`))]);
+  return {
+    marcos: [...marcos.items, ...pMarcos.items], donde: donde.items, conectores: conectores.items, pasado: pMoldes.items,
+    feedback: [...feedback.items, ...pFeedback.items], decision: [...decision.items, ...pDecision.items], leccion: [...leccion.items, ...pLeccion.items],
+  };
 }
 
 // Verbos con Dativ (T5a): sólo se pide cuando la persona abre el tema.
@@ -38,4 +45,14 @@ export async function cargarGenero({ cargar, base = 'content/genero/' } = {}) {
   const pedir = cargar || (async (ruta) => { const r = await fetch(new URL(ruta, document.baseURI)); if (!r.ok) throw new Error(`${ruta}: ${r.status}`); return r.json(); });
   const [ejercicios, terminaciones, feedback, decision, leccion] = await Promise.all(ARCHIVOS_GENERO.map((a) => pedir(`${base}${a}.json`)));
   return { ejercicios: ejercicios.items, terminaciones: terminaciones.items, feedback: feedback.items, decision: decision.items[0], leccion: leccion.items[0] };
+}
+
+// Pasado (T7): sólo se pide cuando la persona abre el tema (el service worker ya lo tiene en caché).
+const ARCHIVOS_PASADO = ['datos', 'feedback', 'decision', 'leccion'];
+export async function cargarPasado({ cargar, base = 'content/pasado/' } = {}) {
+  const pedir = cargar || (async (ruta) => { const r = await fetch(new URL(ruta, document.baseURI)); if (!r.ok) throw new Error(`${ruta}: ${r.status}`); return r.json(); });
+  const [datos, feedback, decision, leccion] = await Promise.all(ARCHIVOS_PASADO.map((a) => pedir(`${base}${a}.json`)));
+  // ejercicios y conjugar no se descargan: se generan aquí desde los datos compactos (mismo generador que escribe content/pasado/)
+  const { ejercicios, conjugar } = generar({ ...datos.datos, VERBOS: datos.datos.VERBOS.map((v) => ({ ...v })) });
+  return { ejercicios, conjugar, feedback: feedback.items, decision: decision.items, leccion: leccion.items };
 }
