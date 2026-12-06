@@ -37,7 +37,7 @@ export function textoFeedback(item, elegida, ctx) {
   const { tipo, cual } = diagnosticar(item, elegida), m = item.meta;
   const fb = ctx.feedback.find((f) => f.id === PLANTILLA[tipo]);
   if (!fb) throw new Error(`sin plantilla de feedback para el tipo «${tipo}»`);
-  const comunes = { elegida, correcta: item.answer, pregunta: ctx.decision.pasos[pasoDecisivo(item, elegida)] };
+  const comunes = { elegida, correcta: item.answer, pregunta: ctx.decision.pasos[pasoDecisivo(item, elegida)], traduccion: item.translation };
   const extra = ({
     auxiliar: () => ({ lema: m.lema, aux_correcto: m.aux_correcto, motivo: m.motivo }),
     persona: () => ({ sujeto: m.sujeto, explica: m.explica }),

@@ -24,7 +24,7 @@ test('todas las opciones equivocadas tienen feedback ≤ 3 líneas, sin huecos, 
 
 test('cada tipo de error lleva a la pregunta correcta de su rutina', () => {
   const e = (id) => todos.find((x) => x.id === id), tipoDe = (it, t) => Object.entries(it.meta.tipos).find(([, v]) => v.t === t)[0];
-  const aux = e('pas-pieza-fahren'), tiempo = aux, ger = e('pas-ger-01'), conjP = e('pas-conj-pres-fahren-2'), conjF = e('pas-conj-perf-fahren-3');
+  const aux = e('pas-pieza-fahren'), tiempo = aux, ger = e('pas-ger-01'), conjP = e('pas-conj-pres-fahren-2'), conjF = e('pas-conj-perf-kaufen-3');
   assert.equal(pasoDecisivo(aux, tipoDe(aux, 'auxiliar')), 1);   // ¿me muevo o cambio de estado?
   assert.equal(pasoDecisivo(tiempo, tipoDe(tiempo, 'tiempo')), 0);   // ¿es uno de los 7 o Perfekt?
   assert.equal(pasoDecisivo(aux, tipoDe(aux, 'participio')), 2);   // ¿lleva ge-?

@@ -18,7 +18,7 @@
 {"id":"pp-aufwachen","de":"bin aufgewacht","es":"despertarse","lema":"aufwachen","aux":"sein","participio":"aufgewacht","forma":"separable","prefijo":"auf","nivel":"A2","tags":["separable","sein"]},
 {"id":"pp-einschlafen","de":"bin eingeschlafen","es":"quedarse dormido","lema":"einschlafen","aux":"sein","participio":"eingeschlafen","forma":"separable","prefijo":"ein","nivel":"A2","tags":["separable","sein"]},
 {"id":"pp-fallen","de":"bin gefallen","es":"caerse","lema":"fallen","aux":"sein","participio":"gefallen","forma":"fuerte","nivel":"A2","tags":["fuerte","sein"]},
-{"id":"pp-wandern","de":"bin gewandert","es":"hacer senderismo","lema":"wandern","aux":"sein","participio":"gewandert","forma":"regular","nivel":"A2","tags":["regular","sein"]},
+{"id":"pp-wandern","de":"bin gewandert","es":"hacer trekking","lema":"wandern","aux":"sein","participio":"gewandert","forma":"regular","nivel":"A2","tags":["regular","sein"]},
 {"id":"pp-zurueckkommen","de":"bin zurückgekommen","es":"volver","lema":"zurückkommen","aux":"sein","participio":"zurückgekommen","forma":"separable","prefijo":"zurück","nivel":"A2","tags":["separable","sein"]},
 {"id":"pp-kaufen","de":"habe gekauft","es":"comprar","lema":"kaufen","aux":"haben","participio":"gekauft","forma":"regular","nivel":"A1","tags":["regular","haben"]},
 {"id":"pp-machen","de":"habe gemacht","es":"hacer","lema":"machen","aux":"haben","participio":"gemacht","forma":"regular","nivel":"A1","tags":["regular","haben"]},

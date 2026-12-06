@@ -104,7 +104,13 @@ test('presente: tablas comprobadas a mano (vocal que cambia, -e- de apoyo, -s/-z
 test('conjugar: las opciones de presente incluyen el error «no cambió la vocal» y las de Perfekt los 3 errores (persona, auxiliar, participio)', () => {
   const de = (l, i) => conj.find((x) => x.id === `pas-conj-pres-${l}-${i}`);
   assert.deepEqual(Object.entries(de('fahren', 2).meta.tipos).find(([, t]) => t.t === 'vocal')[0], 'fahrst');
-  for (const e of conj.filter((x) => x.meta.clase === 'conj-perfekt')) assert.deepEqual(Object.values(e.meta.tipos).map((t) => t.t).sort().map((t) => (t === 'ge' ? 'participio' : t)), ['auxiliar', 'participio', 'persona'], e.id);
+  // fahren, fliegen, laufen, reisen y wandern: «habe gefahren» sin complemento también se oye bien, así que el 3.er distractor es otra persona (nunca el otro auxiliar)
+  const DUDOSO = ['fahren', 'fliegen', 'laufen', 'reisen', 'wandern'];
+  for (const e of conj.filter((x) => x.meta.clase === 'conj-perfekt')) {
+    const ts = Object.values(e.meta.tipos).map((t) => t.t).sort().map((t) => (t === 'ge' ? 'participio' : t));
+    assert.deepEqual(ts, DUDOSO.includes(e.meta.lema) ? ['participio', 'persona', 'persona'] : ['auxiliar', 'participio', 'persona'], e.id);
+    if (DUDOSO.includes(e.meta.lema)) assert.ok(!e.options.some((o) => o.startsWith('habe ') || o.startsWith('hast ') || o.startsWith('hat ') || o.startsWith('haben ') || o.startsWith('habt ')) || e.meta.aux === 'haben', e.id);
+  }
   for (const e of conj.filter((x) => x.meta.clase === 'conj-pret')) assert.deepEqual(Object.values(e.meta.tipos).map((t) => t.t).sort(), ['persona', 'persona', 'presente'], e.id);
 });
 

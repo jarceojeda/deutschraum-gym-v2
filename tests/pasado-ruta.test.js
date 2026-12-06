@@ -27,7 +27,7 @@ test('elegirVerbo: el menos practicado; si empatan, el primero; sin datos, el pr
 test('fichaVerbo: 6 filas con presente y Perfekt (o Präteritum en los 7), con el auxiliar concordado', () => {
   const f = fichaVerbo(conj, 'fahren');
   assert.equal(f.tipoPasado, 'Perfekt'); assert.equal(f.filas.length, 6);
-  assert.deepEqual(f.filas.map((x) => x.persona), ['ich', 'du', 'er/sie/es', 'wir', 'ihr', 'sie/Sie']);
+  assert.deepEqual(f.filas.map((x) => x.persona), ['ich', 'du', 'er/sie/es', 'wir', 'ihr', 'sie (plural)']);
   assert.deepEqual(f.filas.map((x) => x.presente), ['fahre', 'fährst', 'fährt', 'fahren', 'fahrt', 'fahren']);
   assert.deepEqual(f.filas.map((x) => x.pasado), ['bin gefahren', 'bist gefahren', 'ist gefahren', 'sind gefahren', 'seid gefahren', 'sind gefahren']);
   const k = fichaVerbo(conj, 'können'); assert.equal(k.tipoPasado, 'Präteritum'); assert.deepEqual(k.filas.map((x) => x.pasado), ['konnte', 'konntest', 'konnte', 'konnten', 'konntet', 'konnten']); assert.equal(k.filas[0].presente, null);

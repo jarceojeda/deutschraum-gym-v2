@@ -6,7 +6,7 @@
 
 export const PERSONAS = [
   { pron: 'ich', es: 'yo', aux: ['habe', 'bin'] }, { pron: 'du', es: 'tú', aux: ['hast', 'bist'] }, { pron: 'er/sie/es', es: 'él / ella', aux: ['hat', 'ist'] },
-  { pron: 'wir', es: 'nosotros', aux: ['haben', 'sind'] }, { pron: 'ihr', es: 'ustedes', aux: ['habt', 'seid'] }, { pron: 'sie/Sie', es: 'ellos / ellas', aux: ['haben', 'sind'] },
+  { pron: 'wir', es: 'nosotros', aux: ['haben', 'sind'] }, { pron: 'ihr', es: 'ustedes', aux: ['habt', 'seid'] }, { pron: 'sie (plural)', es: 'ellos / ellas', aux: ['haben', 'sind'] },
 ];
 
 // [lema, es, aux, forma, participio, nivel, inicio, complemento, es (frase), Präteritum (ich), participio equivocado, extra]
@@ -33,7 +33,7 @@ export const VERBOS = [
   V('aufwachen', 'despertarse', 'sein', 'separable', 'aufgewacht', 'A2', 'Gestern', 'sehr früh', 'Ayer me desperté muy temprano.', 'wachte', 'aufgewachen', { sep: 'auf' }),
   V('einschlafen', 'quedarse dormido', 'sein', 'separable', 'eingeschlafen', 'A2', 'Gestern', 'im Zug', 'Ayer me quedé dormido en el tren.', 'schlief', 'eingeschlaft', { sep: 'ein' }),
   V('fallen', 'caerse', 'sein', 'fuerte', 'gefallen', 'A2', 'Gestern', 'auf der Treppe', 'Ayer me caí en la escalera.', 'fiel', 'gefallt'),
-  V('wandern', 'hacer senderismo', 'sein', 'regular', 'gewandert', 'A2', 'Am Wochenende', 'in den Bergen', 'El fin de semana hice senderismo en las montañas.', 'wanderte', 'gewanderen'),
+  V('wandern', 'hacer trekking', 'sein', 'regular', 'gewandert', 'A2', 'Am Wochenende', 'in den Bergen', 'El fin de semana hice trekking en las montañas.', 'wanderte', 'gewanderen'),
   V('zurückkommen', 'volver', 'sein', 'separable', 'zurückgekommen', 'A2', 'Gestern', 'nach Hause', 'Ayer volví a la casa.', 'kam', 'zurückgekommt', { sep: 'zurück' }),
   // ---- con haben (por defecto) · regulares: ge-…-t ----
   V('kaufen', 'comprar', 'haben', 'regular', 'gekauft', 'A1', 'Gestern', 'einen Kaffee', 'Ayer compré un café.', 'kaufte', 'gekaufen'),
@@ -69,8 +69,8 @@ export const VERBOS = [
   V('abholen', 'ir a buscar', 'haben', 'separable', 'abgeholt', 'A1', 'Am Wochenende', 'meine Schwester', 'El fin de semana fui a buscar a mi hermana.', 'holte', 'abholt', { sep: 'ab' }),
   V('fernsehen', 'ver tele', 'haben', 'separable', 'ferngesehen', 'A1', 'Am Wochenende', 'zwei Stunden', 'El fin de semana vi tele dos horas.', 'sah', 'fernseht', { sep: 'fern' }),
   V('einladen', 'invitar', 'haben', 'separable', 'eingeladen', 'A1', 'Am Wochenende', 'meine Freunde', 'El fin de semana invité a mis amigos.', 'lud', 'einladt', { sep: 'ein' }),
-  V('anfangen', 'empezar', 'haben', 'separable', 'angefangen', 'A2', 'Am Wochenende', 'um neun Uhr', 'El fin de semana empecé a las nueve.', 'fing', 'anfangt', { sep: 'an' }),
-  V('aufmachen', 'abrir', 'haben', 'separable', 'aufgemacht', 'A1', 'Am Wochenende', 'das Fenster', 'El fin de semana abrí la ventana.', 'machte', 'aufmacht', { sep: 'auf' }),
+  V('anfangen', 'empezar', 'haben', 'separable', 'angefangen', 'A2', 'Am Wochenende', 'den Kurs', 'El fin de semana empecé el curso.', 'fing', 'anfangt', { sep: 'an' }),
+  V('aufmachen', 'abrir', 'haben', 'separable', 'aufgemacht', 'A1', 'Am Wochenende', 'den Brief', 'El fin de semana abrí la carta.', 'machte', 'aufmacht', { sep: 'auf' }),
   V('mitbringen', 'traer (consigo)', 'haben', 'separable', 'mitgebracht', 'A1', 'Am Wochenende', 'einen Kuchen', 'El fin de semana traje una torta.', 'brachte', 'mitbringt', { sep: 'mit' }),
   // ---- con haben · inseparables: sin ge- ----
   V('besuchen', 'visitar', 'haben', 'inseparable', 'besucht', 'A1', 'Letzte Woche', 'meine Oma', 'La semana pasada visité a mi abuela.', 'besuchte', 'gebesucht'),
@@ -110,11 +110,11 @@ export const SIETE = [
 ];
 // Frases de los 7 (2 por verbo): [lema, inicio, sujeto (índice de PERSONAS), resto, es]. El hueco es el verbo en Präteritum.
 export const FRASES_SIETE = [
-  ['sein', 'Gestern', 0, 'müde.', 'Ayer estaba cansado.'], ['sein', 'Am Samstag', 3, 'im Kino.', 'El sábado estuvimos en el cine.'],
-  ['haben', 'Gestern', 0, 'keine Zeit.', 'Ayer no tuve tiempo.'], ['haben', 'Am Montag', 3, 'viel Arbeit.', 'El lunes tuvimos mucho trabajo.'],
-  ['können', 'Gestern', 0, 'nicht kommen.', 'Ayer no pude venir.'], ['können', 'Am Sonntag', 3, 'lange schlafen.', 'El domingo pudimos dormir hasta tarde.'],
-  ['wollen', 'Gestern', 0, 'ins Kino gehen.', 'Ayer quería ir al cine.'], ['wollen', 'Am Samstag', 3, 'früh nach Hause gehen.', 'El sábado queríamos irnos temprano a la casa.'],
-  ['müssen', 'Gestern', 0, 'lange arbeiten.', 'Ayer tuve que trabajar mucho.'], ['müssen', 'Am Montag', 3, 'früh aufstehen.', 'El lunes tuvimos que levantarnos temprano.'],
+  ['sein', 'Gestern', 0, 'müde.', 'Ayer estaba cansado.'], ['sein', 'Letzten Samstag', 3, 'im Kino.', 'El sábado pasado estuvimos en el cine.'],
+  ['haben', 'Gestern', 0, 'keine Zeit.', 'Ayer no tuve tiempo.'], ['haben', 'Letzten Montag', 3, 'viel Arbeit.', 'El lunes pasado tuvimos mucho trabajo.'],
+  ['können', 'Gestern', 0, 'nicht kommen.', 'Ayer no pude venir.'], ['können', 'Letzten Sonntag', 3, 'lange schlafen.', 'El domingo pasado pudimos dormir hasta tarde.'],
+  ['wollen', 'Gestern', 0, 'ins Kino gehen.', 'Ayer quería ir al cine.'], ['wollen', 'Letzten Samstag', 3, 'früh nach Hause gehen.', 'El sábado pasado queríamos irnos temprano a la casa.'],
+  ['müssen', 'Gestern', 0, 'lange arbeiten.', 'Ayer tuve que trabajar mucho.'], ['müssen', 'Letzten Montag', 3, 'früh aufstehen.', 'El lunes pasado tuvimos que levantarnos temprano.'],
   ['dürfen', 'Als Kind', 0, 'nicht lange fernsehen.', 'De niño no podía ver tele mucho rato.'], ['dürfen', 'Früher', 3, 'abends nicht draußen spielen.', 'Antes no podíamos jugar afuera en la noche.'],
   ['sollen', 'Gestern', 0, 'meine Mutter anrufen.', 'Ayer debía llamar a mi mamá.'], ['sollen', 'Letzte Woche', 3, 'früher kommen.', 'La semana pasada debíamos llegar más temprano.'],
 ];
@@ -122,14 +122,14 @@ export const FRASES_SIETE = [
 // Gerundio: «estoy comiendo» NO existe en alemán → presente (+ gerade). [prompt con ___, es, respuesta (presente), calco con «sein + -end», pasado (Präteritum), persona equivocada, sujeto]
 export const GERUNDIO = [
   ['Ich ___ gerade einen Kaffee.', 'Ahora estoy tomando un café.', 'trinke', 'bin trinkend', 'trank', 'trinkst', 'ich'],
-  ['Ich ___ gerade.', 'Estoy trabajando ahora mismo.', 'arbeite', 'bin arbeitend', 'arbeitete', 'arbeitest', 'ich'],
+  ['Ich ___ gerade an einem Bericht.', 'Estoy trabajando en un informe ahora mismo.', 'arbeite', 'bin arbeitend', 'arbeitete', 'arbeitest', 'ich'],
   ['Wir ___ gerade zu Mittag.', 'Estamos almorzando ahora.', 'essen', 'sind essend', 'aßen', 'esst', 'wir'],
   ['Er ___ gerade Fußball.', 'Él está jugando fútbol ahora.', 'spielt', 'ist spielend', 'spielte', 'spielen', 'er'],
   ['Ich ___ gerade die Wohnung.', 'Estoy limpiando el departamento ahora.', 'putze', 'bin putzend', 'putzte', 'putzt', 'ich'],
   ['Meine Schwester ___ gerade eine E-Mail.', 'Mi hermana está escribiendo un correo ahora.', 'schreibt', 'ist schreibend', 'schrieb', 'schreibe', 'meine Schwester'],
   ['Ich ___ gerade nach Hause.', 'Voy de camino a la casa ahora.', 'fahre', 'bin fahrend', 'fuhr', 'fährst', 'ich'],
   ['Wir ___ gerade einen Film.', 'Estamos viendo una película ahora.', 'sehen', 'sind sehend', 'sahen', 'seht', 'wir'],
-  ['Ich ___ gerade.', 'Estoy cocinando ahora mismo.', 'koche', 'bin kochend', 'kochte', 'kochst', 'ich'],
+  ['Ich ___ gerade Suppe.', 'Estoy cocinando sopa ahora mismo.', 'koche', 'bin kochend', 'kochte', 'kochst', 'ich'],
   ['Was ___ du gerade?', '¿Qué estás haciendo ahora?', 'machst', 'bist machend', 'machtest', 'macht', 'du'],
   ['Ich ___ jetzt Deutsch.', 'Ahora estoy aprendiendo alemán.', 'lerne', 'bin lernend', 'lernte', 'lernst', 'ich'],
   ['Der Bus ___ gerade.', 'El bus está llegando ahora.', 'kommt', 'ist kommend', 'kam', 'kommen', 'der Bus'],
@@ -156,7 +156,7 @@ export const DECISIONES = [
     '¿Lleva ge- el participio y cómo termina?' ],
   ejemplos: [{ de: 'Gestern bin ich nach Leipzig gefahren.', es: 'Ayer viajé a Leipzig.' }, { de: 'Gestern habe ich einen Kaffee gekauft.', es: 'Ayer compré un café.' }] },
   { id: 'dec-conjugar', tema: 'pasado', pasos: [
-    '¿Quién es el sujeto (ich, du, er/sie/es, wir, ihr, sie)?',
+    '¿Quién es el sujeto (ich, du, er/sie/es, wir, ihr, sie en plural)?',
     '¿Es presente o pasado, y el verbo cambia la vocal con du y er?',
     '¿Qué auxiliar lleva (haben o sein) y el participio queda igual para todas las personas?' ],
   ejemplos: [{ de: 'Du fährst. Du bist gefahren.', es: 'Tú viajas. Tú viajaste.' }, { de: 'Wir haben gekauft.', es: 'Compramos.' }] },
@@ -173,7 +173,7 @@ export const DECISIONES = [
 
 export const LECCIONES = [
   { id: 'lec-pasado', tema: 'pasado',
-    texto: 'Al hablar, el pasado se dice con Perfekt: habe o bin en 2.ª posición y el participio al final. ¿Te mueves o cambias de estado? Entonces bin; si no, habe. Siete verbos van solos en Präteritum (war, hatte, konnte, wollte, musste, durfte, sollte) y el gerundio no existe: «estoy trabajando» es ich arbeite gerade.',
+    texto: 'Al hablar, el pasado se dice con Perfekt (el pasado con habe/bin): habe o bin en 2.ª posición y el participio al final. ¿Te mueves o cambias de estado? Entonces casi siempre bin; si no, habe (sein, bleiben y passieren también llevan bin: se aprenden así). Siete verbos van solos en Präteritum (war, hatte, konnte, wollte, musste, durfte, sollte) y el gerundio no existe: «estoy trabajando» es ich arbeite gerade.',
     ejemplos: [
       { de: 'Gestern habe ich einen Kaffee gekauft.', es: 'Ayer compré un café.' },
       { de: 'Gestern bin ich nach Leipzig gefahren.', es: 'Ayer viajé a Leipzig.' },
@@ -199,24 +199,24 @@ export const LECCIONES = [
 
 // Plantillas de feedback por TIPO de error (≤ 3 líneas): qué elegiste → la pregunta que decide → la forma correcta.
 export const FEEDBACK = [
-  { id: 'fb-pas-auxiliar', tipo: 'auxiliar', parametros: ['elegida', 'lema', 'aux_correcto', 'motivo', 'pregunta', 'correcta'],
-    plantilla: 'Elegiste «{elegida}», pero con «{lema}» el auxiliar es «{aux_correcto}»: {motivo}.\n{pregunta}\nCorrecto: «{correcta}».' },
-  { id: 'fb-pas-persona', tipo: 'persona', parametros: ['elegida', 'sujeto', 'explica', 'pregunta', 'correcta'],
-    plantilla: 'Elegiste «{elegida}», que es de otra persona: con «{sujeto}» {explica}.\n{pregunta}\nCorrecto: «{correcta}».' },
-  { id: 'fb-pas-participio', tipo: 'participio', parametros: ['elegida', 'error_txt', 'lema', 'regla_part', 'pregunta', 'correcta'],
-    plantilla: 'Elegiste «{elegida}»: {error_txt}. Con «{lema}»: {regla_part}.\n{pregunta}\nCorrecto: «{correcta}».' },
-  { id: 'fb-pas-tiempo', tipo: 'tiempo', parametros: ['elegida', 'lema', 'pregunta', 'correcta'],
-    plantilla: 'Elegiste «{elegida}» (Präteritum). Al hablar, el pasado de «{lema}» se dice con Perfekt; el Präteritum queda para textos escritos y para los 7 verbos cortos.\n{pregunta}\nCorrecto: «{correcta}».' },
-  { id: 'fb-pas-mezcla', tipo: 'mezcla', parametros: ['elegida', 'pregunta', 'correcta'],
-    plantilla: 'Elegiste «{elegida}»: mezclaste habe/bin con el Präteritum. Los 7 verbos cortos (war, hatte, konnte…) van solos, sin auxiliar.\n{pregunta}\nCorrecto: «{correcta}».' },
-  { id: 'fb-pas-presente', tipo: 'presente', parametros: ['elegida', 'pregunta', 'correcta'],
-    plantilla: '«{elegida}» está en presente, pero aquí hablas del pasado.\n{pregunta}\nCorrecto: «{correcta}».' },
-  { id: 'fb-pas-gerundio', tipo: 'gerundio', parametros: ['elegida', 'pregunta', 'correcta'],
-    plantilla: 'Elegiste «{elegida}»: en alemán no existe el gerundio (-ando, -iendo). «Estoy trabajando» se dice con el presente: ich arbeite gerade.\n{pregunta}\nCorrecto: «{correcta}».' },
-  { id: 'fb-pas-ahora', tipo: 'ahora', parametros: ['elegida', 'pregunta', 'correcta'],
-    plantilla: 'Elegiste «{elegida}», que cuenta algo ya terminado; aquí lo estás haciendo ahora mismo.\n{pregunta}\nCorrecto: «{correcta}».' },
-  { id: 'fb-pas-vocal', tipo: 'vocal', parametros: ['elegida', 'lema', 'cambio', 'pregunta', 'correcta'],
-    plantilla: '«{elegida}» no tiene el cambio propio de este verbo: con «{lema}», {cambio}.\n{pregunta}\nCorrecto: «{correcta}».' },
-  { id: 'fb-pas-orden', tipo: 'orden', parametros: ['elegida', 'pregunta', 'correcta'],
-    plantilla: 'Elegiste «{elegida}»: el participio no quedó al final. Habe/bin va en 2.ª posición y el participio, en el último lugar.\n{pregunta}\nCorrecto: «{correcta}».' },
+  { id: 'fb-pas-auxiliar', tipo: 'auxiliar', parametros: ['elegida', 'lema', 'aux_correcto', 'motivo', 'pregunta', 'correcta', 'traduccion'],
+    plantilla: 'Elegiste «{elegida}», pero con «{lema}» el auxiliar es «{aux_correcto}»: {motivo}.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
+  { id: 'fb-pas-persona', tipo: 'persona', parametros: ['elegida', 'sujeto', 'explica', 'pregunta', 'correcta', 'traduccion'],
+    plantilla: 'Elegiste «{elegida}», que es de otra persona: con «{sujeto}» {explica}.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
+  { id: 'fb-pas-participio', tipo: 'participio', parametros: ['elegida', 'error_txt', 'lema', 'regla_part', 'pregunta', 'correcta', 'traduccion'],
+    plantilla: 'Elegiste «{elegida}»: {error_txt}. Con «{lema}»: {regla_part}.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
+  { id: 'fb-pas-tiempo', tipo: 'tiempo', parametros: ['elegida', 'lema', 'pregunta', 'correcta', 'traduccion'],
+    plantilla: 'Elegiste «{elegida}» (Präteritum). Al hablar, el pasado de «{lema}» se dice con Perfekt; al hablar se prefiere el Perfekt; el Präteritum va solo con los 7 verbos cortos.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
+  { id: 'fb-pas-mezcla', tipo: 'mezcla', parametros: ['elegida', 'pregunta', 'correcta', 'traduccion'],
+    plantilla: 'Elegiste «{elegida}»: mezclaste habe/bin con el Präteritum. Los 7 verbos cortos (war, hatte, konnte…) van solos, sin auxiliar.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
+  { id: 'fb-pas-presente', tipo: 'presente', parametros: ['elegida', 'pregunta', 'correcta', 'traduccion'],
+    plantilla: '«{elegida}» está en presente, pero aquí hablas del pasado.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
+  { id: 'fb-pas-gerundio', tipo: 'gerundio', parametros: ['elegida', 'pregunta', 'correcta', 'traduccion'],
+    plantilla: 'Elegiste «{elegida}»: en alemán no existe el gerundio (-ando, -iendo). «Estoy trabajando» se dice con el presente: ich arbeite gerade.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
+  { id: 'fb-pas-ahora', tipo: 'ahora', parametros: ['elegida', 'pregunta', 'correcta', 'traduccion'],
+    plantilla: 'Elegiste «{elegida}», que cuenta algo ya terminado; aquí lo estás haciendo ahora mismo.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
+  { id: 'fb-pas-vocal', tipo: 'vocal', parametros: ['elegida', 'lema', 'cambio', 'pregunta', 'correcta', 'traduccion'],
+    plantilla: '«{elegida}» no tiene el cambio propio de este verbo: con «{lema}», {cambio}.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
+  { id: 'fb-pas-orden', tipo: 'orden', parametros: ['elegida', 'pregunta', 'correcta', 'traduccion'],
+    plantilla: 'Elegiste «{elegida}»: el participio no quedó al final. Habe/bin va en 2.ª posición y el participio, en el último lugar.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
 ];

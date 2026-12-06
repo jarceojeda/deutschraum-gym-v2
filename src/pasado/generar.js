@@ -2,7 +2,8 @@
 // Cada ejercicio lleva `meta.tipos[opción]` = el TIPO de error de esa opción equivocada (de ahí sale el feedback diagnóstico) y `meta.rutina` (qué rutina de decisión se muestra).
 const ascii = (t) => t.replace(/ö/g, 'oe').replace(/ä/g, 'ae').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
 const unir = (...p) => p.filter((x) => x !== '' && x != null).join(' ');
-const MOTIVO = { sein: 'te mueves o cambias de estado', haben: 'no te mueves ni cambias de estado: haben es lo normal' };
+const AUX_DUDOSO = new Set(['fahren', 'fliegen', 'laufen', 'reisen', 'wandern']);
+const MOTIVO = { sein: 'te mueves o cambias de estado (y sein, bleiben y passieren, que se aprenden así)', haben: 'no te mueves ni cambias de estado: haben es lo normal' };
 
 /** Los 6 presentes (ich, du, er/sie/es, wir, ihr, sie/Sie) y, si el verbo es irregular, la forma «regular» que NO es (para du y er). */
 export function presente(v, { IRREGULARES, PRESENTE_COMPLETO }) {
@@ -68,7 +69,7 @@ export function generar(D) {
     // 1) la pieza entera (auxiliar + participio): el hueco es toda la cláusula tras el inicio
     const ok = clausula(ax, v.part), malAux = clausula(otro, v.part), malPart = clausula(ax, v.mal), pret = unir(v.pret, suj, v.comp, v.sep);
     ejercicios.push(ejercicio({
-      id: `pas-pieza-${id}`, nivel: v.nivel, skill: 'pasado-pieza', prompt: `${v.t} ___.`, answer: ok, options: [ok, malAux, malPart, pret], hint: `Pista: «${v.es}»`, translation: v.esFrase, explanation: expl, tag,
+      id: `pas-pieza-${id}`, nivel: v.nivel, skill: 'pasado-pieza', prompt: `${v.t} ___.`, answer: ok, options: [ok, malAux, malPart, pret], hint: `Pista: «${v.es}» · al hablar`, translation: v.esFrase, explanation: expl, tag,
       meta: { clase: 'pieza', ...comunes, tipos: { [malAux]: { t: 'auxiliar' }, [malPart]: tipoMal(v), [pret]: { t: 'tiempo' } } },
     }));
     // 2) sólo el auxiliar
@@ -127,12 +128,15 @@ export function generar(D) {
       const pieza = `${auxes[i]} ${v.part}`, otroAux = `${P.aux[sein ? 0 : 1]} ${v.part}`;
       let j = 1; while (auxes[(i + j) % 6] === auxes[i]) j++;
       const persona = `${auxes[(i + j) % 6]} ${v.part}`, malPart = `${auxes[i]} ${v.mal}`;
+      // sin complemento, «habe gefahren/geflogen/…» (y haben con reisen, wandern, laufen) también se oye bien: ahí el tercer distractor es otra persona, no el otro auxiliar
+      let k = j + 1; while (auxes[(i + k) % 6] === auxes[i] || `${auxes[(i + k) % 6]} ${v.part}` === persona) k++;
+      const dudoso = AUX_DUDOSO.has(v.lema), tercera = `${auxes[(i + k) % 6]} ${v.part}`;
       conjugar.push(ejercicio({
-        id: `pas-conj-perf-${id}-${i + 1}`, nivel: v.nivel, skill: 'pasado-conjugar-perfekt', prompt: `${P.pron} ___`, answer: pieza, options: [pieza, persona, otroAux, malPart], hint: `Pista: «${v.es}» · pasado`, translation: `${v.es} — ${P.es}, pasado`,
+        id: `pas-conj-perf-${id}-${i + 1}`, nivel: v.nivel, skill: 'pasado-conjugar-perfekt', prompt: `${P.pron} ___`, answer: pieza, options: [pieza, persona, dudoso ? tercera : otroAux, malPart], hint: `Pista: «${v.es}» · pasado`, translation: `${v.es} — ${P.es}, pasado`,
         explanation: `«${P.pron} ${pieza}» = ${v.es} — ${P.es}, pasado. Cambia el auxiliar; el participio queda igual: ${regla}.`, tag: `pasado:conj:${v.lema}`,
         meta: {
           clase: 'conj-perfekt', rutina: 'conjugar', lema: v.lema, glosa: v.es, grupo: v.aux, nivel: v.nivel, sujeto: P.pron, aux: v.aux, aux_correcto: auxes[i], motivo: MOTIVO[v.aux], explica: 'cambia el auxiliar (el participio queda igual)', regla_part: regla,
-          tipos: { [persona]: { t: 'persona' }, [otroAux]: { t: 'auxiliar' }, [malPart]: tipoMal(v) },
+          tipos: { [persona]: { t: 'persona' }, [dudoso ? tercera : otroAux]: { t: dudoso ? 'persona' : 'auxiliar' }, [malPart]: tipoMal(v) },
         },
       }));
     });
