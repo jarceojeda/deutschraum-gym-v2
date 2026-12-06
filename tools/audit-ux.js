@@ -83,6 +83,13 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
     console.log(`${h.length ? '  ✖' : '  ✔'} [${nombreCtx}] ${nombre}${h.length ? '' : ''}`);
     for (const x of h) { console.log('      · ' + x); total++; }
   };
+  // «Siguiente» debe poder pulsarse con el dedo: si otro elemento lo tapa, se informa (con datos) en vez de colgarse 30 s.
+  const siguiente = async (donde) => {
+    const r = await p.evaluate(() => { const b = document.getElementById('siguiente'), s = b.getBoundingClientRect(), e = document.elementFromPoint(s.x + s.width / 2, s.y + s.height / 2);
+      return { ok: e === b || b.contains(e), tapa: e && `${e.tagName}.${e.className}`, y: Math.round(s.y), alto: Math.round(s.height), vista: innerHeight, scroll: document.scrollingElement.scrollTop, total: document.scrollingElement.scrollHeight }; });
+    if (!r.ok) { console.log(`      · [${nombreCtx}] ${donde}: «Siguiente» tapado por ${r.tapa} (${JSON.stringify(r)})`); total++; }
+    await p.evaluate(() => document.getElementById('siguiente').click());
+  };
   await mirar('inicio');
   await p.click('#practicar'); await p.waitForSelector('#a-practicar'); await mirar('leccion');
   await p.click('#a-practicar'); await p.waitForSelector('button.opcion'); await mirar('practica-pregunta');
@@ -176,7 +183,7 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
     await p.waitForSelector('button.opcion'); const bs = await p.$$eval('button.opcion', (x) => x.map((y) => y.dataset.opcion));
     await p.click(`[data-opcion="${bs[i === 0 ? 1 : 0]}"]`); await p.waitForSelector('#siguiente');
     if (await p.$('.panel.fallo') && !vFallo) { vFallo = true; await mirar('verbos-fallo'); }
-    await p.click('#siguiente');
+    await siguiente('verbos');
   }
   await p.waitForSelector('#resultado'); await mirar('verbos-resumen');
   if (!vFallo) { console.log('  ✖ no se pudo provocar un fallo en Verbos con Dativ'); total++; }
@@ -189,7 +196,7 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
     if (i === 10 && !soMover) { soMover = true; await mirar('sprint-orden-mover'); }
     await p.click(`[data-opcion="${bs[i === 3 ? 1 : 0]}"]`); await p.waitForSelector('#siguiente');
     if (await p.$('.panel.fallo') && !soFallo) { soFallo = true; await mirar('sprint-orden-fallo'); }
-    await p.click('#siguiente');
+    await siguiente('sprint-orden');
   }
   await p.waitForSelector('#sprint-media'); await mirar('sprint-orden-resumen');
   if (!soFallo) { console.log('  ✖ no se pudo provocar un fallo en el Sprint de Orden'); total++; }
