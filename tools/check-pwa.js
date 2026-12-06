@@ -1,7 +1,9 @@
 // Comprobación REAL de la PWA en Chromium: sirve _site/ por http en localhost (en la raíz y en una subruta, como GitHub Pages),
 // registra el service worker, verifica caché, instalabilidad y que la app arranca y conserva el progreso SIN RED.
 // Uso: node tools/check-pwa.js   (usa Playwright ya instalado; no es dependencia del proyecto)
-import { cargarPlaywright, construirSitio, servir, vozSimulada } from './navegador.js';
+import { cargarPlaywright, construirSitio, servir, vozSimulada, SITIO } from './navegador.js';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const { chromium } = cargarPlaywright();
 construirSitio();
@@ -216,6 +218,26 @@ for (const prefijo of ['/', '/deutschraum-gym-v2/']) {
     ok(/solas/.test(await p.textContent('#resultado')), `SIN RED, ${caso.slice(1)}: la serie termina sin voz`);
   }
   ok(await p.evaluate(() => !Object.keys(localStorage).some(k => /hablar|dg\./i.test(k))), 'nada del progreso de Hablar va a localStorage');
+  // T11 · el inicio REAL (grupos como los ve Jorge) SIN RED: «Siguiente recomendado», las 4 pantallas de tema, la Consulta y volver; todo content/ publicado está en la caché; localStorage vacío.
+  const archivosSitio = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? archivosSitio(path.join(d, e.name)) : [path.join(d, e.name)]));
+  { const cacheFinal = await p.evaluate(async () => { const c = await caches.open((await caches.keys())[0]); return (await c.keys()).map(r => new URL(r.url).pathname); });
+    const esperados = archivosSitio(path.join(SITIO, 'content')).map(f => path.relative(SITIO, f).split(path.sep).join('/'));
+    const faltan = esperados.filter(f => !cacheFinal.some(u => u.endsWith('/' + f)));
+    ok(esperados.length >= 40 && faltan.length === 0, `el precache trae TODO content/ publicado (${esperados.length} archivos)` + (faltan.length ? ': faltan ' + faltan.slice(0, 3).join(', ') : '')); }
+  await p.reload(); await p.waitForSelector('body[data-listo="1"]');
+  await p.evaluate(() => { window.__gruposAbiertos = false; });
+  await p.click('#consulta-btn'); await p.waitForSelector('#consulta-volver'); await p.click('#consulta-volver'); await p.waitForSelector('#siguiente-recomendado');   // repinta el inicio sin «abrirlo todo»
+  { const r = await p.evaluate(() => [...document.querySelectorAll('#app button, #app summary, #app a[href]')].filter(e => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().height > 0).map(e => e.id));
+    ok(r.filter(x => x !== 'instalar').length <= 8 && ['siguiente-recomendado', 'tema-preposiciones', 'tema-verbos', 'tema-sustantivos', 'tema-frases'].every(x => r.includes(x)), 'SIN RED: el inicio real muestra ≤ 8 entradas: ' + r.join(' ')); }
+  for (const t of ['preposiciones', 'verbos', 'sustantivos', 'frases']) {
+    await p.click(`#tema-${t}`); await p.waitForSelector('#tema-volver');
+    const filas = await p.$$eval('#app button.fila', bs => bs.filter(b => b.checkVisibility({ visibilityProperty: true })).length);
+    ok(filas >= 3 && filas <= 5, `SIN RED: el tema «${t}» abre con ${filas} filas (3–5)`);
+    await p.click('#tema-volver'); await p.waitForSelector('#siguiente-recomendado');
+  }
+  await p.click('#siguiente-recomendado'); await p.waitForSelector('button.opcion, #a-practicar, #practicar-hecho, .practica, #app[data-pantalla]');
+  ok(await p.evaluate(() => document.getElementById('app').dataset.pantalla !== 'inicio'), 'SIN RED: «Siguiente recomendado» abre una práctica o su lección');
+  ok(await p.evaluate(() => localStorage.length === 0), 'localStorage está vacío (el progreso va a IndexedDB)');
   ok(errs.length === 0, 'sin errores de página' + (errs.length ? ': ' + errs[0] : ''));
   await ctx.close(); srv.close();
 }

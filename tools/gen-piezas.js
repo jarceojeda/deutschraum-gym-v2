@@ -125,15 +125,15 @@ export function generar() {
       '¿Qué género tiene: masculino, femenino, neutro o plural?',
     ],
     ejemplos: [
-      { de: 'Ich fahre mit dem Bus zur Arbeit.', es: 'Voy al trabajo en autobús.' },
+      { de: 'Ich fahre mit dem Bus zur Arbeit.', es: 'Voy al trabajo en bus.' },
       { de: 'Wir gehen ins Kino.', es: 'Vamos al cine.' },
     ],
   }];
   const leccion = [{
     id: 'lec-piezas', tema: TEMA,
-    texto: 'Aprende la pieza entera, no la preposición suelta: «mit dem Bus» (en autobús). Unas preposiciones piden siempre Dativ (como mit, nach, zu, von), otras siempre Akkusativ (como für, ohne, durch, um). Con nueve depende: Dativ si estás en un lugar, Akkusativ si vas hacia él (con tiempo, siempre Dativ).',
+    texto: 'Aprende la pieza entera, no la preposición suelta: «mit dem Bus» (en bus). Unas preposiciones piden siempre Dativ (como mit, nach, zu, von), otras siempre Akkusativ (como für, ohne, durch, um). Con nueve depende: Dativ si estás en un lugar, Akkusativ si vas hacia él (con tiempo, siempre Dativ).',
     ejemplos: [
-      { de: 'mit dem Bus', es: 'en autobús' },
+      { de: 'mit dem Bus', es: 'en bus' },
       { de: 'für meinen Bruder', es: 'para mi hermano' },
       { de: 'zum Arzt', es: 'al médico' },
       { de: 'mit den Kollegen', es: 'con los colegas (plural: «den»)' },
