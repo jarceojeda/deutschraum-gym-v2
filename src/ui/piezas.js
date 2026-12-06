@@ -17,6 +17,7 @@ import { crearPasado } from './pasado.js';
 import { crearMazoUI } from './mazo.js';
 import { crearHablar } from './hablar.js';
 import { crearCaso } from './caso.js';
+import { crearDeclinacion } from './declinacion.js';
 import { vozDelNavegador } from '../hablar/voz.js';
 import { crearMazo } from '../mazo/mazo.js';
 import { mensajeResultado } from '../piezas/formato.js';
@@ -26,7 +27,7 @@ export const TAM_SERIE = 10;
 const CLAVE_MOTOR = 'dg.piezas';
 const CLAVE_LECCION = 'piezas:leccion-vista', CLAVE_RECIENTES = 'inicio:recientes';
 
-export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.now(), semilla, historial = true, descargar, recargar, cargarOrden, cargarMoldes, cargarVerbos, cargarGenero, cargarPasado, cargarHablar, cargarCaso, voz }) {
+export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.now(), semilla, historial = true, descargar, recargar, cargarOrden, cargarMoldes, cargarVerbos, cargarGenero, cargarPasado, cargarHablar, cargarCaso, cargarDeclinacion, voz }) {
   const doc = raiz.ownerDocument, win = doc.defaultView, h = crearH(doc);
   const storage = await crearAlmacenMotor(almacen);
   const motor = createEngine({
@@ -67,7 +68,7 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
     return d;
   };
   const irA = {
-    mazo: () => mazoUI.abrir(), piezas: () => (leccionVista ? practica() : leccion({ primera: true })), orden: () => orden.abrir('clasificar'), caso: () => caso.abrir('mezcla'),
+    mazo: () => mazoUI.abrir(), piezas: () => (leccionVista ? practica() : leccion({ primera: true })), orden: () => orden.abrir('clasificar'), caso: () => caso.abrir('mezcla'), declinacion: () => declinacion.abrir('articulo'),
     moldes: () => moldes.abrir('donde'), pasado: () => pasado.abrir('serie'), genero: () => genero.abrir('terminaciones'), hablar: () => hablar.abrir('piezas'),
   };
   function sugerencia() {
@@ -104,6 +105,17 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
           boton('Lección: preposiciones (30 s)', () => caso.abrir('dativ', { soloLeccion: true }), 'secundario', { id: 'caso-leccion-btn' }),
           h('p', { id: 'verbos-estado', class: 'dato', role: 'status' }),
           h('p', { id: 'caso-estado', class: 'dato', role: 'status' }),
+        ),
+        h('section', { class: 'tarjeta tema declinacion', 'aria-labelledby': 't-declinacion' },
+          h('h2', { id: 't-declinacion' }, icono(h, 'moldes'), 'Caso y adjetivos'),
+          h('p', {}, '¿', h('span', { lang: 'de', class: 'de' }, 'der'), ', ', h('span', { lang: 'de', class: 'de' }, 'den'), ' o ', h('span', { lang: 'de', class: 'de' }, 'dem'), '? Primero decides el caso, luego el género: ', h('span', { lang: 'de', class: 'de' }, 'mit dem alten Bus'), '.'),
+          boton('Artículos: der, den, dem', () => declinacion.abrir('articulo'), 'primario', { id: 'decl-articulo' }),
+          boton('Adjetivos: -e, -en, -er', () => declinacion.abrir('adjetivo'), 'primario', { id: 'decl-adjetivo' }),
+          boton('Mezcla (12)', () => declinacion.abrir('mezcla'), 'primario', { id: 'decl-mezcla' }),
+          boton('Sprint de 20', () => declinacion.abrir('sprint'), 'primario', { id: 'sprint-declinacion' }),
+          boton('Lección: artículos (30 s)', () => declinacion.abrir('articulo', { soloLeccion: true }), 'secundario', { id: 'decl-leccion-articulo' }),
+          boton('Lección: adjetivos (30 s)', () => declinacion.abrir('adjetivo', { soloLeccion: true }), 'secundario', { id: 'decl-leccion-adjetivo' }),
+          h('p', { id: 'declinacion-estado', class: 'dato', role: 'status' }),
         ),
         ),
         grupo('orden', 'Orden de la oración', 'Verbo 2.º o al final',
@@ -319,6 +331,7 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
   Object.defineProperty(app, 'pantalla', { get: () => api.pantalla, set: (v) => { api.pantalla = v; } });
   app.cargarOrden = cargarOrden || (() => Promise.reject(new Error('sin cargador de orden'))); app.cargarMoldes = cargarMoldes || (() => Promise.reject(new Error('sin cargador de moldes'))); app.cargarVerbos = cargarVerbos || (() => Promise.reject(new Error('sin cargador de verbos'))); app.semilla = semilla; app.alMostrar = (f) => alMostrarFns.push(f);
   app.cargarPasado = cargarPasado || (() => Promise.reject(new Error('sin cargador de pasado')));
+  app.cargarDeclinacion = cargarDeclinacion || (() => Promise.reject(new Error('sin cargador de declinación')));
   app.cargarCaso = cargarCaso || (() => Promise.reject(new Error('sin cargador de caso')));
   app.cargarHablar = cargarHablar || (() => Promise.reject(new Error('sin cargador de hablar')));
   app.voz = voz || vozDelNavegador(win);   // la voz del sistema (en las pruebas se inyecta una simulada)
@@ -328,8 +341,9 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
   const mazoUI = crearMazoUI(app); app.mazoUI = mazoUI;
   const hablar = crearHablar(app); app.hablar = hablar;
   const caso = crearCaso(app); app.caso = caso;
+  const declinacion = crearDeclinacion(app); app.declinacion = declinacion;
 
   Object.defineProperty(api, 'ultimoOrden', { get: () => app.ultimoOrden }); Object.defineProperty(api, 'ultimoMolde', { get: () => app.ultimoMolde });
   inicio({ empujar: false });
-  return Object.assign(api, { inicio, leccion, practica, empezarSprint, storage, orden, moldes, verbos, genero, pasado, mazo, mazoUI, hablar, caso });
+  return Object.assign(api, { inicio, leccion, practica, empezarSprint, storage, orden, moldes, verbos, genero, pasado, mazo, mazoUI, hablar, caso, declinacion });
 }

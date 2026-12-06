@@ -53,10 +53,10 @@ test('un grupo abierto sigue abierto al volver al inicio', async () => {
   q(raiz, '#orden-clasificar').click(); await espera(); q(raiz, '[aria-label="Volver al inicio"]')?.click(); if (raiz.dataset.pantalla !== 'inicio') q(raiz, '#inicio, .cabecera button')?.click();
   assert.equal(raiz.dataset.pantalla, 'inicio'); assert.ok(q(raiz, '#g-orden').open); assert.ok(!q(raiz, '#g-genero').open);
 });
-test('no se pierde ninguna función: todos los accesos anteriores siguen en el inicio', async () => {
+test('no se pierde ninguna función: todos los accesos anteriores (y los de Caso y adjetivos) siguen en el inicio', async () => {
   const { raiz } = await arrancar();
   const ids = ['practicar', 'ver-leccion', 'orden-clasificar', 'orden-mover', 'sprint-orden', 'orden-leccion', 'moldes-donde', 'moldes-conectores', 'moldes-leccion-donde', 'moldes-leccion-conectores',
-    'verbos-dativ', 'verbos-leccion-btn', 'caso-dativ', 'caso-akkusativ', 'caso-mezcla', 'caso-dos-vias', 'caso-leccion-btn', 'genero-terminaciones', 'genero-sustantivos', 'genero-leccion-btn', 'genero-lista-btn',
+    'verbos-dativ', 'verbos-leccion-btn', 'caso-dativ', 'caso-akkusativ', 'caso-mezcla', 'caso-dos-vias', 'caso-leccion-btn', 'decl-articulo', 'decl-adjetivo', 'decl-mezcla', 'sprint-declinacion', 'decl-leccion-articulo', 'decl-leccion-adjetivo', 'genero-terminaciones', 'genero-sustantivos', 'genero-leccion-btn', 'genero-lista-btn',
     'pasado-practicar', 'pasado-conjugar', 'moldes-pasado', 'sprint-pasado', 'pasado-leccion-btn', 'moldes-leccion-pasado', 'hablar-piezas', 'hablar-moldes', 'hablar-pasado', 'abrir-mazo', 'sprint', 'progreso-btn'];
   for (const id of ids) assert.ok(q(raiz, `button#${id}`), id);
   for (const s of todos(raiz, 'details.grupo > summary')) assert.ok(s.textContent.trim().length > 3);

@@ -1,20 +1,20 @@
 // «Siguiente recomendado» (T8c): una sola sugerencia para sesiones de 2–5 min. Pura: sin DOM ni almacenamiento.
 // 1) Si hay tarjetas del mazo para repasar, se repasa (es lo que más rápido se olvida).
 // 2) Si no, el tema que hace más tiempo que no se practica (los nunca practicados van primero, en este orden).
-export const ORDEN_TEMAS = ['piezas', 'orden', 'caso', 'moldes', 'pasado', 'genero', 'hablar'];
+export const ORDEN_TEMAS = ['piezas', 'orden', 'caso', 'declinacion', 'moldes', 'pasado', 'genero', 'hablar'];
 export const NOMBRES = {
-  piezas: 'Piezas · Preposiciones', orden: 'Orden de la oración', caso: 'Caso · Dativ o Akkusativ', moldes: 'Moldes · el marco no cambia',
+  piezas: 'Piezas · Preposiciones', orden: 'Orden de la oración', caso: 'Caso · Dativ o Akkusativ', declinacion: 'Caso y adjetivos · der, den, dem', moldes: 'Moldes · el marco no cambia',
   pasado: 'Pasado · Perfekt', genero: 'Género · der, die, das', hablar: 'Hablar · oír y decir', mazo: 'Mi mazo personal',
 };
 const DETALLE = {
-  piezas: 'Una serie de 10 piezas (2–3 min).', orden: 'Clasificar: ¿el verbo va 2.º o al final?', caso: 'Dativ y Akkusativ mezclados (12 huecos).',
+  piezas: 'Una serie de 10 piezas (2–3 min).', orden: 'Clasificar: ¿el verbo va 2.º o al final?', caso: 'Dativ y Akkusativ mezclados (12 huecos).', declinacion: 'Una serie de 10: ¿der, den o dem? Un caso a la vez.',
   moldes: 'Dónde y adónde: un marco, un hueco.', pasado: 'Una serie de 10 con habe/bin + participio.', genero: 'Terminaciones: -ung → die, -chen → das…', hablar: 'Oír la frase y decirla en voz alta.',
 };
 
 /** Tema al que pertenece una pantalla de práctica (o null si no es de práctica). */
 export function temaDePantalla(nombre) {
   if (nombre === 'practica' || nombre === 'sprint') return 'piezas';
-  const m = /^(orden|moldes|genero|pasado|hablar|caso)-(practica|clasificar|mover|sprint)$/.exec(nombre);
+  const m = /^(orden|moldes|genero|pasado|hablar|caso|declinacion)-(practica|clasificar|mover|sprint)$/.exec(nombre);
   if (m) return m[1];
   if (nombre === 'verbos-practica') return 'caso';
   return null;

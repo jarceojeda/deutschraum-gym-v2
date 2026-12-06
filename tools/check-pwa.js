@@ -151,6 +151,38 @@ for (const prefijo of ['/', '/deutschraum-gym-v2/']) {
   ok(await p.evaluate(() => !Object.keys(localStorage).some(k => /pasado|dg\./i.test(k))), 'nada del progreso de Pasado va a localStorage');
   await p.goto(base); await p.waitForSelector('#abrir-mazo'); await p.click('#abrir-mazo'); await p.waitForSelector('#lista-mazo');
   ok(await p.$$eval('#lista-mazo li', l => l.some(x => /Pasado/.test(x.textContent))), 'SIN RED: lo que falló en Pasado está en «Mi mazo»');
+  // T9: Caso y adjetivos SIN RED: el tema y su código están en el precache (y la tabla de la v1 no); una serie de artículos, una de adjetivos y el Sprint terminan;
+  // un fallo muestra su diagnóstico con la rutina; lo fallado entra al mazo con su tema; el progreso queda en IndexedDB y nada va a localStorage.
+  ok(['ejercicios', 'feedback', 'decision', 'leccion'].every(f => cache.urls.some(u => u.endsWith(`/content/declinacion/${f}.json`))) && ['src/ui/declinacion.js', 'src/declinacion/ruta.js', 'src/declinacion/diagnostico.js', 'src/declinacion/tablas.js'].every(f => cache.urls.some(u => u.endsWith('/' + f))), 'Caso y adjetivos (contenido y código) está en el precache');
+  ok(!cache.urls.some(u => /\/content\/(tablas|deklination)\//.test(u)), 'la tabla de la v1 no viaja en el sitio');
+  const respD = await p.evaluate(async () => Object.fromEntries((await (await fetch('content/declinacion/ejercicios.json')).json()).items.map(e => [e.id, e.answer])));
+  ok(Object.keys(respD).length >= 160, 'SIN RED: los ejercicios de Caso y adjetivos se leen del caché (' + Object.keys(respD).length + ')');
+  let falloD = false;
+  const jugarD = async (tope) => {
+    for (let i = 0; i < tope; i++) {
+      await p.waitForSelector('button.opcion, #resultado, #sprint-aciertos'); if (await p.$('#resultado, #sprint-aciertos')) break;
+      const { id, ops } = await p.evaluate(() => ({ id: document.getElementById('app').dataset.item, ops: [...document.querySelectorAll('button.opcion')].map(b => b.dataset.opcion) }));
+      await p.click(`[data-opcion="${i === 1 && !falloD ? ops.find(o => o !== respD[id]) : respD[id]}"]`); await p.waitForSelector('#siguiente');
+      if (await p.$('.panel.fallo')) { falloD = true; ok(/\S/.test(await p.textContent('.feedback')) && await p.$$eval('.rutina li', l => l.length === 3) && await p.$('.rutina li.decisivo') !== null, 'SIN RED: el fallo de Caso y adjetivos muestra su diagnóstico y la rutina con el paso que decidía'); }
+      await p.click('#siguiente');
+    }
+  };
+  await p.goto(base); await p.waitForSelector('body[data-listo="1"]'); await p.click('#decl-articulo'); await p.waitForSelector('#a-practicar-declinacion, button.opcion');
+  if (await p.$('#a-practicar-declinacion')) await p.click('#a-practicar-declinacion');
+  await jugarD(12); await p.waitForSelector('#resultado'); ok(/de \d+ a la primera/.test(await p.textContent('#resultado')), 'SIN RED: una serie de artículos termina: ' + await p.textContent('#resultado'));
+  await p.goto(base); await p.waitForSelector('#decl-adjetivo'); await p.click('#decl-adjetivo'); await p.waitForSelector('#a-practicar-declinacion, button.opcion');
+  if (await p.$('#a-practicar-declinacion')) await p.click('#a-practicar-declinacion');
+  await jugarD(12); await p.waitForSelector('#resultado'); ok(/de \d+ a la primera/.test(await p.textContent('#resultado')), 'SIN RED: una serie de adjetivos termina');
+  await p.goto(base); await p.waitForSelector('#sprint-declinacion'); await p.click('#sprint-declinacion'); await p.waitForSelector('#empezar-sprint-declinacion'); await p.click('#empezar-sprint-declinacion');
+  await jugarD(25); await p.waitForSelector('#sprint-aciertos'); ok(/de 20 correctas/.test(await p.textContent('#sprint-aciertos')), 'SIN RED: el Sprint de Caso y adjetivos termina: ' + await p.textContent('#sprint-aciertos'));
+  await p.waitForTimeout(300);
+  const dec = await p.evaluate(() => new Promise(r => { const q = indexedDB.open('deutschraum-gym'); q.onsuccess = () => { const t = q.result.transaction('kv').objectStore('kv'), a = t.get('motor:dg.declinacion'), c = t.get('sprint-declinacion:historial'); c.onsuccess = () => { a.onsuccess; r([a.result ? JSON.parse(a.result).stats.answered : 0, c.result ? c.result.length : 0]); }; }; }));
+  ok(falloD && dec[0] >= 40 && dec[1] === 1, 'el progreso y el Sprint de Caso y adjetivos quedaron en IndexedDB (Chromium real): ' + dec.join(' y '));
+  ok(await p.evaluate(() => !Object.keys(localStorage).some(k => /declinacion|dg\./i.test(k))), 'nada del progreso de Caso y adjetivos va a localStorage');
+  await p.goto(base); await p.waitForSelector('#abrir-mazo'); await p.click('#abrir-mazo'); await p.waitForSelector('#lista-mazo');
+  ok(await p.$$eval('#lista-mazo li', l => l.some(x => /Caso y adjetivos/.test(x.textContent))), 'SIN RED: lo que falló en Caso y adjetivos está en «Mi mazo»');
+  await p.goto(base); await p.waitForSelector('#progreso-btn'); await p.click('#progreso-btn'); await p.waitForSelector('#declinacion-progreso');
+  ok(await p.$$eval('#declinacion-progreso [data-modo-declinacion]', l => l.length === 2), 'SIN RED: «Mi progreso» muestra artículos y adjetivos');
   // T8: Hablar SIN RED: la lección y el código están en el precache; Piezas, Moldes y Pasado se juegan con la voz simulada; el registro y lo fallado quedan en IndexedDB;
   // y sin voz alemana / sin soporte de voz la serie se hace igual (con aviso). Nada de esto toca localStorage.
   ok(cache.urls.some(u => u.endsWith('/content/caso/leccion.json')) && ['src/caso/ruta.js', 'src/ui/caso.js', 'src/inicio/recomendar.js'].every(f => cache.urls.some(u => u.endsWith('/' + f))), 'Caso e inicio ordenado (lección y código) están en el precache');

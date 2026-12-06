@@ -42,7 +42,7 @@ export function crearMazoUI(app) {
       raiz.append(
         h('header', { class: 'cabecera' }, boton('← Volver', () => app.inicio(), 'enlace', { 'aria-label': 'Volver al inicio' }), h('h1', {}, 'Mi mazo personal')),
         r.total === 0
-          ? h('section', { class: 'tarjeta tema mazo' }, h('p', { id: 'mazo-vacio' }, 'Tu mazo está vacío. Lo que falles en Piezas, Género, Verbos, Pasado, Moldes o Hablar aparece aquí solo, con repaso espaciado y un lugar para tu propia frase.'))
+          ? h('section', { class: 'tarjeta tema mazo' }, h('p', { id: 'mazo-vacio' }, 'Tu mazo está vacío. Lo que falles en Piezas, Género, Verbos, Caso y adjetivos, Pasado, Moldes o Hablar aparece aquí solo, con repaso espaciado y un lugar para tu propia frase.'))
           : h('section', { class: 'tarjeta tema mazo', 'aria-labelledby': 'm-res' },
             h('h2', { id: 'm-res' }, icono(h, 'mazo'), `${r.total} ${r.total === 1 ? 'tarjeta' : 'tarjetas'}`),
             h('p', { class: 'gran', id: 'mazo-repasar' }, r.paraRepasar ? `${r.paraRepasar} para repasar ahora` : 'Nada toca ahora'),
