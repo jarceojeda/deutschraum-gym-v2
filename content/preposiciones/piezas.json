@@ -112,7 +112,7 @@
 {"id":"pz-im-kino","de":"im Kino","es":"en el cine","prep":"im","caso":"Dat","genero":"n","nivel":"A1","tags":["in","dos-vias","wo","contraccion"]},
 {"id":"pz-ins-kino","de":"ins Kino","es":"al cine","prep":"ins","caso":"Akk","genero":"n","nivel":"A1","tags":["in","dos-vias","wohin","contraccion"]},
 {"id":"pz-in-der-schule","de":"in der Schule","es":"en el colegio","prep":"in","caso":"Dat","genero":"f","nivel":"A1","tags":["in","dos-vias","wo"]},
-{"id":"pz-in-die-schule","de":"in die Schule","es":"al colegio","prep":"in","caso":"Akk","genero":"f","nivel":"A1","tags":["in","dos-vias","wohin"]},
+{"id":"pz-in-die-bibliothek","de":"in die Bibliothek","es":"a la biblioteca","prep":"in","caso":"Akk","genero":"f","nivel":"A1","tags":["in","dos-vias","wohin"]},
 {"id":"pz-im-park","de":"im Park","es":"en el parque","prep":"im","caso":"Dat","genero":"m","nivel":"A1","tags":["in","dos-vias","wo","contraccion"]},
 {"id":"pz-in-den-park","de":"in den Park","es":"al parque","prep":"in","caso":"Akk","genero":"m","nivel":"A1","tags":["in","dos-vias","wohin"]},
 {"id":"pz-in-der-kueche","de":"in der Küche","es":"en la cocina","prep":"in","caso":"Dat","genero":"f","nivel":"A1","tags":["in","dos-vias","wo"]},
