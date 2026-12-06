@@ -74,7 +74,7 @@
 {"id":"pz-zur-apotheke","de":"zur Apotheke","es":"a la farmacia","prep":"zur","caso":"Dat","genero":"f","nivel":"A1","tags":["zu","dativ","contraccion"]},
 {"id":"pz-gegenueber-dem-bahnhof","de":"gegenüber dem Bahnhof","es":"enfrente de la estación","prep":"gegenüber","caso":"Dat","genero":"m","nivel":"B1","tags":["gegenüber","dativ"]},
 {"id":"pz-gegenueber-der-schule","de":"gegenüber der Schule","es":"enfrente del colegio","prep":"gegenüber","caso":"Dat","genero":"f","nivel":"B1","tags":["gegenüber","dativ"]},
-{"id":"pz-gegenueber-dem-rathaus","de":"gegenüber dem Rathaus","es":"enfrente del municipalidad","prep":"gegenüber","caso":"Dat","genero":"n","nivel":"B1","tags":["gegenüber","dativ"]},
+{"id":"pz-gegenueber-dem-rathaus","de":"gegenüber dem Rathaus","es":"enfrente de la municipalidad","prep":"gegenüber","caso":"Dat","genero":"n","nivel":"B1","tags":["gegenüber","dativ"]},
 {"id":"pz-durch-den-park","de":"durch den Park","es":"por el parque","prep":"durch","caso":"Akk","genero":"m","nivel":"A2","tags":["durch","akkusativ"]},
 {"id":"pz-durch-die-stadt","de":"durch die Stadt","es":"por la ciudad","prep":"durch","caso":"Akk","genero":"f","nivel":"A2","tags":["durch","akkusativ"]},
 {"id":"pz-durch-das-fenster","de":"durch das Fenster","es":"por la ventana","prep":"durch","caso":"Akk","genero":"n","nivel":"A2","tags":["durch","akkusativ"]},

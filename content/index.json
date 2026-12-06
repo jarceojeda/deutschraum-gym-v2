@@ -573,6 +573,41 @@
    "nucleo": false,
    "defecto": true,
    "propio": true
+  },
+  {
+   "archivo": "consulta/indice.json",
+   "tema": "consulta",
+   "kind": "consulta-indice",
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "consulta/orden-conectores.json",
+   "tema": "consulta",
+   "kind": "leccion",
+   "n": 5,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "consulta/casos-objetos.json",
+   "tema": "consulta",
+   "kind": "leccion",
+   "n": 10,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "consulta/pasado.json",
+   "tema": "consulta",
+   "kind": "leccion",
+   "n": 5,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
   }
  ]
 }

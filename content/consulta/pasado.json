@@ -1,0 +1,176 @@
+{
+"kind": "leccion",
+"version": 1,
+"tema": "consulta",
+"origen": "v2:original",
+"items": [
+{
+"id": "lec-pas-haben",
+"texto": "¿El verbo no es de movimiento ni de cambio? Entonces usa «haben» en 2.ª posición y deja el participio al final. El auxiliar cambia con la persona; el participio no. Todo lo que va en medio (cuándo, qué, dónde) se queda entre los dos.",
+"ejemplos": [
+{
+"de": "Ich habe gestern Brot gekauft.",
+"es": "Ayer compré pan."
+},
+{
+"de": "Lena hat im Büro gearbeitet.",
+"es": "Lena trabajó en la oficina."
+},
+{
+"de": "Wir haben Pizza gegessen.",
+"es": "Comimos pizza."
+},
+{
+"de": "Hast du den Film gesehen?",
+"es": "¿Viste la película?"
+}
+],
+"contraste": [
+{
+"de": "Ich habe Kaffee getrunken.",
+"es": "Habe en 2.ª posición, participio al final."
+},
+{
+"de": "Ich getrunken Kaffee habe.",
+"es": "Mal: las dos piezas no van juntas ni en ese orden."
+}
+],
+"analogia_es": "Es como «he comprado» en español, pero el participio se va al final de la frase.",
+"tema": "pasado"
+},
+{
+"id": "lec-pas-sein",
+"texto": "Pregúntate: ¿alguien va a otro lugar o cambia de estado (se duerme, se levanta, se vuelve algo)? Entonces el auxiliar es «sein». Con un objeto directo casi siempre es «haben» («Ich habe das Auto gefahren»). Además llevan «sein» los verbos «sein», «bleiben» y «passieren».",
+"ejemplos": [
+{
+"de": "Ich bin mit dem Bus gefahren.",
+"es": "Fui en bus."
+},
+{
+"de": "Tom ist früh aufgestanden.",
+"es": "Tom se levantó temprano."
+},
+{
+"de": "Wir sind in Leipzig geblieben.",
+"es": "Nos quedamos en Leipzig."
+},
+{
+"de": "Was ist passiert?",
+"es": "¿Qué pasó?"
+}
+],
+"contraste": [
+{
+"de": "Ich bin nach Hause gegangen.",
+"es": "Me fui a casa (voy a un lugar: bin)."
+},
+{
+"de": "Ich habe Musik gehört.",
+"es": "Escuché música (no me muevo: habe)."
+}
+],
+"analogia_es": "Con «sein» piensa en «llegué, me fui, me quedé»: verbos de ir, venir o cambiar.",
+"tema": "pasado"
+},
+{
+"id": "lec-pas-participio",
+"texto": "Regular: ge- + raíz + -t («machen → gemacht»), o -et si la raíz acaba en t/d («arbeiten → gearbeitet»). Irregular: ge- + -en, y a veces cambia la vocal («trinken → getrunken», pero «sehen → gesehen»); se aprenden con el verbo. En separables el ge- va en medio («abgeholt»); sin ge- van los inseparables (be-, ver-, er-) y los verbos en -ieren («besucht», «studiert»).",
+"ejemplos": [
+{
+"de": "Ich habe Deutsch gelernt.",
+"es": "Aprendí alemán."
+},
+{
+"de": "Mama hat mich abgeholt.",
+"es": "Mamá me fue a buscar."
+},
+{
+"de": "Er hat seine Oma besucht.",
+"es": "Visitó a su abuela."
+},
+{
+"de": "Sie hat in Berlin studiert.",
+"es": "Estudió en Berlín."
+}
+],
+"contraste": [
+{
+"de": "abgeholt",
+"es": "Separable: ge- dentro, ab·ge·holt."
+},
+{
+"de": "besucht",
+"es": "Inseparable: sin ge-."
+}
+],
+"tema": "pasado"
+},
+{
+"id": "lec-pas-modales",
+"texto": "Con modales, al hablar casi siempre usas Präteritum: una sola palabra más el infinitivo al final. Las formas: musste, konnte, durfte, sollte, wollte, mochte. Ich y er/sie/es son iguales (ich konnte, er konnte); con du, wir, ihr y sie se añade -st, -n, -t y -n (du konntest, wir konnten).",
+"ejemplos": [
+{
+"de": "Ich musste gestern arbeiten.",
+"es": "Ayer tuve que trabajar."
+},
+{
+"de": "Er konnte nicht kommen.",
+"es": "No pudo venir."
+},
+{
+"de": "Wir wollten ins Kino gehen.",
+"es": "Queríamos ir al cine."
+},
+{
+"de": "Du durftest nicht rauchen.",
+"es": "No podías fumar (no estaba permitido)."
+}
+],
+"contraste": [
+{
+"de": "Ich konnte nicht schlafen.",
+"es": "No pude dormir (Präteritum: lo normal)."
+},
+{
+"de": "Ich habe nicht schlafen gekonnt.",
+"es": "Incorrecto: se dice «schlafen können», sin participio."
+}
+],
+"analogia_es": "En español «tuve que» ya es una sola palabra; en alemán también: musste.",
+"tema": "pasado"
+},
+{
+"id": "lec-pas-cual",
+"texto": "Al hablar, usa Perfekt para contar lo que hiciste («habe gekauft», «bin gefahren»). Pero «ser/estar», «tener» y los modales van en Präteritum: «war», «hatte», «musste». En un relato escrito largo, todo va en Präteritum.",
+"ejemplos": [
+{
+"de": "Gestern war ich im Büro.",
+"es": "Ayer estuve en la oficina."
+},
+{
+"de": "Ich hatte keine Zeit.",
+"es": "No tuve tiempo."
+},
+{
+"de": "Dann habe ich einen Kaffee getrunken.",
+"es": "Después me tomé un café."
+},
+{
+"de": "Am Abend bin ich nach Hause gegangen.",
+"es": "En la noche me fui a casa."
+}
+],
+"contraste": [
+{
+"de": "Ich bin müde gewesen.",
+"es": "Se entiende, pero es menos usual."
+},
+{
+"de": "Ich war müde.",
+"es": "Natural: sein va en Präteritum."
+}
+],
+"tema": "pasado"
+}
+]
+}

@@ -92,9 +92,13 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
     await p.evaluate(() => document.getElementById('siguiente').click());
   };
   await mirar('inicio-plegado');   // T8c: como lo ve Jorge al abrir: «Siguiente recomendado» + grupos cerrados
-  { const r = await p.evaluate(() => ({ sug: !!document.querySelector('#siguiente-recomendado'), grupos: [...document.querySelectorAll('details.grupo')].map((d) => [d.open, d.querySelector('summary').getBoundingClientRect().height, d.querySelector('summary').getBoundingClientRect().bottom]), alto: innerHeight }));
-    if (!r.sug || r.grupos.length !== 6 || r.grupos.some(([abierto, alto]) => abierto || alto < 48)) { console.log(`      · [${nombreCtx}] inicio plegado: ${JSON.stringify(r)}`); total++; }
-    if (!r.grupos.slice(0, 3).every(([, , fondo]) => fondo <= r.alto)) { console.log(`      · [${nombreCtx}] inicio plegado: los primeros 3 grupos no caben en 390×844 sin desplazar`); total++; } }
+  // T10 · A: el inicio plegado trae pocas entradas (máx. 6), todas ≥ 48 px y dentro de la pantalla (390×844) sin desplazar; el resto, a un toque.
+  { const r = await p.evaluate(() => { const vis = [...document.querySelectorAll('#app button, #app summary, #app a[href]')].filter((e) => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true }) && e.getBoundingClientRect().height > 0);
+      return { sug: !!document.querySelector('#siguiente-recomendado'), n: vis.length, entradas: vis.map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.textContent.trim().slice(0, 14), Math.round(r.height), Math.round(r.bottom)]; }), alto: innerHeight, abiertos: document.querySelectorAll('details[open]').length, practicar: !!document.querySelector('#g-practicar'), consulta: !!document.querySelector('#consulta-btn') }; });
+    if (!r.sug || !r.practicar || !r.consulta || r.n > 6 || r.abiertos || r.entradas.some(([, alto, fondo]) => alto < 48 || fondo > r.alto)) { console.log(`      · [${nombreCtx}] inicio plegado: ${JSON.stringify(r)}`); total++; } }
+  await p.click('#g-practicar > summary'); await p.waitForFunction(() => document.querySelector('#g-practicar').open);
+  { const r = await p.evaluate(() => [...document.querySelectorAll('#g-practicar details.grupo')].map((d) => [d.open, d.querySelector('summary').getBoundingClientRect().height]));
+    if (r.length !== 6 || r.some(([abierto, alto]) => abierto || alto < 48)) { console.log(`      · [${nombreCtx}] «Practicar por tema»: ${JSON.stringify(r)}`); total++; } }
   await p.click('#g-orden > summary'); await p.waitForFunction(() => document.querySelector('#g-orden').open); await mirar('inicio-un-grupo-abierto');
   await ctx.addInitScript(() => { window.__gruposAbiertos = true; });   // el resto del recorrido necesita los botones a la vista
   await p.goto(p.url()); await p.waitForSelector('body[data-listo="1"]'); await mirar('inicio');
@@ -347,6 +351,16 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
     await mirar(`hablar-pregunta${caso.replace('#', '-')}`); await alcanzable('#nivel-solo'); await jugarHablar('#nivel-solo');
     await p.waitForSelector('#resultado'); await mirar(`hablar-resumen${caso.replace('#', '-')}`);
   }
+  // T10 · B: Consulta única — lista agrupada, cada lección se abre (≥ 48 px, lang="de", «volver» siempre pulsable) y se vuelve al inicio
+  await p.goto(p.url()); await p.waitForSelector('#consulta-btn'); await p.click('#consulta-btn'); await p.waitForSelector('#consulta-volver'); await mirar('consulta'); await alcanzable('#consulta-volver');
+  { const ids = await p.$$eval('button.consulta-fila', (bs) => bs.map((b) => b.id)); let n = 0;
+    for (const id of ids) {
+      await p.click('#' + id); await p.waitForSelector('#consulta-articulo'); if (n++ % 4 === 0) await mirar('consulta-leccion'); await alcanzable('#consulta-volver-lista'); await alcanzable('#consulta-atras');
+      if (!(await p.$('#consulta-articulo [lang="de"]'))) { console.log(`      · [${nombreCtx}] ${id}: la lección no marca el alemán con lang="de"`); total++; }
+      await p.click('#consulta-atras'); await p.waitForSelector('#consulta-volver');
+    }
+    if (ids.length < 14) { console.log(`      · [${nombreCtx}] la consulta tiene sólo ${ids.length} lecciones`); total++; } }
+  await p.click('#consulta-volver'); await p.waitForSelector('#siguiente-recomendado');
   if (!moFallo || !cFallo || !moMezcla) { console.log('  ✖ no se pudo ver un fallo/mezcla en Moldes'); total++; }
   if (!oFallo || !mFallo) { console.log('  ✖ no se pudo provocar un fallo en Orden'); total++; }
   if (!sFallo) { console.log('  ✖ no se pudo provocar un fallo en el Sprint'); total++; }
