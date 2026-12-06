@@ -33,19 +33,20 @@ export function segundos(ms) {
   return (Math.round(ms / 100) / 10).toFixed(1).replace('.', ',') + ' s';
 }
 
-export async function leerHistorial(almacen) {
+export async function leerHistorial(almacen, clave = CLAVE_HISTORIAL) {
   try {
-    const h = await almacen.get(CLAVE_HISTORIAL);
+    const h = await almacen.get(clave);
     return Array.isArray(h) ? h.filter((x) => x && typeof x === 'object') : [];
   } catch { return []; }
 }
 
 /** Añade este Sprint al historial (últimos 30). Devuelve el historial nuevo. */
-export async function guardarSprint(almacen, r, ahora = () => Date.now()) {
-  const h = await leerHistorial(almacen);
-  h.push({ t: ahora(), n: r.n, aciertos: r.aciertos, mediaMs: r.mediaMs, racha: r.racha, rapidas: r.rapidas });
+export async function guardarSprint(almacen, r, ahora = () => Date.now(), { clave = CLAVE_HISTORIAL } = {}) {
+  const h = await leerHistorial(almacen, clave);
+  const extra = {}; for (const k of ['mediaClasificarMs', 'mediaMoverMs']) if (r[k] !== undefined) extra[k] = r[k];   // T5b: medias por modo
+  h.push({ t: ahora(), n: r.n, aciertos: r.aciertos, mediaMs: r.mediaMs, racha: r.racha, rapidas: r.rapidas, ...extra });
   const recorte = h.slice(-MAX_HISTORIAL);
-  await almacen.set(CLAVE_HISTORIAL, recorte);
+  await almacen.set(clave, recorte);
   return recorte;
 }
 

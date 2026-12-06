@@ -1,0 +1,3 @@
+{"kind":"decision","version":1,"tema":"verbos-dativ","origen":"v2:original","items":[
+{"id":"dec-verbos-dativ","tema":"verbos-dativ","pasos":["¿El verbo está en la lista de Dativ (helfen, danken, gefallen, gehören, antworten, gratulieren, passen, schmecken, fehlen…)?","¿Puedo preguntar «¿Wem?» (¿a quién?) por la persona?","¿Qué género tiene la persona o cosa: der, die, das o plural?"],"ejemplos":[{"de":"Ich helfe meinem Bruder.","es":"Ayudo a mi hermano."},{"de":"Ich besuche meinen Bruder.","es":"Visito a mi hermano."}]}
+]}

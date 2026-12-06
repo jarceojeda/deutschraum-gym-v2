@@ -15,6 +15,7 @@
     "gen-piezas": "node tools/gen-piezas.js",
     "gen-orden": "node tools/gen-orden.js",
     "gen-moldes": "node tools/gen-moldes.js",
+    "gen-verbos-dativ": "node tools/gen-verbos-dativ.js",
     "audit-ux": "node tools/audit-ux.js",
     "mapa": "node tools/mapa-fuentes.js"
   },

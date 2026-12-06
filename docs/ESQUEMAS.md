@@ -16,8 +16,9 @@ content/<tema>/<archivo>.json      {kind, version, tema, origen?, items|datos}
 `id`: sólo `a-z 0-9 _ . : -`, único dentro del archivo. Todo texto en NFC (un texto en NFD es error `no-nfc`). `nivel`: `A1|A2|B1`. Los textos en español no pueden contener jerga heredada (`MEMORY`, `Satzklammer`, `trigger`; código `jerga`). Los errores son `{code, id, campo?, msg}`.
 
 ## `chunk` — la pieza
-`{id, de, es, prep, caso, genero?, nivel, tags[]}`
+`{id, de, es, prep | (verbo + lema), caso, genero?, nivel, tags[]}`
 - `de`: la pieza completa («mit dem Bus»), sin hueco ni puntuación final, y **empieza por `prep`** (la contracción cuenta: «zum Arzt» → `prep: "zum"`).
+- **Añadido en T5a (prueba escrita antes, `tests/chunk-verbo.test.js`):** una pieza puede empezar por el **verbo** en vez de la preposición: lleva `verbo` (conjugado, como aparece en `de`) y `lema` (infinitivo) y **no** `prep` («helfe meinem Bruder» → `verbo: "helfe"`, `lema: "helfen"`). Códigos nuevos: `prep-y-verbo` (las dos cosas), `pieza-sin-verbo`, `campo-faltante` (sin `lema`).
 - `caso`: `Akk|Dat|Gen` — el caso del sintagma dentro de la pieza (en «ins Kino» es `Akk`; en «im Kino», `Dat`).
 - `genero` opcional: `m|f|n|pl`. `tags`: lista de textos sin repetir.
 

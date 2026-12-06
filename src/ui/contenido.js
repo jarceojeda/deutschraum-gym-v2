@@ -23,3 +23,11 @@ export async function cargarMoldes({ cargar, base = 'content/moldes/' } = {}) {
   const [marcos, donde, conectores, feedback, decision, leccion] = await Promise.all(ARCHIVOS_MOLDES.map((a) => pedir(`${base}${a}.json`)));
   return { marcos: marcos.items, donde: donde.items, conectores: conectores.items, feedback: feedback.items, decision: decision.items, leccion: leccion.items };
 }
+
+// Verbos con Dativ (T5a): sólo se pide cuando la persona abre el tema.
+const ARCHIVOS_VERBOS = ['ejercicios', 'feedback', 'decision', 'leccion'];
+export async function cargarVerbos({ cargar, base = 'content/verbos-dativ/' } = {}) {
+  const pedir = cargar || (async (ruta) => { const r = await fetch(new URL(ruta, document.baseURI)); if (!r.ok) throw new Error(`${ruta}: ${r.status}`); return r.json(); });
+  const [ejercicios, feedback, decision, leccion] = await Promise.all(ARCHIVOS_VERBOS.map((a) => pedir(`${base}${a}.json`)));
+  return { ejercicios: ejercicios.items, feedback: feedback.items, decision: decision.items[0], leccion: leccion.items[0] };
+}
