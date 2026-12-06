@@ -136,7 +136,7 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
   for (let i = 0; i < 40 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'orden-clasificar'; i++) {
     // fallo y acierto alternados: 1.º un fallo (siempre «Al final» o «2.ª» al revés de lo que toca, probando ambos botones), luego aciertos
     const botones = await p.$$eval('button.opcion', (bs) => bs.map((x) => x.dataset.opcion)); if (!botones.length) break;
-    await p.click(`[data-opcion="${botones[i % 2]}"]`); await p.waitForSelector('#siguiente');
+    await p.click(`[data-opcion="${botones[(i >> 1) % botones.length]}"]`); await p.waitForSelector('#siguiente');   // 0,0,1,1,…: no puede coincidir siempre con un orden que alterne las respuestas correctas
     const fallo = await p.$('.panel.fallo');
     if (fallo && !oFallo) { oFallo = true; await mirar('orden-clasificar-fallo'); } else if (!fallo && !oAcierto) { oAcierto = true; await mirar('orden-clasificar-acierto'); }
     await p.click('#siguiente');
@@ -146,7 +146,7 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
   let mFallo = false, mAcierto = false;
   for (let i = 0; i < 40 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'orden-mover'; i++) {
     const botones = await p.$$eval('button.opcion', (bs) => bs.map((x) => x.dataset.opcion)); if (!botones.length) break;
-    await p.click(`[data-opcion="${botones[i % 3]}"]`); await p.waitForSelector('#siguiente');
+    await p.click(`[data-opcion="${botones[(i >> 1) % botones.length]}"]`); await p.waitForSelector('#siguiente');
     const fallo = await p.$('.panel.fallo');
     if (fallo && !mFallo) { mFallo = true; await mirar('orden-mover-fallo'); } else if (!fallo && !mAcierto) { mAcierto = true; await mirar('orden-mover-acierto'); }
     await p.click('#siguiente');
