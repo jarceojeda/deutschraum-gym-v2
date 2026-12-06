@@ -19,27 +19,38 @@ async function arrancar({ idb = new IDBFactory(), ahora } = {}) {
   return { raiz, almacen, api, idb };
 }
 
-// Cuenta lo que se ve sin tocar nada: botones y títulos de grupo que no están dentro de un <details> cerrado.
-const entradasVisibles = (raiz) => todos(raiz, 'button, summary, a[href]').filter((e) => { for (let p = e.parentElement; p && p !== raiz; p = p.parentElement) if (p.matches('details:not([open])') && !(e.tagName === 'SUMMARY' && e.parentElement === p)) return false; return !e.hidden; });
-const MAX_ENTRADAS_VISIBLES = 6;   // T10 · A: el inicio debe verse simple (Empezar, Practicar, Mazo, Consulta, Más…)
+// Cuenta lo que se ve sin tocar nada: botones que no están dentro de un <details> cerrado ni de algo oculto.
+const entradasVisibles = (raiz) => todos(raiz, 'button, summary, a[href]').filter((e) => { for (let p = e; p && p !== raiz; p = p.parentElement) { if (p.hidden) return false; if (p !== e && p.matches('details:not([open])') && !(e.tagName === 'SUMMARY' && e.parentElement === p)) return false; } return true; });
+const MAX_ENTRADAS_VISIBLES = 9;   // viaje de Jorge: Empezar + 4 temas + 3 discretas (Mazo, Consulta, Mi progreso) + 1 por si «Instalar»
+const MAX_ELECCIONES_POR_PANTALLA = 5;   // ninguna pantalla de tema ofrece más de 5 filas de práctica
 
-test('T10 · el inicio muestra pocas entradas sin tocar nada (máximo razonable) y «Siguiente recomendado» va primero', async () => {
+test('el inicio muestra «Empezar» + 4 temas con sus palabras + 3 discretas, y nada más', async () => {
   const { raiz } = await arrancar();
   const vis = entradasVisibles(raiz);
-  assert.ok(vis.length <= MAX_ENTRADAS_VISIBLES, `entradas visibles: ${vis.length} (${vis.map((e) => e.id || e.textContent.trim().slice(0, 20)).join(' | ')}) > ${MAX_ENTRADAS_VISIBLES}`);
-  assert.ok(vis.length >= 4, 'hay un camino claro y las entradas principales');
-  assert.equal(vis[0].id, 'siguiente-recomendado', 'lo primero que se ve es el camino recomendado');
-  for (const id of ['abrir-mazo', 'consulta-btn']) assert.ok(vis.some((e) => e.id === id), `${id} visible`);
+  assert.deepEqual(vis.map((e) => e.id), ['siguiente-recomendado', 'tema-preposiciones', 'tema-verbos', 'tema-sustantivos', 'tema-frases', 'abrir-mazo', 'consulta-btn', 'progreso-btn']);
+  assert.ok(vis.length <= MAX_ENTRADAS_VISIBLES, `entradas visibles: ${vis.length}`);
+  assert.deepEqual(todos(raiz, '.tema-tile .fila-titulo').map((e) => e.textContent), ['Preposiciones', 'Verbos', 'Sustantivos', 'Frases']);
 });
-test('arriba va «Siguiente recomendado» con un solo botón; los temas van dentro de «Practicar por tema», plegados', async () => {
+test('cada tema es una pantalla con pocas filas de un toque; las demás pantallas de tema no se ven', async () => {
   const { raiz } = await arrancar();
-  const hijos = [...q(raiz, 'header.marca-app').parentElement.children], iS = hijos.findIndex((e) => e.classList.contains('sugerencia')), iE = hijos.findIndex((e) => e.classList.contains('entradas'));
-  assert.ok(iS >= 0 && iS < iE, 'la sugerencia va antes que las entradas');
-  assert.equal(q(raiz, '#siguiente-recomendado').dataset.tema, 'piezas', 'sin historial, Piezas');
-  assert.deepEqual([...q(raiz, '.entradas').children].map((e) => e.id), ['g-practicar', 'abrir-mazo', 'consulta-btn', 'g-mas']);
-  assert.deepEqual(todos(raiz, '#g-practicar details.grupo').map((d) => d.id), ['g-preps', 'g-orden', 'g-moldes', 'g-genero', 'g-pasado', 'g-hablar']);
-  assert.ok(todos(raiz, 'details').every((d) => !d.open));
-  assert.deepEqual(todos(raiz, '#g-mas button').map((b) => b.id), ['sprint', 'progreso-btn']);
+  for (const t of ['preposiciones', 'verbos', 'sustantivos', 'frases']) {
+    q(raiz, `#tema-${t}`).click(); assert.equal(raiz.dataset.pantalla, `tema-${t}`);
+    const vis = entradasVisibles(raiz);
+    assert.equal(vis.filter((e) => e.classList.contains('fila')).length >= 3 && vis.filter((e) => e.classList.contains('fila')).length <= MAX_ELECCIONES_POR_PANTALLA, true, `${t}: filas de práctica`);
+    assert.ok(vis.length <= 12, `${t}: ${vis.length} botones`);
+    assert.ok(q(raiz, '#tema-volver'), 'se puede volver'); assert.ok(!vis.some((e) => e.id.startsWith('tema-') && e.id !== 'tema-volver'), 'los otros temas no se ven');
+    q(raiz, '#tema-volver').click(); assert.equal(raiz.dataset.pantalla, 'inicio');
+  }
+});
+test('el botón atrás del móvil vuelve del tema al inicio', async () => {
+  const { raiz } = await arrancar(); const win = raiz.ownerDocument.defaultView;
+  q(raiz, '#tema-verbos').click(); assert.equal(raiz.dataset.pantalla, 'tema-verbos');
+  win.history.back(); await espera(30); assert.equal(raiz.dataset.pantalla, 'inicio');
+});
+test('empezar una práctica toma 1 toque desde «Siguiente recomendado» y 2 desde un tema', async () => {
+  const { raiz } = await arrancar();
+  q(raiz, '#siguiente-recomendado').click(); assert.notEqual(raiz.dataset.pantalla, 'inicio');
+  const { raiz: r2 } = await arrancar(); q(r2, '#tema-frases').click(); q(r2, '#orden-clasificar').click(); await espera(); assert.match(r2.dataset.pantalla, /^orden/);
 });
 test('«Empezar» lleva a la lección de Piezas la 1.ª vez; el tema practicado deja de ser el recomendado', async () => {
   const { raiz, almacen } = await arrancar();
@@ -58,17 +69,12 @@ test('lo recomendado se recuerda entre aperturas; con tarjetas por repasar recom
   const c = await arrancar({ idb, ahora }); assert.equal(q(c.raiz, '#siguiente-recomendado').dataset.tema, 'mazo'); assert.match(q(c.raiz, '#sugerencia-detalle').textContent, /para repasar/);
   q(c.raiz, '#siguiente-recomendado').click(); await espera(); assert.match(c.raiz.dataset.pantalla, /^mazo/);
 });
-test('un grupo abierto sigue abierto al volver al inicio', async () => {
-  const { raiz } = await arrancar();
-  const d = q(raiz, '#g-orden'); d.open = true; d.dispatchEvent(new raiz.ownerDocument.defaultView.Event('toggle'));
-  q(raiz, '#orden-clasificar').click(); await espera(); q(raiz, '[aria-label="Volver al inicio"]')?.click(); if (raiz.dataset.pantalla !== 'inicio') q(raiz, '#inicio, .cabecera button')?.click();
-  assert.equal(raiz.dataset.pantalla, 'inicio'); assert.ok(q(raiz, '#g-orden').open); assert.ok(!q(raiz, '#g-genero').open);
-});
 test('no se pierde ninguna función: todos los accesos anteriores (y los de Caso y adjetivos) siguen en el inicio', async () => {
   const { raiz } = await arrancar();
-  const ids = ['practicar', 'ver-leccion', 'orden-clasificar', 'orden-mover', 'sprint-orden', 'orden-leccion', 'moldes-donde', 'moldes-conectores', 'moldes-leccion-donde', 'moldes-leccion-conectores',
-    'verbos-dativ', 'verbos-leccion-btn', 'caso-dativ', 'caso-akkusativ', 'caso-mezcla', 'caso-dos-vias', 'caso-leccion-btn', 'decl-articulo', 'decl-adjetivo', 'decl-mezcla', 'sprint-declinacion', 'decl-leccion-articulo', 'decl-leccion-adjetivo', 'genero-terminaciones', 'genero-sustantivos', 'genero-leccion-btn', 'genero-lista-btn',
-    'pasado-practicar', 'pasado-conjugar', 'moldes-pasado', 'sprint-pasado', 'pasado-leccion-btn', 'moldes-leccion-pasado', 'hablar-piezas', 'hablar-moldes', 'hablar-pasado', 'abrir-mazo', 'sprint', 'progreso-btn', 'consulta-btn'];
+  const ids = ['practicar', 'orden-clasificar', 'orden-mover', 'sprint-orden', 'moldes-conectores', 'verbos-dativ', 'caso-dativ', 'caso-akkusativ', 'caso-mezcla', 'caso-dos-vias', 'decl-articulo', 'decl-adjetivo', 'decl-mezcla', 'sprint-declinacion',
+    'genero-terminaciones', 'genero-sustantivos', 'genero-lista-btn', 'pasado-practicar', 'pasado-conjugar', 'moldes-pasado', 'sprint-pasado', 'hablar-piezas', 'hablar-moldes', 'hablar-pasado', 'abrir-mazo', 'sprint', 'progreso-btn', 'consulta-btn',
+    'lecciones-preps', 'lecciones-pasado', 'lecciones-genero', 'lecciones-orden'];
   for (const id of ids) assert.ok(q(raiz, `button#${id}`), id);
-  for (const s of todos(raiz, 'details > summary')) assert.ok(s.textContent.trim().length > 3);
+  // las lecciones ya no son un botón por tema: todas están en la Consulta
+  assert.ok(q(raiz, 'button#consulta-btn'));
 });

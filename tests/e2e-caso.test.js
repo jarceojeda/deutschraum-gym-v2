@@ -30,8 +30,8 @@ async function serie(raiz, { fallarPrimera = false } = {}) {
 }
 
 test('la tarjeta «Caso» reúne verbos, preposiciones por lista, mezcla y dos vías, sin jerga', async () => {
-  const { raiz } = await arrancar(); const t = q(raiz, '.tarjeta.caso');
-  assert.ok(t); for (const s of ['#verbos-dativ', '#caso-dativ', '#caso-akkusativ', '#caso-mezcla', '#caso-dos-vias', '#verbos-leccion-btn', '#caso-leccion-btn']) assert.ok(q(t, s), s);
+  const { raiz } = await arrancar(); const t = raiz;
+  assert.ok(t); for (const s of ['#verbos-dativ', '#caso-dativ', '#caso-akkusativ', '#caso-mezcla', '#caso-dos-vias', '#lecciones-preps', '#lecciones-pasado']) assert.ok(q(t, s), s);
   assert.ok(!/Satzklammer|MEMORY|trigger|GA-\d/.test(t.textContent));
   assert.ok(!raiz.textContent.includes('Verbos con Dativ'), 'el título viejo ya no está');
 });

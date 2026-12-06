@@ -12,17 +12,19 @@ export function crearConsulta(app) {
     const d = await app.cargarConsulta();
     mapa = armar(d.indice, d.lecciones);
   }
-  async function abrir({ leccion: id } = {}) {
+  async function abrir({ leccion: id, grupo } = {}) {
     try { await preparar(); } catch { const e = raiz.querySelector('#consulta-estado'); if (e) e.textContent = 'No pude cargar la consulta. Conéctate una vez para descargarla.'; return; }
     if (id) { const g = mapa.grupos.find((x) => x.lecciones.some((l) => l.id === id)); if (g) return ver(g.lecciones.find((l) => l.id === id), g); }
-    lista();
+    lista({ abrir: grupo });
   }
-  function lista() {
+  // `abrir`: id o ids de grupos que salen desplegados (p. ej. «Lecciones de este tema»).
+  function lista({ abrir: grupos } = {}) {
+    const ab = new Set([grupos].flat().filter(Boolean));
     mostrar('consulta', () => {
       raiz.append(
         h('header', { class: 'cabecera' }, boton('← Volver', () => app.inicio(), 'enlace', { id: 'consulta-volver', 'aria-label': 'Volver al inicio' }), h('h1', {}, 'Consulta')),
         h('p', { class: 'dato' }, `${mapa.total} lecciones de 30 s, sin conexión. Toca un tema.`),
-        ...mapa.grupos.map((g) => h('details', { class: 'grupo', id: `c-${g.id}`, open: !!app.win.__gruposAbiertos },
+        ...mapa.grupos.map((g) => h('details', { class: 'grupo', id: `c-${g.id}`, open: ab.has(g.id) || !!app.win.__gruposAbiertos },
           h('summary', {}, h('span', { class: 'grupo-titulo' }, g.titulo), h('span', { class: 'grupo-detalle' }, g.detalle)),
           h('div', { class: 'grupo-cuerpo' }, g.lecciones.map((l) => boton(l.titulo, () => ver(l, g), 'secundario', { id: `consulta-${l.id}`, class: 'consulta-fila' }))))),
       );

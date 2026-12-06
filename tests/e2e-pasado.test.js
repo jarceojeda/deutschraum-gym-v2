@@ -35,8 +35,8 @@ async function terminar(raiz, fallar = () => false, tope = 80) {
 
 test('inicio: tarjeta «Pasado» con sus botones; la 1.ª vez pasa por la lección (lang="de", sin jerga) y la serie son 10', async () => {
   const { raiz, almacen, app } = await arrancar();
-  assert.ok(q(raiz, '.tarjeta.tema.pasado'));
-  for (const id of ['#pasado-practicar', '#pasado-conjugar', '#moldes-pasado', '#sprint-pasado', '#pasado-leccion-btn']) assert.ok(q(raiz, id), id);
+  assert.ok(q(raiz, '#tp-verbos'));
+  for (const id of ['#pasado-practicar', '#pasado-conjugar', '#moldes-pasado', '#sprint-pasado']) assert.ok(q(raiz, id), id);
   clic(raiz, '#pasado-practicar'); await espera(); assert.equal(raiz.dataset.pantalla, 'pasado-leccion');
   assert.ok(q(raiz, '.leccion [lang="de"]')); assert.ok(!/Satzklammer|MEMORY|trigger|GA-\d|Präteritum regular/.test(raiz.textContent));
   assert.match(raiz.textContent, /Perfekt/); assert.match(raiz.textContent, /gerundio|-ando|estoy/i, 'la lección explica que no hay gerundio');

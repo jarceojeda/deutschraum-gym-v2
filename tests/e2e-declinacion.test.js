@@ -33,10 +33,10 @@ async function terminar(raiz, fallar = () => false, tope = 80) {
 }
 
 test('la tarjeta «Caso y adjetivos» está en el grupo «Preposiciones y casos», con pocos botones y sin jerga', async () => {
-  const { raiz } = await arrancar(); const t = q(raiz, '.tarjeta.declinacion');
-  assert.ok(t); assert.equal(t.closest('details.grupo').id, 'g-preps');
-  for (const id of ['#decl-articulo', '#decl-adjetivo', '#decl-mezcla', '#sprint-declinacion', '#decl-leccion-articulo', '#decl-leccion-adjetivo']) assert.ok(q(t, id), id);
-  assert.ok(qa(t, 'button').length <= 6); assert.ok(!/Satzklammer|MEMORY|trigger|GA-\d/.test(t.textContent));
+  const { raiz } = await arrancar(); const t = q(raiz, '#tp-sustantivos');
+  assert.ok(t); assert.ok(q(t, '#lecciones-genero'), 'las lecciones están en la Consulta');
+  for (const id of ['#decl-articulo', '#decl-adjetivo', '#decl-mezcla', '#sprint-declinacion']) assert.ok(q(t, id), id);
+  assert.ok(qa(t, 'button.fila').length <= 5); assert.ok(!/Satzklammer|MEMORY|trigger|GA-\d/.test(t.textContent));
   assert.ok(!qa(raiz, 'table').length, 'ninguna tabla para leer');
 });
 test('artículos: 1.ª vez lección; serie de 10 de UN solo caso (con chip de letra y nombre); resumen; después va directo', async () => {

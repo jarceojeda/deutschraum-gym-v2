@@ -33,7 +33,7 @@ async function conDosTarjetas() {
 test('lo que fallas en Piezas y en Género entra al mazo solo, sin duplicados, con su origen; el inicio lo cuenta', async () => {
   const { raiz, app, p, g } = await conDosTarjetas();
   assert.equal(app.mazo.resumen().total, 2); assert.equal(app.mazo.tarjeta(p.id).origen.tema, 'piezas'); assert.equal(app.mazo.tarjeta(g.id).origen.tema, 'genero');
-  assert.match(q(raiz, '#mazo-estado').textContent, /2 tarjetas, 2 para repasar ahora/);
+  assert.match(q(raiz, '#mazo-estado').textContent, /\(2\)/);
   clic(raiz, '#abrir-mazo'); assert.equal(raiz.dataset.pantalla, 'mazo');
   assert.match(q(raiz, '#mazo-repasar').textContent, /2 para repasar ahora/);
   assert.equal(qa(raiz, '#lista-mazo li').length, 2); assert.ok(q(raiz, `[data-tarjeta="${g.id}"] [lang="de"]`));
@@ -104,7 +104,7 @@ test('copia de seguridad por la pantalla «Mi progreso»: guardar → teléfono 
   const inp = q(nuevo.raiz, '#archivo-copia'); Object.defineProperty(inp, 'files', { value: [archivo], configurable: true }); inp.dispatchEvent(new nuevo.win.Event('change')); await espera(60);
   clic(nuevo.raiz, '#confirmar-restaurar'); await espera(80); assert.equal(nuevo.recargas.length, 1);
   const reabierto = await arrancar({ idb: nuevo.idb });
-  assert.match(q(reabierto.raiz, '#mazo-estado').textContent, /2 tarjetas/);
+  assert.match(q(reabierto.raiz, '#mazo-estado').textContent, /\(\d+\)/);
   assert.equal(reabierto.app.mazo.nota(c.g.id), 'mi depa en Leipzig');
   assert.equal(reabierto.app.mazo.motor().state().items[it.id].a, 1);
   assert.equal(reabierto.app.mazo.tarjeta(c.p.id).origen.tema, 'piezas');

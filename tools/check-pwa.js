@@ -75,7 +75,7 @@ for (const prefijo of ['/', '/deutschraum-gym-v2/']) {
   // T5: Moldes SIN RED: el tema está en el precache, una ruta de «dónde y adónde» termina y los tiempos quedan en IndexedDB
   ok(['marcos', 'ejercicios-donde', 'ejercicios-conectores', 'feedback', 'decision', 'leccion'].every(f => cache.urls.some(u => u.endsWith(`/content/moldes/${f}.json`))), 'el tema «moldes» está en el precache');
   await p.goto(base); await p.waitForSelector('body[data-listo="1"]');
-  await p.click('#moldes-donde'); await p.click('#a-practicar-moldes');
+  await p.click('#caso-dos-vias'); await p.click('#a-practicar-moldes');
   for (let i = 0; i < 250; i++) { await p.waitForSelector('button.opcion, #resultado'); if (await p.$('#resultado')) break; await p.click('button.opcion'); await p.waitForSelector('#siguiente'); await p.click('#siguiente'); }
   await p.waitForSelector('#resultado'); ok(/de 28 a la primera/.test(await p.textContent('#resultado')), 'SIN RED: una ruta de Moldes (28 preguntas) termina: ' + await p.textContent('#resultado'));
   const mol = await p.evaluate(() => new Promise(r => { const q = indexedDB.open('deutschraum-gym'); q.onsuccess = () => { const g = q.result.transaction('kv').objectStore('kv').get('motor:dg.moldes-donde'); g.onsuccess = () => { const j = JSON.parse(g.result); r({ n: j.stats.answered, conTiempo: Object.values(j.items).filter((i) => i.lt && i.lt.n > 0).length }); }; }; }));

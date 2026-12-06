@@ -40,19 +40,19 @@ async function jugarRuta(raiz, { r, ms = 2000, fallar = new Set() } = {}) {
 
 test('el inicio tiene la tarjeta de Moldes con sus dos usos y sus dos lecciones; la 1.ª vez cada uso pasa por su lección de 30 s (reabrible)', async () => {
   const { raiz } = await arrancar();
-  assert.ok(q(raiz, '.tarjeta.moldes')); for (const id of ['#moldes-donde', '#moldes-conectores', '#moldes-leccion-donde', '#moldes-leccion-conectores']) assert.ok(q(raiz, id), id);
+  assert.ok(q(raiz, '#tp-frases #moldes-conectores')); for (const id of ['#caso-dos-vias', '#moldes-conectores', '#lecciones-orden']) assert.ok(q(raiz, id), id);
   await abrir(raiz, '#moldes-conectores');
   assert.equal(raiz.dataset.pantalla, 'moldes-leccion'); assert.match(q(raiz, 'h1').textContent, /conector manda el verbo/);
   assert.ok(raiz.querySelectorAll('.ejemplos li .de[lang="de"]').length >= 3); assert.equal(raiz.querySelectorAll('.contraste p').length, 2);
   assert.ok(q(raiz, '.leccion').textContent.split(/\s+/).filter(Boolean).length <= 130);
   assert.ok(!/Satzklammer|MEMORY|trigger|GA-\d|Das Leben/.test(raiz.textContent));
   clic(raiz, '#a-practicar-moldes'); assert.equal(raiz.dataset.pantalla, 'moldes-practica');
-  clic(raiz, '.enlace'); await abrir(raiz, '#moldes-donde'); assert.equal(raiz.dataset.pantalla, 'moldes-leccion', 'la lección de «dónde» es otra, aún no vista');
+  clic(raiz, '.enlace'); await abrir(raiz, '#caso-dos-vias'); assert.equal(raiz.dataset.pantalla, 'moldes-leccion', 'la lección de «dónde» es otra, aún no vista');
 });
 
 test('la ruta de «dónde y adónde»: 8 del MISMO marco, 8 del otro y 12 mezclados (28 preguntas); el marco no cambia dentro de un bloque', async () => {
   const { raiz, app, r } = await arrancar();
-  await abrir(raiz, '#moldes-donde'); clic(raiz, '#a-practicar-moldes');
+  await abrir(raiz, '#caso-dos-vias'); clic(raiz, '#a-practicar-moldes');
   assert.equal(q(raiz, '#avance').textContent.trim(), 'Molde 1 de 2 · 1 / 8');
   assert.match(q(raiz, '#molde-rotulo').textContent, /no cambia: sólo el hueco/);
   const log = await jugarRuta(raiz, { r });
@@ -80,7 +80,7 @@ test('la ruta de conectores: 3 bloques (weil, denn, deshalb) de 8 y una mezcla d
 
 test('un fallo muestra el diagnóstico exacto, la rutina de 3 preguntas con la decisiva marcada y el hueco vuelve a salir', async () => {
   const { raiz } = await arrancar();
-  await abrir(raiz, '#moldes-donde'); clic(raiz, '#a-practicar-moldes');
+  await abrir(raiz, '#caso-dos-vias'); clic(raiz, '#a-practicar-moldes');
   const it = actual(raiz), mala = it.options.find((o) => o !== it.answer);
   q(raiz, `[data-opcion="${mala}"]`).click();
   const panel = q(raiz, '.panel.fallo'); assert.ok(panel);
@@ -106,7 +106,7 @@ test('conectores: el feedback de cada tipo de error aparece con el conector y su
 
 test('tiempos y progreso quedan guardados en IndexedDB aparte (dg.moldes-donde) y no tocan Piezas ni Orden', async () => {
   const r = reloj(), { raiz, idb, app } = await arrancar({ r });
-  await abrir(raiz, '#moldes-donde'); clic(raiz, '#a-practicar-moldes'); await jugarRuta(raiz, { r, ms: 3000 }); await espera();
+  await abrir(raiz, '#caso-dos-vias'); clic(raiz, '#a-practicar-moldes'); await jugarRuta(raiz, { r, ms: 3000 }); await espera();
   const g = JSON.parse(await (await abrirDB({ idb })).get('motor:dg.moldes-donde'));
   assert.equal(g.stats.answered, 28); assert.ok(Object.values(g.items).every((i) => i.lt && i.lt.avg === 3000));
   assert.equal(app.motor.state().stats.answered, 0);
@@ -115,10 +115,10 @@ test('tiempos y progreso quedan guardados en IndexedDB aparte (dg.moldes-donde) 
 
 test('al reabrir la app el progreso sigue, no se repite la lección y la ruta siguiente cambia de grupo (lo menos practicado)', async () => {
   const a = await arrancar();
-  await abrir(a.raiz, '#moldes-donde'); clic(a.raiz, '#a-practicar-moldes');
+  await abrir(a.raiz, '#caso-dos-vias'); clic(a.raiz, '#a-practicar-moldes');
   const log1 = await jugarRuta(a.raiz); await espera();
   const b = await arrancar({ idb: a.idb });
-  await abrir(b.raiz, '#moldes-donde'); assert.equal(b.raiz.dataset.pantalla, 'moldes-practica');
+  await abrir(b.raiz, '#caso-dos-vias'); assert.equal(b.raiz.dataset.pantalla, 'moldes-practica');
   const log2 = await jugarRuta(b.raiz);
   const grupo = (l) => porId.get(l[0].id).meta.grupo;
   assert.notEqual(grupo(log1), grupo(log2), 'la 2.ª ruta usa otro grupo (in → auf)');
@@ -126,12 +126,12 @@ test('al reabrir la app el progreso sigue, no se repite la lección y la ruta si
 });
 
 test('«Salir» y el botón atrás del móvil vuelven al inicio; si no hay contenido el inicio lo dice', async () => {
-  const { raiz, win } = await arrancar();
-  await abrir(raiz, '#moldes-leccion-donde'); clic(raiz, '#a-practicar-moldes');
+  const { raiz, win, app: app0 } = await arrancar();
+  await app0.moldes.abrir('donde', { soloLeccion: true }); await espera(); clic(raiz, '#a-practicar-moldes');
   win.history.back(); await espera(30); assert.equal(raiz.dataset.pantalla, 'inicio');
-  await abrir(raiz, '#moldes-donde'); clic(raiz, '.cabecera .enlace'); assert.equal(raiz.dataset.pantalla, 'inicio');
+  await abrir(raiz, '#caso-dos-vias'); clic(raiz, '.cabecera .enlace'); assert.equal(raiz.dataset.pantalla, 'inicio');
   const sin = await arrancar({ cargar: null });
-  await abrir(sin.raiz, '#moldes-donde'); assert.equal(sin.raiz.dataset.pantalla, 'inicio'); assert.match(q(sin.raiz, '#moldes-estado').textContent, /No pude cargar/);
+  await abrir(sin.raiz, '#caso-dos-vias'); assert.equal(sin.raiz.dataset.pantalla, 'inicio'); assert.match(q(sin.raiz, '#caso-estado').textContent, /No pude cargar/);
 });
 
 test('ningún texto alemán queda sin lang="de" y nunca se ve «null» ni un hueco {x}', async () => {
@@ -147,7 +147,7 @@ test('«Mi progreso» incluye Moldes: «sin datos» al principio y tiempos reale
   const { raiz } = await arrancar();
   clic(raiz, '#progreso-btn'); await espera(40);
   assert.ok(q(raiz, '#moldes-progreso')); assert.ok(/sin datos aún · 0 de 160/.test(q(raiz, '[data-modo-moldes="donde"]').textContent));
-  clic(raiz, '#inicio'); await abrir(raiz, '#moldes-donde'); clic(raiz, '#a-practicar-moldes'); await jugarRuta(raiz);
+  clic(raiz, '#inicio'); await abrir(raiz, '#caso-dos-vias'); clic(raiz, '#a-practicar-moldes'); await jugarRuta(raiz);
   clic(raiz, '#inicio'); clic(raiz, '#progreso-btn'); await espera(40);
   assert.ok(!/sin datos aún/.test(q(raiz, '[data-modo-moldes="donde"]').textContent)); assert.ok(/sin datos aún/.test(q(raiz, '[data-modo-moldes="conectores"]').textContent));
 });

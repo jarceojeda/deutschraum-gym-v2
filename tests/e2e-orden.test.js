@@ -38,7 +38,7 @@ const jugarSerie = async (raiz, pantalla, { fallarPrimero = false } = {}) => {
 
 test('el inicio tiene la tarjeta de Orden; la 1.ª vez Clasificar pasa por la lección de 30 s (reabrible)', async () => {
   const { raiz } = await arrancar();
-  assert.ok(q(raiz, '.tarjeta.orden')); assert.ok(q(raiz, '#orden-clasificar') && q(raiz, '#orden-mover') && q(raiz, '#orden-leccion'));
+  assert.ok(q(raiz, '#tp-frases')); assert.ok(q(raiz, '#orden-clasificar') && q(raiz, '#orden-mover') );
   await abrir(raiz, '#orden-clasificar');
   assert.equal(raiz.dataset.pantalla, 'orden-leccion');
   assert.ok(raiz.querySelectorAll('.ejemplos li .de[lang="de"]').length >= 1); assert.equal(raiz.querySelectorAll('.contraste p').length, 2);
@@ -121,7 +121,7 @@ test('al reabrir la app el progreso de cada modo sigue y la lección no vuelve a
   const b = await arrancar({ idb: a.idb });
   await abrir(b.raiz, '#orden-mover'); assert.equal(b.raiz.dataset.pantalla, 'orden-mover');
   assert.ok(b.app.orden.motorDe('mover').state().stats.answered >= 6);
-  clic(b.raiz, '.enlace'); await abrir(b.raiz, '#orden-leccion'); assert.equal(b.raiz.dataset.pantalla, 'orden-leccion'); assert.match(q(b.raiz, '#a-practicar-orden').textContent, /Practicar ahora/);
+  clic(b.raiz, '.enlace'); await b.app.orden.abrir('clasificar', { soloLeccion: true }); await espera(); assert.equal(b.raiz.dataset.pantalla, 'orden-leccion'); assert.match(q(b.raiz, '#a-practicar-orden').textContent, /Practicar ahora/);
 });
 
 test('«Salir» y el botón atrás del móvil vuelven al inicio', async () => {
