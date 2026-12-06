@@ -1,6 +1,8 @@
 # PLAN · Deutschraum Gym v2
 Marca `[x]` al cerrar. Cada tarea: una rama, un PR, pruebas en verde, `docs/ESTADO.md` actualizado. Modelo: Sonnet medium. 🧪 = Jorge prueba en el Pixel antes de seguir.
 
+> **Giro 2026-12-06:** la interfaz volvió a la de la v1 (Modo Tren) sobre el motor y el contenido de la v2; las pantallas propias, sprint, hablar y mazo de las tareas de abajo se eliminaron. El contenido de esas tareas sigue vigente y entra como ítems de los 7 módulos. Ver `docs/ESTADO.md`.
+
 ## Fase 0 · Base
 - [x] **T0 · Esqueleto PWA + CI + publicación.** `package.json` (`"type":"module"`, script `test`), `index.html`, `manifest.webmanifest`, iconos (copiar de la v1), `sw.js` con precache generado por `tools/build-sw.js` (versión por hash), capa `src/storage/` sobre IndexedDB con exportar/importar y checksum, `ci.yml` (pruebas) y `pages.yml` (despliegue a GitHub Pages desde Actions).
   *Hecho cuando:* pruebas del storage pasan (con `fake-indexeddb` como única dependencia de desarrollo); la URL de Pages muestra una pantalla «Hola» instalable y que abre sin red (comprobado con `tools/check-pwa.js` portado de la v1); Jorge sabe la URL.

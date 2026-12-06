@@ -12,6 +12,7 @@ App de práctica de alemán (A1→B1) para **Jorge** (hispanohablante; responde 
 Una PWA que entrena **automatización** (acertar rápido y sin pensar): piezas (preposición+artículo+sustantivo), moldes (marco fijo, hueco variable), orden de la oración, velocidad y voz. Los ejercicios sueltos ya estaban bien en la v1; lo nuevo es el **método** y las **explicaciones**.
 
 ## Reglas técnicas
+- **Interfaz = la de la v1** (Modo Tren): `src/ui/dgui-*.js` son IIFE que cuelgan de `globalThis.DGUI` y se cargan como imports de efecto desde `src/app.js`; `src/arranque.js` monta motor + contenido + UI (también lo usan las pruebas de pantalla, `tests/ui-arnes.js`). No volver a una UI propia por pantallas: el contenido nuevo entra como ítems del motor.
 - HTML/CSS/JS **vanilla con módulos ES**, sin frameworks y sin paso de build al principio. Datos en **archivos JSON por tema**, cargados bajo demanda; el service worker los precachea (sin límite de tamaño del HTML único de la v1).
 - Progreso en **IndexedDB** (con copia de seguridad exportable/importable). Nunca `localStorage` para progreso.
 - Texto alemán en **NFC** (nunca NFD). Una diéresis perdida es un error.

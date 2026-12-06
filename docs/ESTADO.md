@@ -1,4 +1,26 @@
 # ESTADO · Deutschraum Gym v2
+
+## GIRO (2026-12-06) · la interfaz de la v1 sobre el contenido de la v2 — HECHO (falta la prueba de Jorge en el Pixel)
+Jorge probó la v2 y la rechazó: «complicada, nada que ver con la v1». Se cambió la **interfaz** (no el contenido): vuelve la UI de la v1 / Modo Tren 1.9, con el motor y el contenido de la v2 debajo.
+**Qué hay ahora**
+- `index.html` → `src/app.js` (importa los archivos `src/ui/dgui-*.js` de la v1, que son IIFE y cuelgan de `globalThis.DGUI`; se cargan como imports de efecto) → `src/arranque.js` (`cargarContenido` + `montar`, también lo usan las pruebas). Un solo estilo: `src/estilo.css`.
+- Inicio como la v1: **Viaje combinado**, tamaño (10/20/30), nivel (Auto/A1/A2/B1), **Toques / Escribir**, una tarjeta por módulo (Verben, Artikel, Deklination, Präpositionen, Konnektoren, Wortschatz, Satzbau), «Mis errores», Consulta, Mi progreso. Consulta tiene un grupo nuevo **Lecciones** (las minilecciones de la v2, 30 s, sin ejercicios).
+- Progreso en IndexedDB con el prefijo `dg:` (**parte de cero**, como pidió Jorge). Ajustes, palabras y frases propias en la misma base. La copia de seguridad es la de la v1 (exporta el estado del motor con suma de comprobación); `src/storage/backup.js` se eliminó.
+- El contenido nuevo de la v2 (piezas, moldes, orden, género, caso, pasado, verbos con dativo) entra como ítems normales de los 7 módulos del motor.
+- **Eliminado (código muerto):** la UI propia de la v2 (`src/ui/piezas.js` y similares), sprint, hablar, mazo, rutas, diagnóstico, y la capa `feedback`/`decision` (JSON, esquemas, generadores y pruebas). Cada ítem conserva `meta.tipos` (tipo de error por distractor) pero la UI sólo usa la `explanation` del ítem.
+**Correcciones de contenido (auditorías de ChatGPT y Gemini, verificadas antes de tocar)**
+- «¿Hay movimiento?» era falso (`Ich laufe in den Park` / `im Park`): ahora la regla es «hacia dónde va» (Akkusativ) frente a «dónde está o pasa» (Dativ). También en `pasado` (sein: «vas de un lugar a otro o cambias de estado»; `ich habe getanzt` con haben).
+- «Al colegio» chocaba (`zur Schule` / `in die Schule` con la misma frase): la pieza con `in` + Akkusativ ahora es «a la biblioteca» (`Ich gehe heute in die Bibliothek, um zu lernen`).
+- `verbos-es`: faltaba el significado de «sich bewerben» (postularse) y la UI no lo mostraba.
+- **Auditorías que no se confirmaron:** `den`/`dem` y `meinem`/`meinen` tienen diagnóstico coherente en el contenido; las excepciones Wein/Bein/Schwein, Baum/Traum/Raum y Bier ya estaban en `genero-datos.js`; las contracciones sí existen (la v1 ya tenía la habilidad «Contracción»). Los diminutivos en -lein son raros pero correctos (la lección ya lo dice); no se quitaron para no recortar contenido.
+**Verificado automáticamente:** `npm run test:rapido` con la interfaz real en jsdom (36+62 pruebas de pantalla, cápsulas, tablas, sufijos, palabras, voz, retención, variantes); `node tools/check-pwa.js` en Chromium real: service worker, caché `dg2-` con TODO el sitio, instalable, sesión jugada con IndexedDB real, recarga **sin red**, progreso conservado, Consulta sin red, sin errores de página, en la raíz y en la subruta de Pages; capturas a 360 y 393 px (claro y oscuro) revisadas a ojo.
+**NO verificado:** nada en el Pixel (ni toques, ni teclado, ni voz real, ni instalación); `tools/audit-ux.js` **falla** (ver pendientes); la revisión de alemán/español la hizo un modelo, no una persona nativa; `revisor-contenido` no se ejecutó sobre las correcciones de este giro (son 1 pieza y las reglas de movimiento).
+**Pendiente / decisiones de Jorge**
+1. **`tests/ui-variedad.test.js` falla (guarda de variedad):** el contenido de pasado triplicó las habilidades de Verben (de 4 a 11) y las tarjetas de conjugar por persona pasaron a ser ≈4 % del Viaje combinado: en 600 ejercicios aparecen 5 de las 6 personas (falta «ihr»). No se relajó el umbral. Opciones: (a) dar más peso a la conjugación en Verben (cambio de motor, con prueba que falle antes), (b) mover el pasado a un módulo propio, (c) aceptar la dilución y bajar la exigencia con tu visto bueno.
+2. **`tools/audit-ux.js` falla** con dos tipos de hallazgo: letra < 14 px en textos secundarios del diseño de la v1 (12–13 px: etiquetas, semana, estadísticas) y dos falsos positivos del auditor (el hueco `.blank` lleva texto transparente a propósito; filas de la Consulta «solapan» con la barra fija al desplazarse). Opciones: subir esas letras a 14 px (cambia el aspecto de la v1) o fijar el mínimo en 12 px y corregir el auditor.
+3. La retroalimentación sigue siendo la `explanation` de cada ítem (+ «¿Por qué?»); no se añadió la línea corta «Elegiste X → …» porque el motor descarta `meta` y habría que cambiarlo.
+
+*(Historial anterior al giro: las pantallas y rutas propias que se describen abajo ya no existen.)*
 **T0–T11 hechas (ver `docs/PLAN.md`); lo pendiente de cada tarea está en su sección de abajo y en `docs/AUDITORIA.md`.** T0–T4, T5 (Moldes) y T5a (Verbos con Dativ) T5b (Sprint de Orden) y T5c (calibrar «rápido») hechas (🧪 pendiente en el Pixel).
 
 Decisiones: PWA estática en GitHub Pages (repo público); sin Cloudflare/Netlify por ahora; sin APK; progreso en IndexedDB; datos por tema bajo demanda; piloto = preposiciones (T2–T3), luego orden de la oración (T4–T5).
