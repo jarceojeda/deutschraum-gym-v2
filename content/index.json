@@ -573,6 +573,14 @@
    "nucleo": false,
    "defecto": true,
    "propio": true
+  },
+  {
+   "archivo": "consulta/indice.json",
+   "tema": "consulta",
+   "kind": "consulta-indice",
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
   }
  ]
 }

@@ -77,3 +77,11 @@ export async function cargarDeclinacion({ cargar, base = 'content/declinacion/' 
   const [ejercicios, feedback, decision, leccion] = await Promise.all(['ejercicios', 'feedback', 'decision', 'leccion'].map((a) => pedir(`${base}${a}.json`)));
   return { ejercicios: ejercicios.items, feedback: feedback.items, decision: decision.items, leccion: leccion.items };
 }
+
+// Consulta (T10 · F4): el índice y TODAS las lecciones; sólo se pide cuando la persona abre «Consulta» (el service worker ya las tiene).
+export async function cargarConsulta({ cargar, base = 'content/' } = {}) {
+  const pedir = cargar || (async (ruta) => { const r = await fetch(new URL(ruta, document.baseURI)); if (!r.ok) throw new Error(`${ruta}: ${r.status}`); return r.json(); });
+  const indice = await pedir(`${base}consulta/indice.json`);
+  const docs = await Promise.all(indice.archivos.map((a) => pedir(`${base}${a}`)));
+  return { indice, lecciones: docs.flatMap((d) => d.items) };
+}

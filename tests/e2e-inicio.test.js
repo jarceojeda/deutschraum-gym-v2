@@ -19,16 +19,27 @@ async function arrancar({ idb = new IDBFactory(), ahora } = {}) {
   return { raiz, almacen, api, idb };
 }
 
-test('arriba va «Siguiente recomendado» con un solo botón; los grupos vienen plegados', async () => {
+// Cuenta lo que se ve sin tocar nada: botones y títulos de grupo que no están dentro de un <details> cerrado.
+const entradasVisibles = (raiz) => todos(raiz, 'button, summary, a[href]').filter((e) => { for (let p = e.parentElement; p && p !== raiz; p = p.parentElement) if (p.matches('details:not([open])') && !(e.tagName === 'SUMMARY' && e.parentElement === p)) return false; return !e.hidden; });
+const MAX_ENTRADAS_VISIBLES = 6;   // T10 · A: el inicio debe verse simple (Empezar, Practicar, Mazo, Consulta, Más…)
+
+test('T10 · el inicio muestra pocas entradas sin tocar nada (máximo razonable) y «Siguiente recomendado» va primero', async () => {
   const { raiz } = await arrancar();
-  const hijos = [...q(raiz, 'header.marca-app').parentElement.children], iS = hijos.findIndex((e) => e.classList.contains('sugerencia')), iG = hijos.findIndex((e) => e.matches('details.grupo'));
-  assert.ok(iS >= 0 && iS < iG, 'la sugerencia va antes que los grupos');
+  const vis = entradasVisibles(raiz);
+  assert.ok(vis.length <= MAX_ENTRADAS_VISIBLES, `entradas visibles: ${vis.length} (${vis.map((e) => e.id || e.textContent.trim().slice(0, 20)).join(' | ')}) > ${MAX_ENTRADAS_VISIBLES}`);
+  assert.ok(vis.length >= 4, 'hay un camino claro y las entradas principales');
+  assert.equal(vis[0].id, 'siguiente-recomendado', 'lo primero que se ve es el camino recomendado');
+  for (const id of ['abrir-mazo', 'consulta-btn']) assert.ok(vis.some((e) => e.id === id), `${id} visible`);
+});
+test('arriba va «Siguiente recomendado» con un solo botón; los temas van dentro de «Practicar por tema», plegados', async () => {
+  const { raiz } = await arrancar();
+  const hijos = [...q(raiz, 'header.marca-app').parentElement.children], iS = hijos.findIndex((e) => e.classList.contains('sugerencia')), iE = hijos.findIndex((e) => e.classList.contains('entradas'));
+  assert.ok(iS >= 0 && iS < iE, 'la sugerencia va antes que las entradas');
   assert.equal(q(raiz, '#siguiente-recomendado').dataset.tema, 'piezas', 'sin historial, Piezas');
-  assert.deepEqual(todos(raiz, 'details.grupo').map((d) => d.id), ['g-preps', 'g-orden', 'g-moldes', 'g-genero', 'g-pasado', 'g-hablar']);
-  assert.ok(todos(raiz, 'details.grupo').every((d) => !d.open));
-  // después de los grupos: Mazo, Sprint, Progreso
-  const resto = hijos.slice(hijos.lastIndexOf(todos(raiz, 'details.grupo').at(-1)) + 1).filter((e) => e.matches('section')).map((e) => e.className.split(' ').find((c) => ['mazo', 'sprint', 'progreso'].includes(c)));
-  assert.deepEqual(resto, ['mazo', 'sprint', 'progreso']);
+  assert.deepEqual([...q(raiz, '.entradas').children].map((e) => e.id), ['g-practicar', 'abrir-mazo', 'consulta-btn', 'g-mas']);
+  assert.deepEqual(todos(raiz, '#g-practicar details.grupo').map((d) => d.id), ['g-preps', 'g-orden', 'g-moldes', 'g-genero', 'g-pasado', 'g-hablar']);
+  assert.ok(todos(raiz, 'details').every((d) => !d.open));
+  assert.deepEqual(todos(raiz, '#g-mas button').map((b) => b.id), ['sprint', 'progreso-btn']);
 });
 test('«Empezar» lleva a la lección de Piezas la 1.ª vez; el tema practicado deja de ser el recomendado', async () => {
   const { raiz, almacen } = await arrancar();
@@ -57,7 +68,7 @@ test('no se pierde ninguna función: todos los accesos anteriores (y los de Caso
   const { raiz } = await arrancar();
   const ids = ['practicar', 'ver-leccion', 'orden-clasificar', 'orden-mover', 'sprint-orden', 'orden-leccion', 'moldes-donde', 'moldes-conectores', 'moldes-leccion-donde', 'moldes-leccion-conectores',
     'verbos-dativ', 'verbos-leccion-btn', 'caso-dativ', 'caso-akkusativ', 'caso-mezcla', 'caso-dos-vias', 'caso-leccion-btn', 'decl-articulo', 'decl-adjetivo', 'decl-mezcla', 'sprint-declinacion', 'decl-leccion-articulo', 'decl-leccion-adjetivo', 'genero-terminaciones', 'genero-sustantivos', 'genero-leccion-btn', 'genero-lista-btn',
-    'pasado-practicar', 'pasado-conjugar', 'moldes-pasado', 'sprint-pasado', 'pasado-leccion-btn', 'moldes-leccion-pasado', 'hablar-piezas', 'hablar-moldes', 'hablar-pasado', 'abrir-mazo', 'sprint', 'progreso-btn'];
+    'pasado-practicar', 'pasado-conjugar', 'moldes-pasado', 'sprint-pasado', 'pasado-leccion-btn', 'moldes-leccion-pasado', 'hablar-piezas', 'hablar-moldes', 'hablar-pasado', 'abrir-mazo', 'sprint', 'progreso-btn', 'consulta-btn'];
   for (const id of ids) assert.ok(q(raiz, `button#${id}`), id);
-  for (const s of todos(raiz, 'details.grupo > summary')) assert.ok(s.textContent.trim().length > 3);
+  for (const s of todos(raiz, 'details > summary')) assert.ok(s.textContent.trim().length > 3);
 });
