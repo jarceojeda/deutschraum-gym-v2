@@ -13,6 +13,8 @@ jobs:
         run: npm ci
       - name: Validar contenido (esquemas + todo content/)
         run: npm run validar
+      - name: Auditoría de contenido (T11: una sola correcta, traducciones, NFC, sin etiquetas, lecciones ≤ 90 palabras…)
+        run: npm run audit-contenido
       - name: Pruebas (motor, simulaciones, contenido, storage, sitio)
         run: npm test
       - name: El sitio se construye

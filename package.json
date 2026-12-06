@@ -19,6 +19,7 @@
     "gen-genero": "node tools/gen-genero.js",
     "gen-declinacion": "node tools/gen-declinacion.js",
     "gen-pasado": "node tools/gen-pasado.js",
+    "audit-contenido": "node tools/audit-contenido.js",
     "audit-ux": "node tools/audit-ux.js",
     "mapa": "node tools/mapa-fuentes.js"
   },

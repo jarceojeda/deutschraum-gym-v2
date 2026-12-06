@@ -61,6 +61,20 @@ function auditarPantalla({ reducido }) {
   if (document.documentElement.scrollWidth > innerWidth + 1) hallazgos.push(`desbordamiento horizontal (${document.documentElement.scrollWidth} > ${innerWidth})`);
   const primaria = [...document.querySelectorAll('button.primario')].filter(visible)[0];
   if (primaria) { const r = primaria.getBoundingClientRect(); if (r.bottom > innerHeight + 1 || r.top < 0) hallazgos.push(`la acción principal no se ve sin desplazarse: ${id(primaria)} (bottom ${Math.round(r.bottom)} > ${innerHeight})`); }
+  // 5b) T11: el color nunca es la única señal. Los chips llevan texto (y la forma o la letra); lo marcado como acierto/fallo lleva símbolo, texto o un borde distinto, no sólo otro color.
+  for (const el of document.querySelectorAll('.chip')) {
+    if (!visible(el)) continue;
+    const t = [...el.querySelectorAll('span, b')].filter((x) => x.getAttribute('aria-hidden') !== 'true' || x.matches('.letra')).map((x) => x.textContent).join('').trim() || el.textContent.trim();
+    if (t.replace(/[^\p{L}]/gu, '').length < 1) hallazgos.push(`chip sin texto (sólo color): ${id(el)}`);
+    if (el.classList.contains('caso') && !el.querySelector('.letra b')?.textContent.trim()) hallazgos.push(`chip de caso sin letra: ${id(el)}`);
+  }
+  for (const el of document.querySelectorAll('.ok, .mal, .acierto, .fallo, .correcta, .incorrecta')) {
+    if (!visible(el) || el.matches('.hueco')) continue;   // el hueco muestra la forma correcta en acierto y en fallo; lo que dice «fallaste» es el panel (abajo)
+    if (el.matches('.panel')) { if (el.textContent.replace(/[^\p{L}]/gu, '').length < 8) hallazgos.push(`panel de resultado sin texto (sólo color): ${id(el)}`); continue; }
+    const marca = /[✔✓✖✗×✘]/.test(el.textContent) || ['::before', '::after'].some((q) => { const c = getComputedStyle(el, q).content; return c && c !== 'none' && c !== 'normal'; }) || el.querySelector('svg, .icono, .forma');
+    const cs = getComputedStyle(el), borde = cs.borderStyle !== 'none' && parseFloat(cs.borderWidth) >= 2 || cs.textDecorationLine !== 'none' || cs.outlineStyle !== 'none';
+    if (!marca && !borde) hallazgos.push(`estado ok/mal sólo por color: ${id(el)}`);
+  }
   // 5) movimiento reducido
   if (reducido) for (const el of document.querySelectorAll('*')) {
     const cs = getComputedStyle(el), dur = (v) => v.split(',').some((x) => parseFloat(x) > 0);
@@ -103,6 +117,8 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
     const r = await p.evaluate(() => { const vis = [...document.querySelectorAll('#app button')].filter((e) => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true }) && e.getBoundingClientRect().height > 0);
       return { filas: vis.filter((e) => e.classList.contains('fila')).map((e) => Math.round(e.getBoundingClientRect().height)), n: vis.length, volver: Math.round(document.querySelector('#tema-volver').getBoundingClientRect().height) }; });
     if (r.filas.length < 3 || r.filas.length > 5 || r.filas.some((h) => h < 48) || r.volver < 48 || r.n > 12) { console.log(`      · [${nombreCtx}] tema ${t}: ${JSON.stringify(r)}`); total++; }
+    { const tocable = await p.evaluate(() => { const b = document.querySelector('#tema-volver'), s = b.getBoundingClientRect(), e = document.elementFromPoint(s.x + s.width / 2, s.y + s.height / 2); return e === b || b.contains(e); });
+      if (!tocable) { console.log(`      · [${nombreCtx}] tema ${t}: «← Volver» tapado por otro elemento`); total++; } }   // T11: «volver» siempre pulsable
     await p.click('#tema-volver'); await p.waitForSelector('#siguiente-recomendado');
   }
   await ctx.addInitScript(() => { window.__gruposAbiertos = true; });   // el resto del recorrido necesita los botones a la vista
@@ -371,6 +387,7 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
   if (!sFallo) { console.log('  ✖ no se pudo provocar un fallo en el Sprint'); total++; }
   if (!vistoFallo) { console.log('  ✖ no se pudo provocar un fallo para auditar el feedback'); total++; }
   if (errs.length) { console.log('  ✖ errores de consola/página: ' + errs[0]); total++; }
+  { const ls = await p.evaluate(() => localStorage.length); if (ls) { console.log(`  ✖ [${nombreCtx}] localStorage tiene ${ls} claves: el progreso va en IndexedDB`); total++; } }   // T11
   await ctx.close();
 }
 srv.close(); await b.close();
