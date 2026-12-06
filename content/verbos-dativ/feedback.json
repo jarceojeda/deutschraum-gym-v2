@@ -1,0 +1,5 @@
+{"kind":"feedback","version":1,"tema":"verbos-dativ","origen":"v2:original","items":[
+{"id":"fb-ver-caso","tipo":"caso","parametros":["elegida","lema","pregunta","correcta"],"plantilla":"Elegiste «{elegida}», que lleva Akkusativ; «{lema}» es de los verbos con Dativ.\n{pregunta}\nCorrecto: «{correcta}»."},
+{"id":"fb-ver-verbo","tipo":"verbo","parametros":["elegida","verbo_elegido","lema","pregunta","correcta"],"plantilla":"Elegiste «{elegida}», pero «{verbo_elegido}» lleva Akkusativ y aquí la persona va en Dativ: hace falta «{lema}», de la lista.\n{pregunta}\nCorrecto: «{correcta}»."},
+{"id":"fb-ver-forma","tipo":"forma","parametros":["elegida","lema","dat","pregunta","correcta"],"plantilla":"«{elegida}» no es la forma de Dativ: con «{lema}» la persona va en Dativ y eso es «{dat}».\n{pregunta}\nCorrecto: «{correcta}»."}
+]}

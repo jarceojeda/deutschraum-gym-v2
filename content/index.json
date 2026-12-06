@@ -340,6 +340,51 @@
    "nucleo": false,
    "defecto": true,
    "propio": true
+  },
+  {
+   "archivo": "verbos-dativ/piezas.json",
+   "tema": "verbos-dativ",
+   "kind": "chunk",
+   "n": 30,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "verbos-dativ/ejercicios.json",
+   "tema": "verbos-dativ",
+   "kind": "items",
+   "n": 30,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "verbos-dativ/feedback.json",
+   "tema": "verbos-dativ",
+   "kind": "feedback",
+   "n": 3,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "verbos-dativ/decision.json",
+   "tema": "verbos-dativ",
+   "kind": "decision",
+   "n": 1,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "verbos-dativ/leccion.json",
+   "tema": "verbos-dativ",
+   "kind": "leccion",
+   "n": 1,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
   }
  ]
 }

@@ -80,16 +80,22 @@ function tagsOk(it, errs) {
   if (new Set(it.tags).size !== it.tags.length) errs.push(err('tags-repetidos', it.id, '«tags» tiene repetidos', 'tags'));
 }
 
-// ---------- chunk: {id, de, es, prep, caso, genero?, nivel, tags[]} ----------
+// ---------- chunk: {id, de, es, prep | verbo+lema, caso, genero?, nivel, tags[]} ----------
+// T5a: la pieza empieza por la preposición (`prep`) o, en los verbos con Dativ, por el verbo conjugado (`verbo`, con su infinitivo en `lema`).
 export function validarChunk(it) {
   const errs = []; if (!comunes(it, errs)) return errs;
-  const okDe = requerido(it, 'de', 'texto', errs), okEs = requerido(it, 'es', 'texto', errs), okPrep = requerido(it, 'prep', 'texto', errs);
+  const okDe = requerido(it, 'de', 'texto', errs), okEs = requerido(it, 'es', 'texto', errs);
+  const conVerbo = it.verbo !== undefined && it.verbo !== null, conPrep = it.prep !== undefined && it.prep !== null;
+  if (conVerbo && conPrep) errs.push(err('prep-y-verbo', it.id, 'una pieza empieza por «prep» o por «verbo», no por las dos', 'verbo'));
+  const okPrep = conVerbo ? false : requerido(it, 'prep', 'texto', errs), okVerbo = conVerbo && !conPrep ? requerido(it, 'verbo', 'texto', errs) : false;
+  if (conVerbo) requerido(it, 'lema', 'texto', errs);
   enumerado(it, 'caso', ['Akk', 'Dat', 'Gen'], errs); enumerado(it, 'genero', GENEROS, errs, false); enumerado(it, 'nivel', NIVELES, errs);
   tagsOk(it, errs);
   if (okDe) {
     if (it.de.includes('___')) errs.push(err('hueco-en-pieza', it.id, 'la pieza es completa, sin hueco', 'de'));
     if (/[.!?,;:]$/.test(it.de.trim())) errs.push(err('pieza-con-puntuacion', it.id, 'la pieza no lleva puntuación final', 'de'));
     if (okPrep && nfc(it.de).split(/\s+/)[0].toLowerCase() !== nfc(it.prep).toLowerCase()) errs.push(err('pieza-sin-prep', it.id, `la pieza debe empezar por la preposición «${it.prep}»`, 'de'));
+    if (okVerbo && nfc(it.de).split(/\s+/)[0].toLowerCase() !== nfc(it.verbo).toLowerCase()) errs.push(err('pieza-sin-verbo', it.id, `la pieza debe empezar por el verbo «${it.verbo}»`, 'de'));
   }
   void okEs;
   return errs;

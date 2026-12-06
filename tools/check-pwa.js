@@ -71,6 +71,15 @@ for (const prefijo of ['/', '/deutschraum-gym-v2/']) {
   await p.waitForSelector('#resultado'); ok(/de 28 a la primera/.test(await p.textContent('#resultado')), 'SIN RED: una ruta de Moldes (28 preguntas) termina: ' + await p.textContent('#resultado'));
   const mol = await p.evaluate(() => new Promise(r => { const q = indexedDB.open('deutschraum-gym'); q.onsuccess = () => { const g = q.result.transaction('kv').objectStore('kv').get('motor:dg.moldes-donde'); g.onsuccess = () => { const j = JSON.parse(g.result); r({ n: j.stats.answered, conTiempo: Object.values(j.items).filter((i) => i.lt && i.lt.n > 0).length }); }; }; }));
   ok(mol.n >= 28 && mol.conTiempo > 0, 'los tiempos de Moldes quedaron en IndexedDB (Chromium real): ' + JSON.stringify(mol));
+  // T5a: Verbos con Dativ SIN RED: el tema está en el precache, una serie de 10 termina y queda guardada en IndexedDB
+  ok(['ejercicios', 'feedback', 'decision', 'leccion'].every(f => cache.urls.some(u => u.endsWith(`/content/verbos-dativ/${f}.json`))), 'el tema «verbos-dativ» está en el precache');
+  await p.goto(base); await p.waitForSelector('body[data-listo="1"]');
+  await p.click('#verbos-dativ'); await p.click('#a-practicar-verbos');
+  for (let i = 0; i < 60; i++) { await p.waitForSelector('button.opcion, #resultado'); if (await p.$('#resultado')) break; await p.click('button.opcion'); await p.waitForSelector('#siguiente'); await p.click('#siguiente'); }
+  await p.waitForSelector('#resultado'); ok(/de \d+ a la primera/.test(await p.textContent('#resultado')), 'SIN RED: una serie de Verbos con Dativ termina: ' + await p.textContent('#resultado'));
+  await p.waitForTimeout(300);
+  const ver = await p.evaluate(() => new Promise(r => { const q = indexedDB.open('deutschraum-gym'); q.onsuccess = () => { const g = q.result.transaction('kv').objectStore('kv').get('motor:dg.verbos-dativ'); g.onsuccess = () => r(g.result ? JSON.parse(g.result).stats.answered : 0); }; }));
+  ok(ver >= 10, 'el progreso de Verbos con Dativ quedó en IndexedDB (Chromium real): ' + ver);
   ok(errs.length === 0, 'sin errores de página' + (errs.length ? ': ' + errs[0] : ''));
   await ctx.close(); srv.close();
 }

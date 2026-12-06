@@ -167,6 +167,19 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
     if (await p.$('.panel.fallo')) { cFallo = true; await mirar('moldes-conectores-fallo'); }
     else await p.click('#siguiente');
   }
+  // T5a: Verbos con Dativ (lección, pregunta, fallo con la rutina, resumen)
+  await p.goto(p.url()); await p.waitForSelector('#verbos-dativ'); await mirar('inicio-con-verbos');
+  await p.click('#verbos-dativ'); await p.waitForSelector('#a-practicar-verbos'); await mirar('verbos-leccion');
+  await p.click('#a-practicar-verbos'); await p.waitForSelector('button.opcion'); await mirar('verbos-pregunta');
+  let vFallo = false;
+  for (let i = 0; i < 80 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'verbos-practica'; i++) {
+    await p.waitForSelector('button.opcion'); const bs = await p.$$eval('button.opcion', (x) => x.map((y) => y.dataset.opcion));
+    await p.click(`[data-opcion="${bs[i === 0 ? 1 : 0]}"]`); await p.waitForSelector('#siguiente');
+    if (await p.$('.panel.fallo') && !vFallo) { vFallo = true; await mirar('verbos-fallo'); }
+    await p.click('#siguiente');
+  }
+  await p.waitForSelector('#resultado'); await mirar('verbos-resumen');
+  if (!vFallo) { console.log('  ✖ no se pudo provocar un fallo en Verbos con Dativ'); total++; }
   if (!moFallo || !cFallo || !moMezcla) { console.log('  ✖ no se pudo ver un fallo/mezcla en Moldes'); total++; }
   if (!oFallo || !mFallo) { console.log('  ✖ no se pudo provocar un fallo en Orden'); total++; }
   if (!sFallo) { console.log('  ✖ no se pudo provocar un fallo en el Sprint'); total++; }
