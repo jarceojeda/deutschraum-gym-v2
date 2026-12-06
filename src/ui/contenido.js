@@ -31,3 +31,11 @@ export async function cargarVerbos({ cargar, base = 'content/verbos-dativ/' } = 
   const [ejercicios, feedback, decision, leccion] = await Promise.all(ARCHIVOS_VERBOS.map((a) => pedir(`${base}${a}.json`)));
   return { ejercicios: ejercicios.items, feedback: feedback.items, decision: decision.items[0], leccion: leccion.items[0] };
 }
+
+// Género (T6): sólo se pide cuando la persona abre el tema (el service worker ya lo tiene en caché).
+const ARCHIVOS_GENERO = ['ejercicios', 'terminaciones', 'feedback', 'decision', 'leccion'];
+export async function cargarGenero({ cargar, base = 'content/genero/' } = {}) {
+  const pedir = cargar || (async (ruta) => { const r = await fetch(new URL(ruta, document.baseURI)); if (!r.ok) throw new Error(`${ruta}: ${r.status}`); return r.json(); });
+  const [ejercicios, terminaciones, feedback, decision, leccion] = await Promise.all(ARCHIVOS_GENERO.map((a) => pedir(`${base}${a}.json`)));
+  return { ejercicios: ejercicios.items, terminaciones: terminaciones.items, feedback: feedback.items, decision: decision.items[0], leccion: leccion.items[0] };
+}

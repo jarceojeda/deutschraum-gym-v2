@@ -87,6 +87,33 @@ for (const prefijo of ['/', '/deutschraum-gym-v2/']) {
   await p.waitForSelector('#sprint-media'); ok(/^\d+,\d s$/.test(await p.textContent('#sprint-media')), 'SIN RED: un Sprint de Orden de 20 termina: ' + await p.textContent('#sprint-media'));
   const histO = await p.evaluate(() => new Promise(r => { const q = indexedDB.open('deutschraum-gym'); q.onsuccess = () => { const g = q.result.transaction('kv').objectStore('kv').get('sprint-orden:historial'); g.onsuccess = () => r(g.result); }; }));
   ok(Array.isArray(histO) && histO.length === 1 && histO[0].n === 20, 'el historial del Sprint de Orden quedó en IndexedDB');
+  // T6: Género y Mi mazo SIN RED: el tema está en el precache, una ruta de terminaciones termina, lo fallado entra al mazo y todo queda en IndexedDB
+  ok(['terminaciones', 'sustantivos', 'ejercicios', 'feedback', 'decision', 'leccion'].every(f => cache.urls.some(u => u.endsWith(`/content/genero/${f}.json`))), 'el tema «genero» está en el precache');
+  await p.goto(base); await p.waitForSelector('body[data-listo="1"]');
+  await p.click('#genero-terminaciones'); await p.waitForSelector('#a-practicar-genero, button.opcion');
+  if (await p.$('#a-practicar-genero')) await p.click('#a-practicar-genero');
+  let falloG = false;
+  for (let i = 0; i < 90; i++) {
+    await p.waitForSelector('button.opcion, #resultado'); if (await p.$('#resultado')) break;
+    const ops = await p.$$eval('button.opcion', bs => bs.map(b => b.dataset.opcion));
+    await p.click(`[data-opcion="${ops[i % ops.length]}"]`); await p.waitForSelector('#siguiente');
+    if (await p.$('.panel.fallo')) { falloG = true; ok(/\S/.test(await p.textContent('.panel.fallo')), 'SIN RED: el fallo de Género muestra su diagnóstico'); }
+    await p.click('#siguiente');
+  }
+  await p.waitForSelector('#resultado'); ok(/de \d+ a la primera/.test(await p.textContent('#resultado')), 'SIN RED: una ruta de Género termina: ' + await p.textContent('#resultado'));
+  await p.waitForTimeout(300);
+  const gen = await p.evaluate(() => new Promise(r => { const q = indexedDB.open('deutschraum-gym'); q.onsuccess = () => { const g = q.result.transaction('kv').objectStore('kv').get('motor:dg.genero'); g.onsuccess = () => r(g.result ? JSON.parse(g.result).stats.answered : 0); }; }));
+  ok(falloG && gen >= 10, 'el progreso de Género quedó en IndexedDB (Chromium real): ' + gen);
+  await p.goto(base); await p.waitForSelector('#abrir-mazo'); await p.click('#abrir-mazo'); await p.waitForSelector('#lista-mazo');
+  ok(await p.$$eval('#lista-mazo li', l => l.length) > 0, 'SIN RED: lo que falló en Género está en «Mi mazo»');
+  await p.click('[data-abrir]'); await p.waitForSelector('#nota-texto'); await p.fill('#nota-texto', 'Die Wohnung ist klein, aber schön.'); await p.click('#guardar-nota');
+  await p.waitForFunction(() => document.getElementById('nota-estado').textContent.length > 0); await p.waitForTimeout(300);
+  const nota = await p.evaluate(() => new Promise(r => { const q = indexedDB.open('deutschraum-gym'); q.onsuccess = () => { const tx = q.result.transaction('kv'), t = tx.objectStore('kv'), ks = t.getAllKeys(); ks.onsuccess = () => { const k = ks.result.filter(x => /^mazo:/.test(x)); r(k); }; }; }));
+  ok(nota.includes('mazo:items') && nota.includes('mazo:notas'), 'el mazo y la frase propia quedaron en IndexedDB (no en localStorage): ' + nota.join());
+  ok(await p.evaluate(() => !Object.keys(localStorage).some(k => /mazo|genero|dg\./i.test(k))), 'nada del progreso va a localStorage');
+  await p.click('#volver-mazo'); await p.waitForSelector('#repasar-mazo, #repasar-igual'); await p.click('#repasar-mazo, #repasar-igual');
+  for (let i = 0; i < 40; i++) { await p.waitForSelector('button.opcion, #resultado'); if (await p.$('#resultado')) break; await p.click('button.opcion'); await p.waitForSelector('#siguiente'); await p.click('#siguiente'); }
+  await p.waitForSelector('#resultado'); ok(/de \d+ a la primera/.test(await p.textContent('#resultado')), 'SIN RED: un repaso del mazo termina');
   ok(errs.length === 0, 'sin errores de página' + (errs.length ? ': ' + errs[0] : ''));
   await ctx.close(); srv.close();
 }

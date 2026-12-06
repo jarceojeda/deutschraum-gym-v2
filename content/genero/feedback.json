@@ -1,0 +1,6 @@
+{"kind":"feedback","version":1,"tema":"genero","origen":"v2:original","items":[
+{"id":"fb-gen-terminacion","tipo":"terminacion","parametros":["elegida","sustantivo","fin","pregunta","correcta","es","pista"],"plantilla":"Elegiste «{elegida}», pero «{sustantivo}» termina en «{fin}».\n{pregunta}\nCorrecto: «{correcta} {sustantivo}» ({es}). {pista}"},
+{"id":"fb-gen-excepcion","tipo":"excepcion","parametros":["elegida","sustantivo","fin","pregunta","correcta","es"],"plantilla":"Elegiste «{elegida}», lo normal con «{fin}»; pero «{sustantivo}» es una excepción.\n{pregunta}\nCorrecto: «{correcta} {sustantivo}» ({es})."},
+{"id":"fb-gen-excepcion-otro","tipo":"excepcion-otro","parametros":["elegida","sustantivo","fin","normal","pregunta","correcta","es"],"plantilla":"Elegiste «{elegida}». «{sustantivo}» termina en «{fin}» (lo normal sería «{normal}»), pero es una excepción.\n{pregunta}\nCorrecto: «{correcta} {sustantivo}» ({es})."},
+{"id":"fb-gen-sin-pista","tipo":"sin-pista","parametros":["elegida","sustantivo","pregunta","correcta","es"],"plantilla":"Elegiste «{elegida}». «{sustantivo}» no termina en ninguna de las terminaciones de la lista: el final no da pista.\n{pregunta}\nCorrecto: «{correcta} {sustantivo}» ({es}); apréndela entera, con su artículo."}
+]}

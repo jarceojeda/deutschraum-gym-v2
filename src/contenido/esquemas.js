@@ -309,8 +309,62 @@ export function renderFeedback(fb, valores) {
   });
 }
 
+// ---------- terminacion (T6): {id, fin, articulo, genero, fiabilidad, grupo, regla, excepciones[{de, es}], ejemplos[{de, es}], nivel} ----------
+// Una terminación de la lista cerrada («-ung → die»). `excepciones` termina igual y lleva OTRO artículo (puede ir vacía). Detalle en docs/ESQUEMAS.md.
+export const ARTICULOS = { m: 'der', f: 'die', n: 'das' };
+export const FIABILIDADES = ['alta', 'media'];
+export const MIN_EJEMPLOS_TERMINACION = 3;
+const terminaCon = (de, fin) => nfc(de).trim().toLowerCase().endsWith(nfc(fin).replace(/^-/, '').toLowerCase());
+const primeraPalabra = (de) => nfc(de).trim().split(/\s+/)[0].toLowerCase();
+
+export function validarTerminacion(it) {
+  const errs = []; if (!comunes(it, errs)) return errs;
+  const okFin = requerido(it, 'fin', 'texto', errs);
+  enumerado(it, 'genero', ['m', 'f', 'n'], errs); enumerado(it, 'fiabilidad', FIABILIDADES, errs); enumerado(it, 'nivel', NIVELES, errs);
+  requerido(it, 'grupo', 'texto', errs);
+  if (requerido(it, 'articulo', 'texto', errs) && ARTICULOS[it.genero] && it.articulo !== ARTICULOS[it.genero]) errs.push(err('articulo-no-concuerda', it.id, `«${it.articulo}» no es el artículo del género «${it.genero}»`, 'articulo'));
+  if (okFin && !/^-\S+$/.test(it.fin)) errs.push(err('fin-sin-guion', it.id, 'la terminación se escribe con guion: «-ung»', 'fin'));
+  if (requerido(it, 'regla', 'texto', errs)) {
+    if (lineas(it.regla) > 3) errs.push(err('mas-de-3-lineas', it.id, 'la regla ocupa más de 3 líneas', 'regla'));
+    sinJerga(it, [it.regla], errs);
+  }
+  if (requerido(it, 'excepciones', 'array', errs)) {
+    ejemplosDeEs({ ...it, excepciones: it.excepciones.length ? it.excepciones : [{ de: '-', es: '-' }] }, 'excepciones', errs, { min: 1 });
+    if (okFin && /^-\S+$/.test(it.fin)) for (const e of it.excepciones) {
+      if (!e || !esTexto(e.de)) continue;
+      if (!terminaCon(e.de, it.fin)) errs.push(err('excepcion-sin-terminacion', it.id, `la excepción «${e.de}» no termina en ${it.fin}`, 'excepciones'));
+      else if (primeraPalabra(e.de) === it.articulo) errs.push(err('excepcion-igual', it.id, `«${e.de}» lleva el mismo artículo: no es una excepción`, 'excepciones'));
+    }
+  }
+  ejemplosDeEs(it, 'ejemplos', errs, { min: MIN_EJEMPLOS_TERMINACION });
+  if (okFin && /^-\S+$/.test(it.fin) && Array.isArray(it.ejemplos)) for (const e of it.ejemplos) {
+    if (!e || !esTexto(e.de)) continue;
+    if (!terminaCon(e.de, it.fin) || primeraPalabra(e.de) !== it.articulo) { errs.push(err('ejemplo-sin-terminacion', it.id, `el ejemplo «${e.de}» debe llevar «${it.articulo}» y terminar en ${it.fin}`, 'ejemplos')); break; }
+  }
+  sinJerga(it, [...(it.ejemplos || []).map((e) => e && e.es), ...(it.excepciones || []).map((e) => e && e.es)], errs);
+  return errs;
+}
+
+// ---------- sustantivo (T6): {id, de, articulo, sustantivo, genero, es, tipo, fin?, nivel, tags[]} ----------
+// `tipo`: terminacion (la terminación decide), excepcion (termina como una de la lista pero lleva otro artículo) o sin-pista (se aprende la pieza entera).
+export const TIPOS_SUSTANTIVO = ['terminacion', 'excepcion', 'sin-pista'];
+export function validarSustantivo(it) {
+  const errs = []; if (!comunes(it, errs)) return errs;
+  const okDe = requerido(it, 'de', 'texto', errs), okS = requerido(it, 'sustantivo', 'texto', errs);
+  requerido(it, 'es', 'texto', errs); enumerado(it, 'genero', ['m', 'f', 'n'], errs); enumerado(it, 'tipo', TIPOS_SUSTANTIVO, errs); enumerado(it, 'nivel', NIVELES, errs); tagsOk(it, errs);
+  if (requerido(it, 'articulo', 'texto', errs) && ARTICULOS[it.genero] && it.articulo !== ARTICULOS[it.genero]) errs.push(err('articulo-no-concuerda', it.id, `«${it.articulo}» no es el artículo del género «${it.genero}»`, 'articulo'));
+  if (okDe && okS && nfc(it.de) !== nfc(`${it.articulo} ${it.sustantivo}`)) errs.push(err('de-no-cuadra', it.id, `«de» debe ser «${it.articulo} ${it.sustantivo}»`, 'de'));
+  const conFin = it.fin !== undefined && it.fin !== null;
+  if (it.tipo === 'sin-pista' && conFin) errs.push(err('sin-pista-con-fin', it.id, 'un sustantivo sin pista no declara terminación', 'fin'));
+  if ((it.tipo === 'terminacion' || it.tipo === 'excepcion')) {
+    if (!conFin) errs.push(err('tipo-requiere-fin', it.id, `el tipo «${it.tipo}» necesita «fin»`, 'fin'));
+    else if (okS && esTexto(it.fin) && !terminaCon(it.sustantivo, it.fin)) errs.push(err('sustantivo-sin-terminacion', it.id, `«${it.sustantivo}» no termina en ${it.fin}`, 'fin'));
+  }
+  return errs;
+}
+
 // ---------- archivos ----------
-export const VALIDADORES = { chunk: validarChunk, frame: validarFrame, orden: validarOrden, decision: validarDecision, leccion: validarLeccion, feedback: validarFeedback };
+export const VALIDADORES = { chunk: validarChunk, frame: validarFrame, orden: validarOrden, decision: validarDecision, leccion: validarLeccion, feedback: validarFeedback, terminacion: validarTerminacion, sustantivo: validarSustantivo };
 
 /** Valida un archivo de contenido nuevo: {kind, version, tema, items[]}. */
 export function validarArchivo(doc) {
