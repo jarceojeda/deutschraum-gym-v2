@@ -14,7 +14,7 @@ Resultado de las auditorías automáticas sobre `main` tras T10, más lo que se 
 ## 2. Resultados (sobre la rama de T11)
 - **`audit-contenido`:** 70 archivos (50 publicados), 16.801 registros; 1.340 ejercicios publicados (todos con opciones), 37 plantillas de feedback, 12 rutinas, 33 lecciones (media 58 palabras, máximo 87). El motor valida 15.963 ejercicios: 0 errores. **0 graves, 5 medios** (los 5 son ejemplos repetidos, ver §3).
 - **`audit-ux`:** 488 pantallas (claro/oscuro × con/sin movimiento reducido, 390×844): **0 hallazgos**.
-- **`check-pwa`:** 262 comprobaciones (en `/` y en `/deutschraum-gym-v2/`): **0 fallos**.
+- **`check-pwa`:** ≈ 260 comprobaciones (262 en mi corrida, 257 en la del `qa-auditor`: el total varía porque algunas sólo ocurren si la serie trae un fallo) en `/` y en `/deutschraum-gym-v2/`: **0 fallos**, «PWA OK».
 - **`npm test`:** 575 pruebas (572 antes de T11 + 3 del auditor).
 
 ## 3. Hallazgos por gravedad
