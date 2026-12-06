@@ -1,0 +1,740 @@
+{
+ "version": 1,
+ "teoria": [
+  {
+   "id": "A1-00-01",
+   "nivel": "A1",
+   "capitulo": "A1-00",
+   "titulo": "Preguntas abiertas",
+   "aleman": "W-Fragen"
+  },
+  {
+   "id": "A1-01-01",
+   "nivel": "A1",
+   "capitulo": "A1-01",
+   "titulo": "Presente",
+   "aleman": "Präsens"
+  },
+  {
+   "id": "A1-01-02",
+   "nivel": "A1",
+   "capitulo": "A1-01",
+   "titulo": "Preguntas de sí/no",
+   "aleman": "Ja-/Nein-Fragen, Satzfragen"
+  },
+  {
+   "id": "A1-02-01",
+   "nivel": "A1",
+   "capitulo": "A1-02",
+   "titulo": "Género y plural",
+   "aleman": "Genus, Singular und Plural"
+  },
+  {
+   "id": "A1-02-02",
+   "nivel": "A1",
+   "capitulo": "A1-02",
+   "titulo": "Preguntas con W",
+   "aleman": "repaso"
+  },
+  {
+   "id": "A1-03-01",
+   "nivel": "A1",
+   "capitulo": "A1-03",
+   "titulo": "Artículo definido e indefinido",
+   "aleman": "bestimmter/unbestimmter Artikel"
+  },
+  {
+   "id": "A1-03-02",
+   "nivel": "A1",
+   "capitulo": "A1-03",
+   "titulo": "Ser/estar",
+   "aleman": "sein"
+  },
+  {
+   "id": "A1-04-01",
+   "nivel": "A1",
+   "capitulo": "A1-04",
+   "titulo": "Acusativo",
+   "aleman": "Akkusativ"
+  },
+  {
+   "id": "A1-04-02",
+   "nivel": "A1",
+   "capitulo": "A1-04",
+   "titulo": "Negación",
+   "aleman": "nicht / kein"
+  },
+  {
+   "id": "A1-05-01",
+   "nivel": "A1",
+   "capitulo": "A1-05",
+   "titulo": "Verbos separables",
+   "aleman": "trennbare Verben"
+  },
+  {
+   "id": "A1-05-02",
+   "nivel": "A1",
+   "capitulo": "A1-05",
+   "titulo": "Preguntas y orden temporal",
+   "aleman": "repaso"
+  },
+  {
+   "id": "A1-06-01",
+   "nivel": "A1",
+   "capitulo": "A1-06",
+   "titulo": "Posesivos en nominativo",
+   "aleman": "Possessivartikel"
+  },
+  {
+   "id": "A1-06-02",
+   "nivel": "A1",
+   "capitulo": "A1-06",
+   "titulo": "Pasado de sein",
+   "aleman": "Präteritum"
+  },
+  {
+   "id": "A1-07-01",
+   "nivel": "A1",
+   "capitulo": "A1-07",
+   "titulo": "Ordinales",
+   "aleman": "Ordnungszahlen"
+  },
+  {
+   "id": "A1-07-02",
+   "nivel": "A1",
+   "capitulo": "A1-07",
+   "titulo": "Ubicación básica",
+   "aleman": "lokale Präpositionen"
+  },
+  {
+   "id": "A1-08-01",
+   "nivel": "A1",
+   "capitulo": "A1-08",
+   "titulo": "Pasado de haben",
+   "aleman": "Präteritum"
+  },
+  {
+   "id": "A1-08-02",
+   "nivel": "A1",
+   "capitulo": "A1-08",
+   "titulo": "Poder/saber hacer",
+   "aleman": "Modalverb können"
+  },
+  {
+   "id": "A1-09-01",
+   "nivel": "A1",
+   "capitulo": "A1-09",
+   "titulo": "Sustantivos compuestos",
+   "aleman": "Komposita"
+  },
+  {
+   "id": "A1-09-02",
+   "nivel": "A1",
+   "capitulo": "A1-09",
+   "titulo": "Preposiciones espaciales",
+   "aleman": "Wechselpräpositionen"
+  },
+  {
+   "id": "A1-09-03",
+   "nivel": "A1",
+   "capitulo": "A1-09",
+   "titulo": "Exceso con zu",
+   "aleman": null
+  },
+  {
+   "id": "A1-10-01",
+   "nivel": "A1",
+   "capitulo": "A1-10",
+   "titulo": "Pasado compuesto con haben",
+   "aleman": "Perfekt"
+  },
+  {
+   "id": "A1-10-02",
+   "nivel": "A1",
+   "capitulo": "A1-10",
+   "titulo": "Posesivos en acusativo",
+   "aleman": null
+  },
+  {
+   "id": "A1-11-01",
+   "nivel": "A1",
+   "capitulo": "A1-11",
+   "titulo": "Formas femeninas de profesiones",
+   "aleman": "feminine Berufsbezeichnungen"
+  },
+  {
+   "id": "A1-11-02",
+   "nivel": "A1",
+   "capitulo": "A1-11",
+   "titulo": "Perfekt de separables y verbos en -ieren",
+   "aleman": null
+  },
+  {
+   "id": "A1-12-01",
+   "nivel": "A1",
+   "capitulo": "A1-12",
+   "titulo": "Interrogativo welch-",
+   "aleman": null
+  },
+  {
+   "id": "A1-12-02",
+   "nivel": "A1",
+   "capitulo": "A1-12",
+   "titulo": "Secuencia",
+   "aleman": "zuerst, dann, danach"
+  },
+  {
+   "id": "A1-12-03",
+   "nivel": "A1",
+   "capitulo": "A1-12",
+   "titulo": "Tener que",
+   "aleman": "Modalverb müssen"
+  },
+  {
+   "id": "A1-13-01",
+   "nivel": "A1",
+   "capitulo": "A1-13",
+   "titulo": "Perfekt con sein",
+   "aleman": null
+  },
+  {
+   "id": "A1-13-02",
+   "nivel": "A1",
+   "capitulo": "A1-13",
+   "titulo": "Deber por indicación",
+   "aleman": "Modalverb sollen"
+  },
+  {
+   "id": "A1-13-03",
+   "nivel": "A1",
+   "capitulo": "A1-13",
+   "titulo": "Imperativo",
+   "aleman": "Imperativ"
+  },
+  {
+   "id": "A1-14-01",
+   "nivel": "A1",
+   "capitulo": "A1-14",
+   "titulo": "Adjetivo con artículo indefinido",
+   "aleman": "Adjektivdeklination nach ein"
+  },
+  {
+   "id": "A1-14-02",
+   "nivel": "A1",
+   "capitulo": "A1-14",
+   "titulo": "Demostrativo dies-",
+   "aleman": null
+  },
+  {
+   "id": "A1-15-01",
+   "nivel": "A1",
+   "capitulo": "A1-15",
+   "titulo": "Comparativo",
+   "aleman": "Komparativ"
+  },
+  {
+   "id": "A1-16-01",
+   "nivel": "A1",
+   "capitulo": "A1-16",
+   "titulo": "Querer",
+   "aleman": "Modalverb wollen"
+  },
+  {
+   "id": "A1-16-02",
+   "nivel": "A1",
+   "capitulo": "A1-16",
+   "titulo": "Preposiciones con acusativo",
+   "aleman": null
+  },
+  {
+   "id": "A1-16-03",
+   "nivel": "A1",
+   "capitulo": "A1-16",
+   "titulo": "Pronombres personales en acusativo",
+   "aleman": null
+  },
+  {
+   "id": "A2-01-01",
+   "nivel": "A2",
+   "capitulo": "A2-01",
+   "titulo": "Pronombres reflexivos",
+   "aleman": "Reflexivpronomen"
+  },
+  {
+   "id": "A2-01-02",
+   "nivel": "A2",
+   "capitulo": "A2-01",
+   "titulo": "Subordinadas con dass",
+   "aleman": null
+  },
+  {
+   "id": "A2-01-03",
+   "nivel": "A2",
+   "capitulo": "A2-01",
+   "titulo": "Genitivo de nombres propios",
+   "aleman": "-s"
+  },
+  {
+   "id": "A2-02-01",
+   "nivel": "A2",
+   "capitulo": "A2-02",
+   "titulo": "Superlativo con am",
+   "aleman": null
+  },
+  {
+   "id": "A2-02-02",
+   "nivel": "A2",
+   "capitulo": "A2-02",
+   "titulo": "Causa con weil",
+   "aleman": null
+  },
+  {
+   "id": "A2-03-01",
+   "nivel": "A2",
+   "capitulo": "A2-03",
+   "titulo": "Adjetivos sin artículo",
+   "aleman": "starke Deklination"
+  },
+  {
+   "id": "A2-03-02",
+   "nivel": "A2",
+   "capitulo": "A2-03",
+   "titulo": "Nominalizar verbos",
+   "aleman": "Nominalisierung"
+  },
+  {
+   "id": "A2-03-03",
+   "nivel": "A2",
+   "capitulo": "A2-03",
+   "titulo": "Reflexivos con preposición fija",
+   "aleman": null
+  },
+  {
+   "id": "A2-04-01",
+   "nivel": "A2",
+   "capitulo": "A2-04",
+   "titulo": "Nominalización en contexto",
+   "aleman": "repaso"
+  },
+  {
+   "id": "A2-04-02",
+   "nivel": "A2",
+   "capitulo": "A2-04",
+   "titulo": "Pregunta indirecta con ob",
+   "aleman": null
+  },
+  {
+   "id": "A2-04-03",
+   "nivel": "A2",
+   "capitulo": "A2-04",
+   "titulo": "Pronombres personales en dativo",
+   "aleman": null
+  },
+  {
+   "id": "A2-05-01",
+   "nivel": "A2",
+   "capitulo": "A2-05",
+   "titulo": "Preposiciones de dativo",
+   "aleman": "Dativpräpositionen"
+  },
+  {
+   "id": "A2-05-02",
+   "nivel": "A2",
+   "capitulo": "A2-05",
+   "titulo": "Adjetivo con artículo definido en N/A",
+   "aleman": "schwache Deklination"
+  },
+  {
+   "id": "A2-06-01",
+   "nivel": "A2",
+   "capitulo": "A2-06",
+   "titulo": "Präteritum de verbos regulares",
+   "aleman": null
+  },
+  {
+   "id": "A2-06-02",
+   "nivel": "A2",
+   "capitulo": "A2-06",
+   "titulo": "Subordinadas temporales con als",
+   "aleman": null
+  },
+  {
+   "id": "A2-07-01",
+   "nivel": "A2",
+   "capitulo": "A2-07",
+   "titulo": "Superlativo delante de sustantivos",
+   "aleman": null
+  },
+  {
+   "id": "A2-07-02",
+   "nivel": "A2",
+   "capitulo": "A2-07",
+   "titulo": "Adjetivos en dativo con determinante",
+   "aleman": null
+  },
+  {
+   "id": "A2-08-01",
+   "nivel": "A2",
+   "capitulo": "A2-08",
+   "titulo": "Oraciones relativas en nominativo y acusativo",
+   "aleman": "Relativsätze"
+  },
+  {
+   "id": "A2-09-01",
+   "nivel": "A2",
+   "capitulo": "A2-09",
+   "titulo": "Modales en Präteritum",
+   "aleman": null
+  },
+  {
+   "id": "A2-09-02",
+   "nivel": "A2",
+   "capitulo": "A2-09",
+   "titulo": "Posesivos en dativo",
+   "aleman": null
+  },
+  {
+   "id": "A2-10-01",
+   "nivel": "A2",
+   "capitulo": "A2-10",
+   "titulo": "Verbos con preposición",
+   "aleman": "Verben mit Präpositionen"
+  },
+  {
+   "id": "A2-10-02",
+   "nivel": "A2",
+   "capitulo": "A2-10",
+   "titulo": "Preguntas wo(r)- y respuestas da(r)-",
+   "aleman": null
+  },
+  {
+   "id": "A2-10-03",
+   "nivel": "A2",
+   "capitulo": "A2-10",
+   "titulo": "Präteritum de fuertes e irregulares",
+   "aleman": null
+  },
+  {
+   "id": "A2-11-01",
+   "nivel": "A2",
+   "capitulo": "A2-11",
+   "titulo": "Condición con wenn ...",
+   "aleman": "dann"
+  },
+  {
+   "id": "A2-11-02",
+   "nivel": "A2",
+   "capitulo": "A2-11",
+   "titulo": "Finalidad con damit",
+   "aleman": null
+  },
+  {
+   "id": "A2-11-03",
+   "nivel": "A2",
+   "capitulo": "A2-11",
+   "titulo": "Adjetivos con -bar",
+   "aleman": null
+  },
+  {
+   "id": "A2-12-01",
+   "nivel": "A2",
+   "capitulo": "A2-12",
+   "titulo": "Finalidad con um ... zu",
+   "aleman": null
+  },
+  {
+   "id": "A2-12-02",
+   "nivel": "A2",
+   "capitulo": "A2-12",
+   "titulo": "Pasiva de proceso en presente",
+   "aleman": "Vorgangspassiv Präsens"
+  },
+  {
+   "id": "A2-13-01",
+   "nivel": "A2",
+   "capitulo": "A2-13",
+   "titulo": "Preposiciones con acusativo",
+   "aleman": "repaso y ampliación"
+  },
+  {
+   "id": "A2-13-02",
+   "nivel": "A2",
+   "capitulo": "A2-13",
+   "titulo": "Verbos con acusativo y verbos con dativo",
+   "aleman": null
+  },
+  {
+   "id": "A2-14-01",
+   "nivel": "A2",
+   "capitulo": "A2-14",
+   "titulo": "Verbos con dativo y acusativo",
+   "aleman": null
+  },
+  {
+   "id": "A2-14-02",
+   "nivel": "A2",
+   "capitulo": "A2-14",
+   "titulo": "Genitivo",
+   "aleman": "Genitiv"
+  },
+  {
+   "id": "A2-15-01",
+   "nivel": "A2",
+   "capitulo": "A2-15",
+   "titulo": "Relativas en dativo",
+   "aleman": null
+  },
+  {
+   "id": "A2-15-02",
+   "nivel": "A2",
+   "capitulo": "A2-15",
+   "titulo": "Pasiva en Präteritum",
+   "aleman": null
+  },
+  {
+   "id": "A2-16-01",
+   "nivel": "A2",
+   "capitulo": "A2-16",
+   "titulo": "Causa con denn",
+   "aleman": null
+  },
+  {
+   "id": "A2-16-02",
+   "nivel": "A2",
+   "capitulo": "A2-16",
+   "titulo": "nicht nur ... sondern auch",
+   "aleman": null
+  },
+  {
+   "id": "B1-01-01",
+   "nivel": "B1",
+   "capitulo": "B1-01",
+   "titulo": "Peticiones corteses y Konjunktiv II de los modales",
+   "aleman": "höfliche Bitten, Konjunktiv II der Modalverben"
+  },
+  {
+   "id": "B1-01-02",
+   "nivel": "B1",
+   "capitulo": "B1-01",
+   "titulo": "Adverbios de intensidad",
+   "aleman": "graduierende Adverbien"
+  },
+  {
+   "id": "B1-01-03",
+   "nivel": "B1",
+   "capitulo": "B1-01",
+   "titulo": "Indefinidos con irgend-",
+   "aleman": "Indefinitpronomen und -adverbien"
+  },
+  {
+   "id": "B1-02-01",
+   "nivel": "B1",
+   "capitulo": "B1-02",
+   "titulo": "Infinitivo con zu",
+   "aleman": "Infinitiv mit zu"
+  },
+  {
+   "id": "B1-02-02",
+   "nivel": "B1",
+   "capitulo": "B1-02",
+   "titulo": "Simultaneidad y contraste con während",
+   "aleman": null
+  },
+  {
+   "id": "B1-03-01",
+   "nivel": "B1",
+   "capitulo": "B1-03",
+   "titulo": "Hipótesis y deseos presentes",
+   "aleman": "Konjunktiv II, wenn … dann"
+  },
+  {
+   "id": "B1-03-02",
+   "nivel": "B1",
+   "capitulo": "B1-03",
+   "titulo": "Consecuencias con deshalb, darum y deswegen",
+   "aleman": null
+  },
+  {
+   "id": "B1-04-01",
+   "nivel": "B1",
+   "capitulo": "B1-04",
+   "titulo": "Relativas intercaladas",
+   "aleman": "eingeschobene Relativsätze"
+  },
+  {
+   "id": "B1-04-02",
+   "nivel": "B1",
+   "capitulo": "B1-04",
+   "titulo": "Concesión con obwohl",
+   "aleman": "Konzessivsatz"
+  },
+  {
+   "id": "B1-05-01",
+   "nivel": "B1",
+   "capitulo": "B1-05",
+   "titulo": "Preguntar por personas y cosas con preposición",
+   "aleman": "an wen / woran"
+  },
+  {
+   "id": "B1-05-02",
+   "nivel": "B1",
+   "capitulo": "B1-05",
+   "titulo": "Preposiciones de genitivo: während, wegen, trotz",
+   "aleman": null
+  },
+  {
+   "id": "B1-05-03",
+   "nivel": "B1",
+   "capitulo": "B1-05",
+   "titulo": "Terminaciones de adjetivos en genitivo",
+   "aleman": "Adjektivdeklination im Genitiv"
+  },
+  {
+   "id": "B1-05-04",
+   "nivel": "B1",
+   "capitulo": "B1-05",
+   "titulo": "Relativas con wo y was",
+   "aleman": null
+  },
+  {
+   "id": "B1-06-01",
+   "nivel": "B1",
+   "capitulo": "B1-06",
+   "titulo": "Secuencia con bevor, erst … dann",
+   "aleman": null
+  },
+  {
+   "id": "B1-06-02",
+   "nivel": "B1",
+   "capitulo": "B1-06",
+   "titulo": "Verbos con dos complementos: dativo y acusativo",
+   "aleman": null
+  },
+  {
+   "id": "B1-06-03",
+   "nivel": "B1",
+   "capitulo": "B1-06",
+   "titulo": "Diminutivos -chen y -lein",
+   "aleman": "Diminutive"
+  },
+  {
+   "id": "B1-07-01",
+   "nivel": "B1",
+   "capitulo": "B1-07",
+   "titulo": "Posesivos y artículo indefinido en genitivo",
+   "aleman": null
+  },
+  {
+   "id": "B1-07-02",
+   "nivel": "B1",
+   "capitulo": "B1-07",
+   "titulo": "Conjunciones dobles: weder … noch / nicht nur … sondern auch",
+   "aleman": null
+  },
+  {
+   "id": "B1-07-03",
+   "nivel": "B1",
+   "capitulo": "B1-07",
+   "titulo": "Formación de palabras: -reich, -los, -voll, -keit, -heit",
+   "aleman": null
+  },
+  {
+   "id": "B1-08-01",
+   "nivel": "B1",
+   "capitulo": "B1-08",
+   "titulo": "Plusquamperfekt",
+   "aleman": "antepasado"
+  },
+  {
+   "id": "B1-08-02",
+   "nivel": "B1",
+   "capitulo": "B1-08",
+   "titulo": "Alternativas con entweder … oder",
+   "aleman": null
+  },
+  {
+   "id": "B1-09-01",
+   "nivel": "B1",
+   "capitulo": "B1-09",
+   "titulo": "Resultado con sodass",
+   "aleman": "Konsekutivsatz"
+  },
+  {
+   "id": "B1-09-02",
+   "nivel": "B1",
+   "capitulo": "B1-09",
+   "titulo": "Proporcionalidad con je … desto / umso",
+   "aleman": null
+  },
+  {
+   "id": "B1-09-03",
+   "nivel": "B1",
+   "capitulo": "B1-09",
+   "titulo": "Adjetivos de ausencia con -los y -frei",
+   "aleman": null
+  },
+  {
+   "id": "B1-09-04",
+   "nivel": "B1",
+   "capitulo": "B1-09",
+   "titulo": "Pronombre impersonal man",
+   "aleman": null
+  },
+  {
+   "id": "B1-10-01",
+   "nivel": "B1",
+   "capitulo": "B1-10",
+   "titulo": "Participio pasado como adjetivo",
+   "aleman": "Partizip II als Adjektiv"
+  },
+  {
+   "id": "B1-10-02",
+   "nivel": "B1",
+   "capitulo": "B1-10",
+   "titulo": "Relativos en genitivo",
+   "aleman": "dessen / deren"
+  },
+  {
+   "id": "B1-10-03",
+   "nivel": "B1",
+   "capitulo": "B1-10",
+   "titulo": "Contraste con trotzdem",
+   "aleman": null
+  },
+  {
+   "id": "B1-11-01",
+   "nivel": "B1",
+   "capitulo": "B1-11",
+   "titulo": "brauchen + zu + infinitivo",
+   "aleman": null
+  },
+  {
+   "id": "B1-11-02",
+   "nivel": "B1",
+   "capitulo": "B1-11",
+   "titulo": "Participio presente como adjetivo",
+   "aleman": "Partizip I als Adjektiv"
+  },
+  {
+   "id": "B1-12-01",
+   "nivel": "B1",
+   "capitulo": "B1-12",
+   "titulo": "Oraciones causales con da y weil",
+   "aleman": null
+  },
+  {
+   "id": "B1-12-02",
+   "nivel": "B1",
+   "capitulo": "B1-12",
+   "titulo": "Adverbios pronominales: worin / darin",
+   "aleman": null
+  },
+  {
+   "id": "B1-12-03",
+   "nivel": "B1",
+   "capitulo": "B1-12",
+   "titulo": "Futur I",
+   "aleman": null
+  }
+ ]
+}

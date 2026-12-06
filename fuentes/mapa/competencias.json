@@ -1,0 +1,1782 @@
+{
+ "version": 1,
+ "competencias": [
+  {
+   "id": "GA-01",
+   "nivel": "A1",
+   "nombre": "Pronombres de sujeto",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-01-01"
+   ],
+   "prerreq": [],
+   "competencia": "Elegir el sujeto según persona, número y tratamiento.",
+   "patron": "ich/du/er/sie/es/wir/ihr/sie/Sie + verbo concordado.",
+   "evidencia": "Distinguir ihr, sie y Sie por contexto.",
+   "capitulos": [
+    "A1-01"
+   ]
+  },
+  {
+   "id": "GA-02",
+   "nivel": "A1",
+   "nombre": "Presente regular",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-01-01"
+   ],
+   "prerreq": [
+    "GA-01"
+   ],
+   "competencia": "Conjugar verbos regulares y raíces con e de apoyo.",
+   "patron": "raíz + e/st/t/en/t/en; arbeiten → du arbeitest.",
+   "evidencia": "Concordar las seis personas, incluidas raíces en -t/-d.",
+   "capitulos": [
+    "A1-01"
+   ]
+  },
+  {
+   "id": "GA-03",
+   "nivel": "A1",
+   "nombre": "Sein, haben y verbos especiales",
+   "estado": "ampliación",
+   "teoria": [
+    "A1-03-02",
+    "A1-01-01"
+   ],
+   "prerreq": [
+    "GA-01",
+    "GA-02"
+   ],
+   "competencia": "Usar formas de alta frecuencia sin regularizarlas.",
+   "patron": "bin/bist/ist; habe/hast/hat; möchte/möchtest/möchte.",
+   "evidencia": "Recuperar formas irregulares sin consultar tabla.",
+   "capitulos": [
+    "A1-01",
+    "A1-03"
+   ]
+  },
+  {
+   "id": "GA-04",
+   "nivel": "A1",
+   "nombre": "Cambios de vocal",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-01-01"
+   ],
+   "prerreq": [
+    "GA-02"
+   ],
+   "competencia": "Detectar alternancia de raíz en segunda y tercera persona singular.",
+   "patron": "fahren → fährst/fährt; lesen → liest; sprechen → sprichst/spricht.",
+   "evidencia": "Mantener la vocal normal en wir/ihr/sie.",
+   "capitulos": [
+    "A1-01"
+   ]
+  },
+  {
+   "id": "GA-05",
+   "nivel": "A1",
+   "nombre": "Modales: forma y posición",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-08-02",
+    "A1-12-03",
+    "A1-16-01"
+   ],
+   "prerreq": [
+    "GA-02",
+    "GA-03"
+   ],
+   "competencia": "Construir la llave verbal con modal conjugado.",
+   "patron": "posición 2: modal; final: infinitivo.",
+   "evidencia": "Conjugar modal, no el infinitivo final.",
+   "capitulos": [
+    "A1-08",
+    "A1-12",
+    "A1-16"
+   ]
+  },
+  {
+   "id": "GA-06",
+   "nivel": "A1",
+   "nombre": "Capacidad, voluntad y deseo",
+   "estado": "ampliación",
+   "teoria": [
+    "A1-08-02",
+    "A1-16-01"
+   ],
+   "prerreq": [
+    "GA-05"
+   ],
+   "competencia": "Distinguir können, wollen y möchten.",
+   "patron": "können = capacidad/posibilidad; wollen = voluntad; möchten = deseo cortés.",
+   "evidencia": "Seleccionar modalidad por intención, no solo por traducción.",
+   "capitulos": [
+    "A1-08",
+    "A1-16"
+   ]
+  },
+  {
+   "id": "GA-07",
+   "nivel": "A1",
+   "nombre": "Obligación, permiso y encargo",
+   "estado": "ampliación",
+   "teoria": [
+    "A1-12-03",
+    "A1-13-02"
+   ],
+   "prerreq": [
+    "GA-05"
+   ],
+   "competencia": "Distinguir müssen, sollen y dürfen, incluida negación.",
+   "patron": "nicht müssen = no tener que; nicht dürfen = prohibición.",
+   "evidencia": "No confundir falta de obligación con prohibición.",
+   "capitulos": [
+    "A1-12",
+    "A1-13"
+   ]
+  },
+  {
+   "id": "GA-08",
+   "nivel": "A1",
+   "nombre": "Separables en presente",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-05-01"
+   ],
+   "prerreq": [
+    "GA-02",
+    "GA-12"
+   ],
+   "competencia": "Separar prefijo en oración principal.",
+   "patron": "V2 raíz conjugada + ... + prefijo; modal + infinitivo unido.",
+   "evidencia": "Mantener infinitivo unido tras modal.",
+   "capitulos": [
+    "A1-05"
+   ]
+  },
+  {
+   "id": "GA-09",
+   "nivel": "A1",
+   "nombre": "Órdenes y peticiones",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-13-03"
+   ],
+   "prerreq": [
+    "GA-02",
+    "GA-04",
+    "GA-08"
+   ],
+   "competencia": "Formar imperativo para du, ihr y Sie.",
+   "patron": "du: Komm!; ihr: Kommt!; Sie: Kommen Sie!.",
+   "evidencia": "Cambiar tratamiento sin mezclar pronombre y terminación.",
+   "capitulos": [
+    "A1-13"
+   ]
+  },
+  {
+   "id": "GA-10",
+   "nivel": "A1",
+   "nombre": "Interrogativas abiertas",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-00-01",
+    "A1-02-02"
+   ],
+   "prerreq": [
+    "GA-02"
+   ],
+   "competencia": "Formular preguntas W adecuadas.",
+   "patron": "W + Vfin + sujeto; wer sujeto: Wer kommt?.",
+   "evidencia": "Elegir interrogativo según dato solicitado.",
+   "capitulos": [
+    "A1-00",
+    "A1-02"
+   ]
+  },
+  {
+   "id": "GA-11",
+   "nivel": "A1",
+   "nombre": "Preguntas polares y respuestas",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-01-02"
+   ],
+   "prerreq": [
+    "GA-02",
+    "GA-16"
+   ],
+   "competencia": "Preguntar sí/no y contradecir preguntas negativas.",
+   "patron": "Vfin + sujeto; ja/nein; doch contradice negación.",
+   "evidencia": "Usar doch ante negación cuando se afirma lo contrario.",
+   "capitulos": [
+    "A1-01"
+   ]
+  },
+  {
+   "id": "GA-12",
+   "nivel": "A1",
+   "nombre": "Verbo en segunda posición",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-05-02",
+    "A1-12-02"
+   ],
+   "prerreq": [
+    "GA-02"
+   ],
+   "competencia": "Anteponer un constituyente sin perder V2.",
+   "patron": "campo inicial + Vfin + resto; posición no significa segunda palabra.",
+   "evidencia": "Identificar un grupo de palabras como una posición.",
+   "capitulos": [
+    "A1-05",
+    "A1-12"
+   ]
+  },
+  {
+   "id": "GA-13",
+   "nivel": "A2",
+   "nombre": "Marco verbal de dos partes",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-05-01",
+    "A1-10-01",
+    "A1-08-02"
+   ],
+   "prerreq": [
+    "GA-05",
+    "GA-08",
+    "GA-12"
+   ],
+   "competencia": "Reconocer la llave verbal con modal, perfecto y separable.",
+   "patron": "Vfin en V2 ... parte no finita/prefijo al final del marco.",
+   "evidencia": "Mantener juntos los límites del marco al añadir complementos.",
+   "capitulos": [
+    "A1-05",
+    "A1-08",
+    "A1-10"
+   ]
+  },
+  {
+   "id": "GA-14",
+   "nivel": "A1",
+   "nombre": "Plural de sustantivos",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-02-01"
+   ],
+   "prerreq": [],
+   "competencia": "Recuperar plural lexical y artículo die.",
+   "patron": "plural: -e/-er/-n/-en/-s/Ø; posible Umlaut.",
+   "evidencia": "Aprender singular y plural como pareja, no inventar una regla universal.",
+   "capitulos": [
+    "A1-02"
+   ]
+  },
+  {
+   "id": "GA-15",
+   "nivel": "A1",
+   "nombre": "Artículos y ausencia de artículo",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-03-01"
+   ],
+   "prerreq": [
+    "GA-14"
+   ],
+   "competencia": "Elegir artículo por referencia y contexto.",
+   "patron": "ein/eine para singular no identificado; der/die/das para identificado; plural indefinido sin artículo.",
+   "evidencia": "Distinguir primera mención, referencia conocida y plural indefinido.",
+   "capitulos": [
+    "A1-03"
+   ]
+  },
+  {
+   "id": "GA-16",
+   "nivel": "A1",
+   "nombre": "Negación básica",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-04-02"
+   ],
+   "prerreq": [
+    "GA-15"
+   ],
+   "competencia": "Negar sustantivo indefinido o elemento de la oración.",
+   "patron": "kein + sustantivo indefinido; nicht para otros elementos.",
+   "evidencia": "Colocar nicht según alcance y kein con caso correcto.",
+   "capitulos": [
+    "A1-04"
+   ]
+  },
+  {
+   "id": "GA-17",
+   "nivel": "A1",
+   "nombre": "Objeto en acusativo",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-04-01"
+   ],
+   "prerreq": [
+    "GA-15"
+   ],
+   "competencia": "Marcar objeto directo de verbos transitivos.",
+   "patron": "der/ein → den/einen en masculino; femenino/neutro sin cambio de artículo N/A.",
+   "evidencia": "Reconocer objeto sin asumir que siempre va después del verbo.",
+   "capitulos": [
+    "A1-04"
+   ]
+  },
+  {
+   "id": "GA-18",
+   "nivel": "A1",
+   "nombre": "Dativo básico",
+   "estado": "refuerzo",
+   "teoria": [
+    "A2-05-01",
+    "A2-04-03",
+    "A2-13-02"
+   ],
+   "prerreq": [
+    "GA-15",
+    "GA-17"
+   ],
+   "competencia": "Declinar grupo nominal en dativo.",
+   "patron": "dem/der/dem/den + plural -n cuando procede.",
+   "evidencia": "Reconocer género y plural antes de elegir terminación.",
+   "capitulos": [
+    "A2-04",
+    "A2-05",
+    "A2-13"
+   ]
+  },
+  {
+   "id": "GA-19",
+   "nivel": "A1",
+   "nombre": "Determinantes posesivos",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-06-01",
+    "A1-10-02",
+    "A2-09-02"
+   ],
+   "prerreq": [
+    "GA-15",
+    "GA-17",
+    "GA-18"
+   ],
+   "competencia": "Elegir poseedor y concordar con lo poseído.",
+   "patron": "mein/dein/sein/ihr/unser/euer/Ihr + terminación de ein.",
+   "evidencia": "Separar género del poseedor de género/caso del sustantivo.",
+   "capitulos": [
+    "A1-06",
+    "A1-10",
+    "A2-09"
+   ]
+  },
+  {
+   "id": "GA-20",
+   "nivel": "A1",
+   "nombre": "Preguntar y señalar",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-12-01",
+    "A1-14-02"
+   ],
+   "prerreq": [
+    "GA-15",
+    "GA-17",
+    "GA-18"
+   ],
+   "competencia": "Usar welch- y dies- con caso y género.",
+   "patron": "welcher/welche/welches; dieser/diese/dieses; welchen/diesen etc..",
+   "evidencia": "Concordar interrogativo y demostrativo con el sustantivo.",
+   "capitulos": [
+    "A1-12",
+    "A1-14"
+   ]
+  },
+  {
+   "id": "GA-21",
+   "nivel": "A1",
+   "nombre": "Pronombres objeto",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-16-03",
+    "A2-04-03"
+   ],
+   "prerreq": [
+    "GA-01",
+    "GA-17",
+    "GA-18"
+   ],
+   "competencia": "Sustituir objetos por pronombre acusativo/dativo.",
+   "patron": "mich/mir; dich/dir; ihn/ihm; sie/ihr; es/ihm; uns/uns; euch/euch; sie/ihnen.",
+   "evidencia": "Elegir caso antes de sustituir y respetar referencia.",
+   "capitulos": [
+    "A1-16",
+    "A2-04"
+   ]
+  },
+  {
+   "id": "GA-22",
+   "nivel": "A2",
+   "nombre": "Verbos con dos objetos",
+   "estado": "refuerzo",
+   "teoria": [
+    "A2-14-01",
+    "B1-06-02"
+   ],
+   "prerreq": [
+    "GA-17",
+    "GA-18",
+    "GA-21"
+   ],
+   "competencia": "Asignar destinatario y tema y ordenar pronombres.",
+   "patron": "normalmente D nominal antes de A nominal; dos pronombres: A antes de D.",
+   "evidencia": "Aplicar orden neutro de dos pronombres y casos distintos.",
+   "capitulos": [
+    "A2-14",
+    "B1-06"
+   ]
+  },
+  {
+   "id": "GA-23",
+   "nivel": "A2",
+   "nombre": "Verbos que seleccionan dativo",
+   "estado": "refuerzo",
+   "teoria": [
+    "A2-13-02"
+   ],
+   "prerreq": [
+    "GA-18",
+    "GA-21"
+   ],
+   "competencia": "Aprender régimen lexical de helfen, danken, gefallen, gehören.",
+   "patron": "helfen + D; gefallen + D de experimentador.",
+   "evidencia": "No traducir mecánicamente objeto español a acusativo.",
+   "capitulos": [
+    "A2-13"
+   ]
+  },
+  {
+   "id": "GA-24",
+   "nivel": "A2",
+   "nombre": "Interrogativos de caso",
+   "estado": "ampliación",
+   "teoria": [
+    "A1-00-01",
+    "A2-14-01"
+   ],
+   "prerreq": [
+    "GA-17",
+    "GA-18",
+    "GA-22"
+   ],
+   "competencia": "Preguntar por sujeto, objeto o destinatario.",
+   "patron": "wer = N; wen = A persona; wem = D; was = cosa N/A.",
+   "evidencia": "Responder con el caso exigido por el verbo.",
+   "capitulos": [
+    "A1-00",
+    "A2-14"
+   ]
+  },
+  {
+   "id": "GA-25",
+   "nivel": "A1",
+   "nombre": "Pasado de sein y haben",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-06-02",
+    "A1-08-01"
+   ],
+   "prerreq": [
+    "GA-03"
+   ],
+   "competencia": "Narrar estados y posesión pasados.",
+   "patron": "war/warst/war/waren/wart/waren; hatte/hattest/hatte/hatten/hattet/hatten.",
+   "evidencia": "Elegir war/hatte y concordar.",
+   "capitulos": [
+    "A1-06",
+    "A1-08"
+   ]
+  },
+  {
+   "id": "GA-26",
+   "nivel": "A1",
+   "nombre": "Perfekt con haben",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-10-01"
+   ],
+   "prerreq": [
+    "GA-03",
+    "GA-13"
+   ],
+   "competencia": "Narrar actividades con auxiliar haben y participio.",
+   "patron": "haben V2 + ... + Partizip II.",
+   "evidencia": "No conjugar el participio; auxiliar concuerda.",
+   "capitulos": [
+    "A1-10"
+   ]
+  },
+  {
+   "id": "GA-27",
+   "nivel": "A2",
+   "nombre": "Perfekt con sein",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-13-01"
+   ],
+   "prerreq": [
+    "GA-25",
+    "GA-26"
+   ],
+   "competencia": "Seleccionar sein para verbos típicos de desplazamiento/cambio y sein/bleiben/werden.",
+   "patron": "sein V2 + Partizip II; auxiliar depende del verbo y uso.",
+   "evidencia": "Distinguir gehen/kommen/bleiben de arbeiten/telefonieren; considerar transitividad.",
+   "capitulos": [
+    "A1-13"
+   ]
+  },
+  {
+   "id": "GA-28",
+   "nivel": "A2",
+   "nombre": "Formación del participio pasado",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-10-01",
+    "A1-11-02"
+   ],
+   "prerreq": [
+    "GA-08",
+    "GA-26",
+    "GA-27"
+   ],
+   "competencia": "Formar participios regulares, fuertes y con prefijo.",
+   "patron": "ge- + raíz + -t/-en; separable prefijo+ge; inseparable y -ieren sin ge.",
+   "evidencia": "Distinguir patrones y memorizar fuertes.",
+   "capitulos": [
+    "A1-10",
+    "A1-11"
+   ]
+  },
+  {
+   "id": "GA-29",
+   "nivel": "A2",
+   "nombre": "Modales en pasado",
+   "estado": "refuerzo",
+   "teoria": [
+    "A2-09-01"
+   ],
+   "prerreq": [
+    "GA-05",
+    "GA-25"
+   ],
+   "competencia": "Contar obligación, capacidad y permiso pasados.",
+   "patron": "musste/konnte/durfte/sollte/wollte/mochte + infinitivo.",
+   "evidencia": "Conservar infinitivo y evitar Umlaut en konnte/musste/durfte.",
+   "capitulos": [
+    "A2-09"
+   ]
+  },
+  {
+   "id": "GA-30",
+   "nivel": "A2",
+   "nombre": "Elección del tiempo",
+   "estado": "ampliación",
+   "teoria": [
+    "A1-10-01",
+    "A1-06-02",
+    "A2-09-01",
+    "A2-10-03"
+   ],
+   "prerreq": [
+    "GA-25",
+    "GA-26",
+    "GA-27",
+    "GA-29"
+   ],
+   "competencia": "Elegir tiempo según registro, verbo y relación temporal.",
+   "patron": "habla: Perfekt frecuente; sein/haben/modales a menudo Präteritum; narración escrita: Präteritum frecuente.",
+   "evidencia": "No convertir la preferencia de registro en prohibición absoluta.",
+   "capitulos": [
+    "A1-06",
+    "A1-10",
+    "A2-09",
+    "A2-10"
+   ]
+  },
+  {
+   "id": "GA-31",
+   "nivel": "A2",
+   "nombre": "Reflexivos y recíprocos",
+   "estado": "refuerzo",
+   "teoria": [
+    "A2-01-01",
+    "A2-03-03"
+   ],
+   "prerreq": [
+    "GA-21"
+   ],
+   "competencia": "Usar reflexivo y reconocer acción mutua.",
+   "patron": "ich mich, du dich, er/sie/es sich, wir uns, ihr euch, sie/Sie sich.",
+   "evidencia": "Concordar reflexivo con sujeto, reconocer gegenseitig/einander si hace falta claridad.",
+   "capitulos": [
+    "A2-01",
+    "A2-03"
+   ]
+  },
+  {
+   "id": "GA-32",
+   "nivel": "A1",
+   "nombre": "Tiempo básico con preposiciones",
+   "estado": "ampliación",
+   "teoria": [
+    "A1-05-02",
+    "A1-07-01"
+   ],
+   "prerreq": [
+    "GA-18"
+   ],
+   "competencia": "Elegir expresión temporal por unidad y relación.",
+   "patron": "um + hora; am + día/fecha; im + mes/estación; von ... bis; vor/nach + D.",
+   "evidencia": "Diferenciar reloj, día y mes; reconocer vor/nach.",
+   "capitulos": [
+    "A1-05",
+    "A1-07"
+   ]
+  },
+  {
+   "id": "GA-33",
+   "nivel": "A1",
+   "nombre": "Preposiciones de dativo fijo",
+   "estado": "refuerzo",
+   "teoria": [
+    "A2-05-01"
+   ],
+   "prerreq": [
+    "GA-18"
+   ],
+   "competencia": "Automatizar aus, bei, mit, nach, seit, von, zu.",
+   "patron": "preposición + D, incluso con dirección en zu/nach.",
+   "evidencia": "No cambiar a acusativo por movimiento.",
+   "capitulos": [
+    "A2-05"
+   ]
+  },
+  {
+   "id": "GA-34",
+   "nivel": "A1",
+   "nombre": "Preposiciones de acusativo fijo",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-16-02",
+    "A2-13-01"
+   ],
+   "prerreq": [
+    "GA-17"
+   ],
+   "competencia": "Automatizar durch, für, gegen, ohne, um.",
+   "patron": "preposición + A; um ... herum también A.",
+   "evidencia": "Aplicar caso incluso cuando la frase no tiene movimiento.",
+   "capitulos": [
+    "A1-16",
+    "A2-13"
+   ]
+  },
+  {
+   "id": "GA-35",
+   "nivel": "A1",
+   "nombre": "Localización con preposición variable",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-07-02",
+    "A1-09-02"
+   ],
+   "prerreq": [
+    "GA-18"
+   ],
+   "competencia": "Describir ubicación estática o movimiento dentro de un lugar.",
+   "patron": "wo? + an/auf/hinter/in/neben/über/unter/vor/zwischen + D.",
+   "evidencia": "No confundir actividad dinámica dentro de lugar con cambio de relación espacial.",
+   "capitulos": [
+    "A1-07",
+    "A1-09"
+   ]
+  },
+  {
+   "id": "GA-36",
+   "nivel": "A2",
+   "nombre": "Destino frente a ubicación",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-09-02"
+   ],
+   "prerreq": [
+    "GA-17",
+    "GA-18",
+    "GA-35"
+   ],
+   "competencia": "Elegir dativo o acusativo según relación espacial.",
+   "patron": "wo? D; wohin? A con Wechselpräpositionen.",
+   "evidencia": "Explicar que el cambio de relación espacial, no todo movimiento, determina A.",
+   "capitulos": [
+    "A1-09"
+   ]
+  },
+  {
+   "id": "GA-37",
+   "nivel": "A2",
+   "nombre": "Destinos: nach, zu, in, auf",
+   "estado": "ampliación",
+   "teoria": [
+    "A1-09-02",
+    "A2-05-01"
+   ],
+   "prerreq": [
+    "GA-33",
+    "GA-36"
+   ],
+   "competencia": "Elegir preposición por tipo de destino.",
+   "patron": "nach ciudad/país sin artículo; zu persona/servicio; in interior/país con artículo; auf según lugar.",
+   "evidencia": "Distinguir zu + D de in + A sin generalizar nach a todo destino.",
+   "capitulos": [
+    "A1-09",
+    "A2-05"
+   ]
+  },
+  {
+   "id": "GA-38",
+   "nivel": "A2",
+   "nombre": "Ubicación: bei, in, an, auf",
+   "estado": "ampliación",
+   "teoria": [
+    "A1-07-02",
+    "A1-09-02",
+    "A2-05-01"
+   ],
+   "prerreq": [
+    "GA-33",
+    "GA-35"
+   ],
+   "competencia": "Elegir preposición idiomática de ubicación.",
+   "patron": "bei + D para persona/servicio; in + D interior; an + D borde; auf + D superficie/evento.",
+   "evidencia": "Reconocer colocaciones y distinguir nach Hause/zu Hause.",
+   "capitulos": [
+    "A1-07",
+    "A1-09",
+    "A2-05"
+   ]
+  },
+  {
+   "id": "GA-39",
+   "nivel": "A2",
+   "nombre": "Origen: aus o von",
+   "estado": "ampliación",
+   "teoria": [
+    "A2-05-01"
+   ],
+   "prerreq": [
+    "GA-33",
+    "GA-37",
+    "GA-38"
+   ],
+   "competencia": "Distinguir salida de interior/origen y procedencia desde persona/lugar.",
+   "patron": "aus + D interior, país, procedencia; von + D punto, persona, actividad.",
+   "evidencia": "Justificar aus/von por tipo de origen, no por una traducción única.",
+   "capitulos": [
+    "A2-05"
+   ]
+  },
+  {
+   "id": "GA-40",
+   "nivel": "A2",
+   "nombre": "Adjetivos con artículo en N/A",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-14-01",
+    "A2-05-02"
+   ],
+   "prerreq": [
+    "GA-15",
+    "GA-17"
+   ],
+   "competencia": "Declinar adjetivo atributivo después de der/ein.",
+   "patron": "der gute/ein guter; den guten/einen guten; die gute/eine gute; das gute/ein gutes.",
+   "evidencia": "Distinguir atributo flexionado de predicativo sin terminación.",
+   "capitulos": [
+    "A1-14",
+    "A2-05"
+   ]
+  },
+  {
+   "id": "GA-41",
+   "nivel": "A2",
+   "nombre": "Adjetivos en dativo y ordinales",
+   "estado": "refuerzo",
+   "teoria": [
+    "A2-07-02",
+    "A1-07-01"
+   ],
+   "prerreq": [
+    "GA-18",
+    "GA-40"
+   ],
+   "competencia": "Usar -en tras determinante en D y ordinal como adjetivo.",
+   "patron": "mit dem/einem guten Freund; am dritten Mai.",
+   "evidencia": "Concordar ordinal y adjetivo en D.",
+   "capitulos": [
+    "A1-07",
+    "A2-07"
+   ]
+  },
+  {
+   "id": "GA-42",
+   "nivel": "A2",
+   "nombre": "Comparativo y comparación",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-15-01"
+   ],
+   "prerreq": [
+    "GA-40"
+   ],
+   "competencia": "Comparar igualdad y diferencia.",
+   "patron": "adjetivo-er + als; so + adjetivo + wie; gut→besser.",
+   "evidencia": "Distinguir als de wie y recordar irregulares.",
+   "capitulos": [
+    "A1-15"
+   ]
+  },
+  {
+   "id": "GA-43",
+   "nivel": "B1",
+   "nombre": "Superlativo atributivo y predicativo",
+   "estado": "refuerzo",
+   "teoria": [
+    "A2-02-01",
+    "A2-07-01"
+   ],
+   "prerreq": [
+    "GA-40",
+    "GA-42"
+   ],
+   "competencia": "Elegir am -sten o forma flexionada.",
+   "patron": "am schönsten; der schönste Park; den schönsten Park.",
+   "evidencia": "No mezclar am con artículo y terminación atributiva.",
+   "capitulos": [
+    "A2-02",
+    "A2-07"
+   ]
+  },
+  {
+   "id": "GA-44",
+   "nivel": "A1",
+   "nombre": "Coordinación sin inversión especial",
+   "estado": "ampliación",
+   "teoria": [
+    "A2-16-01"
+   ],
+   "prerreq": [
+    "GA-12",
+    "GA-16"
+   ],
+   "competencia": "Unir oraciones con und, aber, oder, denn, sondern.",
+   "patron": "conjunción en posición 0 + oración con V2; sondern tras negación.",
+   "evidencia": "Distinguir coordinación de subordinación y adverbio con V2.",
+   "capitulos": [
+    "A2-16"
+   ]
+  },
+  {
+   "id": "GA-45",
+   "nivel": "A2",
+   "nombre": "Conectores que ocupan el campo inicial",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-12-02",
+    "B1-03-02",
+    "B1-10-03"
+   ],
+   "prerreq": [
+    "GA-12",
+    "GA-44"
+   ],
+   "competencia": "Expresar secuencia, consecuencia y contraste con V2.",
+   "patron": "deshalb/dann/danach/sonst/trotzdem + Vfin + sujeto.",
+   "evidencia": "Mantener V2 si conector ocupa primera posición.",
+   "capitulos": [
+    "A1-12",
+    "B1-03",
+    "B1-10"
+   ]
+  },
+  {
+   "id": "GA-46",
+   "nivel": "A2",
+   "nombre": "Subordinadas con causa, condición y contenido",
+   "estado": "refuerzo",
+   "teoria": [
+    "A2-01-02",
+    "A2-02-02",
+    "A2-11-01"
+   ],
+   "prerreq": [
+    "GA-12",
+    "GA-13",
+    "GA-44"
+   ],
+   "competencia": "Enviar verbo al final y unir principal/subordinada.",
+   "patron": "weil/wenn/dass + ... + Vfin; subordinada inicial ocupa campo inicial de principal.",
+   "evidencia": "Cerrar subordinada y colocar Vfin principal tras coma si subordinada inicial.",
+   "capitulos": [
+    "A2-01",
+    "A2-02",
+    "A2-11"
+   ]
+  },
+  {
+   "id": "GA-47",
+   "nivel": "A1",
+   "nombre": "Composición nominal",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-09-01"
+   ],
+   "prerreq": [
+    "GA-14",
+    "GA-15"
+   ],
+   "competencia": "Interpretar y formar compuestos por núcleo final.",
+   "patron": "determinante semántico + núcleo final; género/plural del núcleo; posibles enlaces.",
+   "evidencia": "Identificar núcleo, género y significado sin asumir enlace universal.",
+   "capitulos": [
+    "A1-09"
+   ]
+  },
+  {
+   "id": "GA-48",
+   "nivel": "A1",
+   "nombre": "Verbos compuestos y construcciones verbales",
+   "estado": "ampliación",
+   "teoria": [
+    "A1-05-01",
+    "B1-02-01"
+   ],
+   "prerreq": [
+    "GA-08",
+    "GA-13"
+   ],
+   "competencia": "Distinguir partícula separable y combinación de verbos.",
+   "patron": "aufstehen → stehe auf; spazieren gehen → gehe spazieren; kennenlernen → lerne kennen.",
+   "evidencia": "Reconocer qué parte se conjuga y cuál queda al final.",
+   "capitulos": [
+    "A1-05",
+    "B1-02"
+   ]
+  },
+  {
+   "id": "GA-49",
+   "nivel": "A1",
+   "nombre": "Pistas para género nominal",
+   "estado": "ampliación",
+   "teoria": [
+    "A1-02-01",
+    "A1-11-01",
+    "B1-06-03",
+    "B1-07-03"
+   ],
+   "prerreq": [
+    "GA-14",
+    "GA-47"
+   ],
+   "competencia": "Inferir género con sufijos fiables y reconocer excepciones.",
+   "patron": "-ung/-heit/-keit/-schaft usualmente die; -chen/-lein das; -ling/-ismus usualmente der.",
+   "evidencia": "Usar reglas como pistas; memorizar artículo de palabras no predecibles.",
+   "capitulos": [
+    "A1-02",
+    "A1-11",
+    "B1-06",
+    "B1-07"
+   ]
+  },
+  {
+   "id": "GA-50",
+   "nivel": "A2",
+   "nombre": "Partículas conversacionales",
+   "estado": "bloque nuevo",
+   "teoria": [],
+   "prerreq": [
+    "GA-09",
+    "GA-10",
+    "GA-44"
+   ],
+   "competencia": "Reconocer matices de denn, doch, mal, ja, eigentlich.",
+   "patron": "pregunta con denn = interés; mal suaviza petición; doch invita/contradice según contexto.",
+   "evidencia": "No traducir partículas literalmente ni exigirlas en cada frase.",
+   "capitulos": []
+  },
+  {
+   "id": "GA-51",
+   "nivel": "A2",
+   "nombre": "Derivación de palabras",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-11-01",
+    "A2-11-03",
+    "B1-06-03",
+    "B1-07-03"
+   ],
+   "prerreq": [
+    "GA-47",
+    "GA-49"
+   ],
+   "competencia": "Formar palabras con sufijos productivos.",
+   "patron": "fahren→Fahrer; freundlich→Freundlichkeit; lösen→lösbar; -in para femenino.",
+   "evidencia": "Distinguir sufijo que cambia categoría de terminación flexiva.",
+   "capitulos": [
+    "A1-11",
+    "A2-11",
+    "B1-06",
+    "B1-07"
+   ]
+  },
+  {
+   "id": "GA-52",
+   "nivel": "B1",
+   "nombre": "Negación ampliada",
+   "estado": "ampliación",
+   "teoria": [
+    "A1-04-02",
+    "B1-07-02"
+   ],
+   "prerreq": [
+    "GA-16",
+    "GA-44"
+   ],
+   "competencia": "Distinguir nada, nadie, nunca, todavía no y ya no.",
+   "patron": "nichts/niemand/nie; noch nicht vs nicht mehr; noch kein vs kein ... mehr.",
+   "evidencia": "Distinguir polaridad temporal y evitar doble negación involuntaria.",
+   "capitulos": [
+    "A1-04",
+    "B1-07"
+   ]
+  },
+  {
+   "id": "GA-53",
+   "nivel": "B1",
+   "nombre": "Adverbios espaciales de lugar y dirección",
+   "estado": "ampliación",
+   "teoria": [
+    "A1-09-02",
+    "A1-00-01"
+   ],
+   "prerreq": [
+    "GA-35",
+    "GA-36",
+    "GA-37"
+   ],
+   "competencia": "Distinguir hier/dort, oben/unten, hin/her y direcciones.",
+   "patron": "wo? oben; wohin? nach oben; woher? von oben; her hacia hablante, hin alejándose.",
+   "evidencia": "Reconocer perspectiva del hablante y diferenciar dirección de posición.",
+   "capitulos": [
+    "A1-00",
+    "A1-09"
+   ]
+  },
+  {
+   "id": "GA-54",
+   "nivel": "B1",
+   "nombre": "Präteritum de verbos regulares y fuertes",
+   "estado": "refuerzo",
+   "teoria": [
+    "A2-06-01",
+    "A2-10-03"
+   ],
+   "prerreq": [
+    "GA-25",
+    "GA-28",
+    "GA-30"
+   ],
+   "competencia": "Narrar acontecimientos escritos con pasado simple.",
+   "patron": "regular raíz+te; fuerte raíz modificada + terminación; gehen→ging.",
+   "evidencia": "Distinguir fuerte, regular y mixto, recordar raíz pasada.",
+   "capitulos": [
+    "A2-06",
+    "A2-10"
+   ]
+  },
+  {
+   "id": "GA-55",
+   "nivel": "B1",
+   "nombre": "Anterioridad con Plusquamperfekt",
+   "estado": "refuerzo",
+   "teoria": [
+    "B1-08-01"
+   ],
+   "prerreq": [
+    "GA-26",
+    "GA-27",
+    "GA-54"
+   ],
+   "competencia": "Ordenar dos acontecimientos pasados.",
+   "patron": "hatte/war + Partizip II; posterior en pasado.",
+   "evidencia": "Identificar el evento anterior, no solo usar un pasado más complejo.",
+   "capitulos": [
+    "B1-08"
+   ]
+  },
+  {
+   "id": "GA-56",
+   "nivel": "B1",
+   "nombre": "Reflexivo acusativo frente a dativo",
+   "estado": "ampliación",
+   "teoria": [
+    "A2-01-01",
+    "A2-04-03"
+   ],
+   "prerreq": [
+    "GA-21",
+    "GA-31"
+   ],
+   "competencia": "Cambiar mich/mir o dich/dir según régimen y objeto adicional.",
+   "patron": "sich waschen: A; sich die Hände waschen: D + objeto A; régimen lexical en otros verbos.",
+   "evidencia": "No asumir que todos los reflexivos siguen la misma regla; distinguir régimen.",
+   "capitulos": [
+    "A2-01",
+    "A2-04"
+   ]
+  },
+  {
+   "id": "GA-57",
+   "nivel": "B1",
+   "nombre": "Prefijos separables e inseparables",
+   "estado": "ampliación",
+   "teoria": [
+    "A1-05-01",
+    "A1-11-02"
+   ],
+   "prerreq": [
+    "GA-08",
+    "GA-28",
+    "GA-48"
+   ],
+   "competencia": "Clasificar prefijos y formar presente, Perfekt e infinitivo con zu.",
+   "patron": "be-/emp-/ent-/er-/ge-/miss-/ver-/zer- normalmente inseparables; an-/auf-/mit- separables; algunos dependen de significado/acento.",
+   "evidencia": "Evitar ge en inseparables, ubicar zu dentro del separable cuando procede.",
+   "capitulos": [
+    "A1-05",
+    "A1-11"
+   ]
+  },
+  {
+   "id": "GA-58",
+   "nivel": "B1",
+   "nombre": "Verbos con régimen preposicional",
+   "estado": "refuerzo",
+   "teoria": [
+    "A2-10-01",
+    "A2-03-03"
+   ],
+   "prerreq": [
+    "GA-17",
+    "GA-18",
+    "GA-33",
+    "GA-34"
+   ],
+   "competencia": "Memorizar verbo, preposición y caso como unidad.",
+   "patron": "warten auf+A; teilnehmen an+D; sich interessieren für+A; sprechen mit+D/über+A.",
+   "evidencia": "Recuperar preposición y caso sin traducir literalmente.",
+   "capitulos": [
+    "A2-03",
+    "A2-10"
+   ]
+  },
+  {
+   "id": "GA-59",
+   "nivel": "B1",
+   "nombre": "Preguntas y respuestas preposicionales",
+   "estado": "refuerzo",
+   "teoria": [
+    "A2-10-02",
+    "B1-05-01",
+    "B1-12-02"
+   ],
+   "prerreq": [
+    "GA-24",
+    "GA-58"
+   ],
+   "competencia": "Diferenciar personas y cosas en preguntas y referencias.",
+   "patron": "persona: auf wen / auf ihn; cosa: worauf / darauf; r antes de vocal.",
+   "evidencia": "No usar da-/wo- para una persona concreta; conservar régimen.",
+   "capitulos": [
+    "A2-10",
+    "B1-05",
+    "B1-12"
+   ]
+  },
+  {
+   "id": "GA-60",
+   "nivel": "B1",
+   "nombre": "Formación de Konjunktiv II",
+   "estado": "refuerzo",
+   "teoria": [
+    "B1-01-01",
+    "B1-03-01"
+   ],
+   "prerreq": [
+    "GA-29",
+    "GA-54"
+   ],
+   "competencia": "Formar hipótesis con wäre, hätte, modales y würde.",
+   "patron": "wäre/hätte/könnte/müsste; würde + infinitivo frecuente.",
+   "evidencia": "Distinguir würde de wurde y evitar doble marca.",
+   "capitulos": [
+    "B1-01",
+    "B1-03"
+   ]
+  },
+  {
+   "id": "GA-61",
+   "nivel": "B1",
+   "nombre": "Usos del Konjunktiv II",
+   "estado": "refuerzo",
+   "teoria": [
+    "B1-01-01",
+    "B1-03-01"
+   ],
+   "prerreq": [
+    "GA-60",
+    "GA-46"
+   ],
+   "competencia": "Expresar cortesía, consejo, deseo y condición irreal.",
+   "patron": "Könnten Sie ...?; an deiner Stelle würde ich ...; wenn ... hätte, würde ....",
+   "evidencia": "Elegir forma según intención, no tratar toda petición como futuro.",
+   "capitulos": [
+    "B1-01",
+    "B1-03"
+   ]
+  },
+  {
+   "id": "GA-62",
+   "nivel": "B1",
+   "nombre": "Pasiva de proceso en presente",
+   "estado": "refuerzo",
+   "teoria": [
+    "A2-12-02"
+   ],
+   "prerreq": [
+    "GA-17",
+    "GA-28"
+   ],
+   "competencia": "Cambiar foco del agente al proceso.",
+   "patron": "objeto A activo → sujeto N pasivo; werden + Partizip II; agente opcional von+D.",
+   "evidencia": "Distinguir pasiva de estado con sein y conservar sentido.",
+   "capitulos": [
+    "A2-12"
+   ]
+  },
+  {
+   "id": "GA-63",
+   "nivel": "B1",
+   "nombre": "Pasiva en pasado",
+   "estado": "ampliación",
+   "teoria": [
+    "A2-15-02"
+   ],
+   "prerreq": [
+    "GA-54",
+    "GA-62"
+   ],
+   "competencia": "Narrar procesos pasados con wurde y ist ... worden.",
+   "patron": "Präteritum: wurde + PII; Perfekt: ist + PII + worden.",
+   "evidencia": "Distinguir worden en pasiva de geworden como cambio de estado.",
+   "capitulos": [
+    "A2-15"
+   ]
+  },
+  {
+   "id": "GA-64",
+   "nivel": "B1",
+   "nombre": "Futur I y conjeturas",
+   "estado": "refuerzo",
+   "teoria": [
+    "B1-12-03"
+   ],
+   "prerreq": [
+    "GA-13"
+   ],
+   "competencia": "Expresar previsión, promesa o suposición.",
+   "patron": "werden + infinitivo; presente + marcador temporal también puede expresar futuro.",
+   "evidencia": "Distinguir futuro y conjetura de pasiva; no exigir Futur I siempre.",
+   "capitulos": [
+    "B1-12"
+   ]
+  },
+  {
+   "id": "GA-65",
+   "nivel": "B1",
+   "nombre": "Tres funciones de werden",
+   "estado": "ampliación",
+   "teoria": [
+    "A2-12-02",
+    "B1-12-03",
+    "A2-15-02"
+   ],
+   "prerreq": [
+    "GA-62",
+    "GA-63",
+    "GA-64"
+   ],
+   "competencia": "Distinguir cambio de estado, futuro y pasiva.",
+   "patron": "werden + adjetivo/N = cambio; + infinitivo = Futur; + PII = pasiva.",
+   "evidencia": "Clasificar por complemento y distinguir wurde/würde.",
+   "capitulos": [
+    "A2-12",
+    "A2-15",
+    "B1-12"
+   ]
+  },
+  {
+   "id": "GA-66",
+   "nivel": "B1",
+   "nombre": "Usos de lassen",
+   "estado": "bloque nuevo",
+   "teoria": [
+    "B1-02-01"
+   ],
+   "prerreq": [
+    "GA-05",
+    "GA-13",
+    "GA-57"
+   ],
+   "competencia": "Expresar permiso, encargo y dejar de hacer/dejar algo.",
+   "patron": "lassen + infinitivo sin zu; etwas liegen lassen; Perfekt causativo: habe ... machen lassen.",
+   "evidencia": "Distinguir agente real y quien encarga; sin zu tras lassen.",
+   "capitulos": [
+    "B1-02"
+   ]
+  },
+  {
+   "id": "GA-67",
+   "nivel": "B1",
+   "nombre": "Posición y colocación",
+   "estado": "ampliación",
+   "teoria": [
+    "A1-09-02"
+   ],
+   "prerreq": [
+    "GA-35",
+    "GA-36"
+   ],
+   "competencia": "Elegir stehen/stellen, liegen/legen, sitzen/setzen, hängen por estado o acción.",
+   "patron": "posición + D con variable; colocación + A con variable; setzen reflexivo si uno se sienta.",
+   "evidencia": "Elegir verbo y caso conjuntamente; hängen puede ser transitivo o intransitivo.",
+   "capitulos": [
+    "A1-09"
+   ]
+  },
+  {
+   "id": "GA-68",
+   "nivel": "B1",
+   "nombre": "Genitivo nominal",
+   "estado": "refuerzo",
+   "teoria": [
+    "A2-14-02",
+    "B1-07-01"
+   ],
+   "prerreq": [
+    "GA-15",
+    "GA-18"
+   ],
+   "competencia": "Expresar pertenencia y relaciones nominales.",
+   "patron": "des + masculino/neutro -(e)s, der + femenino/plural; débiles son excepción.",
+   "evidencia": "Distinguir terminación de determinante y del sustantivo.",
+   "capitulos": [
+    "A2-14",
+    "B1-07"
+   ]
+  },
+  {
+   "id": "GA-69",
+   "nivel": "B1",
+   "nombre": "Declinación débil nominal",
+   "estado": "bloque nuevo",
+   "teoria": [
+    "A2-14-02"
+   ],
+   "prerreq": [
+    "GA-17",
+    "GA-18",
+    "GA-68"
+   ],
+   "competencia": "Flexionar masculinos débiles frecuentes.",
+   "patron": "der Kunde → den/dem/des Kunden; der Herr → den/dem/des Herrn.",
+   "evidencia": "Añadir -n/-en fuera de nominativo singular en sustantivos de la clase; no todos los masculinos.",
+   "capitulos": [
+    "A2-14"
+   ]
+  },
+  {
+   "id": "GA-70",
+   "nivel": "B1",
+   "nombre": "Adjetivos nominalizados para personas",
+   "estado": "ampliación",
+   "teoria": [
+    "A2-03-02",
+    "A2-07-02"
+   ],
+   "prerreq": [
+    "GA-40",
+    "GA-41",
+    "GA-68"
+   ],
+   "competencia": "Usar adjetivos como sustantivos de persona.",
+   "patron": "der Reisende / ein Reisender / die Reisende / die Reisenden; mayúscula + flexión.",
+   "evidencia": "Concordar como adjetivo y distinguir género/número.",
+   "capitulos": [
+    "A2-03",
+    "A2-07"
+   ]
+  },
+  {
+   "id": "GA-71",
+   "nivel": "B1",
+   "nombre": "Adjetivos nominalizados neutros",
+   "estado": "ampliación",
+   "teoria": [
+    "A2-03-02",
+    "A2-04-01"
+   ],
+   "prerreq": [
+    "GA-40",
+    "GA-70"
+   ],
+   "competencia": "Hablar de cualidades o cosas abstractas.",
+   "patron": "das Gute; etwas/nichts Neues; viel Schönes.",
+   "evidencia": "Mayúscula y terminación adecuada, especialmente tras etwas/nichts.",
+   "capitulos": [
+    "A2-03",
+    "A2-04"
+   ]
+  },
+  {
+   "id": "GA-72",
+   "nivel": "B1",
+   "nombre": "Preguntas indirectas",
+   "estado": "refuerzo",
+   "teoria": [
+    "A2-04-02",
+    "A1-00-01"
+   ],
+   "prerreq": [
+    "GA-10",
+    "GA-11",
+    "GA-46"
+   ],
+   "competencia": "Integrar pregunta W o sí/no como subordinada.",
+   "patron": "ob para sí/no; palabra W si hay interrogativo; verbo final.",
+   "evidencia": "Elegir ob o W y no mantener V1/V2 de pregunta directa.",
+   "capitulos": [
+    "A1-00",
+    "A2-04"
+   ]
+  },
+  {
+   "id": "GA-73",
+   "nivel": "B1",
+   "nombre": "Infinitivo con zu",
+   "estado": "refuerzo",
+   "teoria": [
+    "B1-02-01"
+   ],
+   "prerreq": [
+    "GA-08",
+    "GA-13",
+    "GA-46"
+   ],
+   "competencia": "Unir acciones con sujeto/controlador identificado.",
+   "patron": "versuchen/hoffen/planen + zu + infinitivo; separable: aufzustehen; coma según construcción.",
+   "evidencia": "Identificar quién realiza acción y posición de zu; aplicar reglas de coma.",
+   "capitulos": [
+    "B1-02"
+   ]
+  },
+  {
+   "id": "GA-74",
+   "nivel": "B1",
+   "nombre": "Infinitivo sin zu",
+   "estado": "ampliación",
+   "teoria": [
+    "A1-08-02",
+    "A1-16-01"
+   ],
+   "prerreq": [
+    "GA-05",
+    "GA-48",
+    "GA-66",
+    "GA-73"
+   ],
+   "competencia": "Reconocer modales, lassen, percepción y gehen + infinitivo.",
+   "patron": "Modal/lassen/sehen/hören + infinitivo sin zu; gehen + actividad.",
+   "evidencia": "Distinguir de versuchen/planen + zu, sin generalizar a todos los verbos.",
+   "capitulos": [
+    "A1-08",
+    "A1-16"
+   ]
+  },
+  {
+   "id": "GA-75",
+   "nivel": "B1",
+   "nombre": "Relativas de sujeto y objeto",
+   "estado": "refuerzo",
+   "teoria": [
+    "A2-08-01",
+    "B1-04-01"
+   ],
+   "prerreq": [
+    "GA-17",
+    "GA-18",
+    "GA-46"
+   ],
+   "competencia": "Describir un antecedente con relativa y caso interno.",
+   "patron": "género/número del antecedente; caso por función en relativa; verbo final.",
+   "evidencia": "No copiar caso del antecedente; identificar función relativa.",
+   "capitulos": [
+    "A2-08",
+    "B1-04"
+   ]
+  },
+  {
+   "id": "GA-76",
+   "nivel": "B1",
+   "nombre": "Relativas con dativo, preposición y genitivo",
+   "estado": "refuerzo",
+   "teoria": [
+    "A2-15-01",
+    "B1-10-02",
+    "B1-05-04"
+   ],
+   "prerreq": [
+    "GA-58",
+    "GA-68",
+    "GA-75"
+   ],
+   "competencia": "Construir relativas con régimen, posesión y referencias amplias.",
+   "patron": "dem/der/denen; mit dem; dessen/deren; was tras alles o das, wo para lugar.",
+   "evidencia": "Conservar caso/preposición internos, género del antecedente y coma.",
+   "capitulos": [
+    "A2-15",
+    "B1-05",
+    "B1-10"
+   ]
+  },
+  {
+   "id": "GA-77",
+   "nivel": "B1",
+   "nombre": "Cuando: als frente a wenn",
+   "estado": "ampliación",
+   "teoria": [
+    "A2-06-02",
+    "A2-11-01"
+   ],
+   "prerreq": [
+    "GA-30",
+    "GA-46",
+    "GA-54"
+   ],
+   "competencia": "Distinguir evento único pasado de repetición y presente/futuro.",
+   "patron": "als único pasado; wenn repetido en pasado o presente/futuro; wann pregunta.",
+   "evidencia": "Distinguir tiempo y frecuencia, y no confundir con wann.",
+   "capitulos": [
+    "A2-06",
+    "A2-11"
+   ]
+  },
+  {
+   "id": "GA-78",
+   "nivel": "B1",
+   "nombre": "Subordinadas temporales variadas",
+   "estado": "ampliación",
+   "teoria": [
+    "B1-02-02",
+    "B1-06-01",
+    "B1-08-01"
+   ],
+   "prerreq": [
+    "GA-46",
+    "GA-55",
+    "GA-77"
+   ],
+   "competencia": "Ordenar sucesos con bevor, nachdem, während, seit(dem), bis.",
+   "patron": "bevor = anterior a otro; nachdem = posterior a subordinada; während = simultáneo; seit(dem) = desde; bis = hasta.",
+   "evidencia": "Identificar orden temporal y concordancia adecuada al contexto.",
+   "capitulos": [
+    "B1-02",
+    "B1-06",
+    "B1-08"
+   ]
+  },
+  {
+   "id": "GA-79",
+   "nivel": "B1",
+   "nombre": "Finalidad con um ... zu y damit",
+   "estado": "refuerzo",
+   "teoria": [
+    "A2-11-02",
+    "A2-12-01"
+   ],
+   "prerreq": [
+    "GA-46",
+    "GA-73"
+   ],
+   "competencia": "Expresar objetivo y controlar sujeto implícito.",
+   "patron": "um + ... + zu Inf si mismo sujeto; damit + subordinada con sujeto explícito.",
+   "evidencia": "No usar um zu si agente del objetivo es distinto.",
+   "capitulos": [
+    "A2-11",
+    "A2-12"
+   ]
+  },
+  {
+   "id": "GA-80",
+   "nivel": "B1",
+   "nombre": "Conectores correlativos",
+   "estado": "refuerzo",
+   "teoria": [
+    "A2-16-02",
+    "B1-07-02",
+    "B1-08-02"
+   ],
+   "prerreq": [
+    "GA-44",
+    "GA-45"
+   ],
+   "competencia": "Coordinar elementos paralelos en afirmación, negación y alternativa.",
+   "patron": "sowohl ... als auch; weder ... noch; entweder ... oder; nicht nur ... sondern auch.",
+   "evidencia": "Coordinar elementos equivalentes y respetar V2 en oraciones completas.",
+   "capitulos": [
+    "A2-16",
+    "B1-07",
+    "B1-08"
+   ]
+  },
+  {
+   "id": "GA-81",
+   "nivel": "B1",
+   "nombre": "Comparación proporcional",
+   "estado": "refuerzo",
+   "teoria": [
+    "B1-09-02",
+    "A1-15-01"
+   ],
+   "prerreq": [
+    "GA-42",
+    "GA-46"
+   ],
+   "competencia": "Expresar covariación con je ... desto/umso.",
+   "patron": "je + comparativo + subordinada Vfinal, desto + comparativo + Vfin + sujeto.",
+   "evidencia": "Mantener comparativo y orden de ambas mitades.",
+   "capitulos": [
+    "A1-15",
+    "B1-09"
+   ]
+  },
+  {
+   "id": "GA-82",
+   "nivel": "B1",
+   "nombre": "Preposiciones de genitivo",
+   "estado": "refuerzo",
+   "teoria": [
+    "B1-05-02",
+    "A2-14-02"
+   ],
+   "prerreq": [
+    "GA-68"
+   ],
+   "competencia": "Usar wegen, trotz, während, innerhalb y außerhalb en registro estándar.",
+   "patron": "preposición + G; en habla hay variantes dativas con algunas.",
+   "evidencia": "Aplicar genitivo estándar y reconocer variación sin estigmatizar habla.",
+   "capitulos": [
+    "A2-14",
+    "B1-05"
+   ]
+  },
+  {
+   "id": "GA-83",
+   "nivel": "B1",
+   "nombre": "Preposiciones temporales ampliadas",
+   "estado": "ampliación",
+   "teoria": [
+    "A1-05-02",
+    "A2-05-01",
+    "B1-05-02"
+   ],
+   "prerreq": [
+    "GA-32",
+    "GA-33",
+    "GA-82"
+   ],
+   "competencia": "Distinguir duración, punto inicial, plazo y simultaneidad.",
+   "patron": "seit+D en curso; vor+D pasado; in+D futuro; innerhalb+G plazo; während+G durante; für+A duración prevista.",
+   "evidencia": "Distinguir hace, desde, dentro de y durante mediante línea temporal.",
+   "capitulos": [
+    "A1-05",
+    "A2-05",
+    "B1-05"
+   ]
+  },
+  {
+   "id": "GA-84",
+   "nivel": "B1",
+   "nombre": "Flexión de adjetivos completa",
+   "estado": "refuerzo",
+   "teoria": [
+    "A1-14-01",
+    "A2-03-01",
+    "A2-05-02",
+    "A2-07-02",
+    "B1-05-03"
+   ],
+   "prerreq": [
+    "GA-40",
+    "GA-41",
+    "GA-68"
+   ],
+   "competencia": "Elegir declinación fuerte, débil y mixta en cuatro casos.",
+   "patron": "con der: señal en artículo, adjetivo -e/-en; con ein: adjetivo completa señal; sin artículo: fuerte con excepciones G.",
+   "evidencia": "Determinar caso/género/número/determinante antes de elegir terminación.",
+   "capitulos": [
+    "A1-14",
+    "A2-03",
+    "A2-05",
+    "A2-07",
+    "B1-05"
+   ]
+  },
+  {
+   "id": "GA-85",
+   "nivel": "B1",
+   "nombre": "Participio presente como adjetivo",
+   "estado": "refuerzo",
+   "teoria": [
+    "B1-11-02",
+    "B1-10-01"
+   ],
+   "prerreq": [
+    "GA-40",
+    "GA-84"
+   ],
+   "competencia": "Convertir acción en atributo simultáneo/activo.",
+   "patron": "Infinitiv + d + terminación adjetiva: singend → singende; contraste PII según verbo.",
+   "evidencia": "Distinguir acción en curso de participio pasado, aplicar flexión.",
+   "capitulos": [
+    "B1-10",
+    "B1-11"
+   ]
+  }
+ ]
+}

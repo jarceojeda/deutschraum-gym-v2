@@ -14,7 +14,8 @@
     "check-pwa": "node tools/check-pwa.js",
     "gen-piezas": "node tools/gen-piezas.js",
     "gen-orden": "node tools/gen-orden.js",
-    "audit-ux": "node tools/audit-ux.js"
+    "audit-ux": "node tools/audit-ux.js",
+    "mapa": "node tools/mapa-fuentes.js"
   },
   "devDependencies": {
     "fake-indexeddb": "^6.2.9",

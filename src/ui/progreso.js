@@ -24,6 +24,7 @@ export function crearProgreso(app) {
     const temas = progresoPorTema(app.motor, app.datos.ejercicios), lentas = piezasLentas(app.motor, app.datos.ejercicios);
     const lim = segundos(app.motor.cfg.fastMs), dias = app.motor.cfg.masteryDays;
     const todas = temas[0];
+    let ordenP = null; try { ordenP = await app.orden.progreso(); } catch { /* sin contenido de Orden descargado: se avisa abajo */ }
     mostrar('progreso', () => {
       const msg = h('p', { id: 'copia-estado', class: 'dato', role: 'status', 'aria-live': 'polite' });
       agregar(raiz,
@@ -41,6 +42,13 @@ export function crearProgreso(app) {
             h('dd', {}, t.mediaMs == null ? 'sin datos aún' : `${segundos(t.mediaMs)} de media · ${t.rapidos} de ${t.conDatos} rápidas · ${t.dominados} dominadas`)))),
           h('p', { class: 'dato' }, `Rápida = en promedio menos de ${lim}. Si el tiempo baja con los días, te está saliendo más solo.`),
         ),
+        h('section', { class: 'tarjeta', 'aria-labelledby': 'p-orden', id: 'orden-progreso' },
+          h('h2', { id: 'p-orden' }, 'Orden de la oración'),
+          ordenP ? h('dl', { class: 'cifras' }, ordenP.map((m) => h('div', { 'data-modo-orden': m.id },
+            h('dt', {}, m.nombre),
+            h('dd', {}, m.mediaMs == null ? `sin datos aún · 0 de ${m.total} dominadas` : `${segundos(m.mediaMs)} de media · ${m.rapidos} de ${m.conDatos} rápidas · ${m.dominados} de ${m.total} dominadas`))))
+            : h('p', { class: 'dato' }, 'Abre Orden una vez con conexión para ver aquí tu progreso.'),
+          h('p', { class: 'dato' }, 'En Orden, «rápida» es menos de 4 s en Clasificar y menos de 8 s en Mover inicio (hay que leer tres frases).')),
         lentas.length ? h('section', { class: 'tarjeta', 'aria-labelledby': 'p-lentas' },
           h('h2', { id: 'p-lentas' }, 'Las que más demoras'),
           h('ul', { class: 'ejemplos', id: 'lentas' }, lentas.map((l) => h('li', {}, h('span', { lang: 'de', class: 'de' }, l.pieza), h('span', { class: 'dato' }, ` — ${segundos(l.mediaMs)} (${l.n} veces)`))))) : null,

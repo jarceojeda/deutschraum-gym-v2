@@ -1,5 +1,5 @@
 # ESTADO · Deutschraum Gym v2
-**Siguiente tarea: T5 (Moldes; 🧪 Jorge prueba).** T0, T1, T2, T3, T3b y T4 hechas.
+**Siguiente tarea: T5 (Moldes; 🧪 Jorge prueba); en paralelo, Jorge debe aprobar `docs/PILOTO-VOZ.md` (F1).** T0, T1, T2, T3, T3b y T4 hechas.
 
 Decisiones: PWA estática en GitHub Pages (repo público); sin Cloudflare/Netlify por ahora; sin APK; progreso en IndexedDB; datos por tema bajo demanda; piloto = preposiciones (T2–T3), luego orden de la oración (T4–T5).
 
@@ -120,3 +120,9 @@ Decisiones: PWA estática en GitHub Pages (repo público); sin Cloudflare/Netlif
 - Fusionar el PR de T3b y esperar a que Pages despliegue (si «Publicar PWA» falla con «No artifacts named github-pages», es un problema de GitHub: reintentar o avisar).
 - Mirar cómo se ve y decir qué le gusta o no (colores, formas, tarjetas). Pasar capturas de apps que le gusten si quiere ajustar.
 - Fusionar el PR de T4 y probar Orden en el Pixel (🧪 con T5): ¿los 2 botones se alcanzan con una mano?, ¿las frases de Mover se leen bien?, ¿algún alemán te suena raro?
+
+## Sesión de ajuste + fusión de fuentes (rama `claude/ajuste-fuentes`)
+- **T4b hecha:** «Mi progreso» muestra Orden (Clasificar y Mover inicio: tiempo medio, rápidas y dominadas) o avisa si el contenido de Orden nunca se descargó; prueba e2e escrita antes y vista fallar.
+- **F0 hecha:** las 4 fuentes están en `fuentes/` (sólo lectura, no se publican) y `tools/mapa-fuentes.js` (`npm run mapa`) genera `fuentes/mapa/`: 45 capítulos + 8 anexos, 105 temas de teoría, 85 competencias con patrón/evidencia/prerrequisitos y 1.904 voces. Pruebas: cobertura, ningún vínculo roto, sin ciclos de prerrequisitos, NFC, y que el sitio no las publique.
+- **Diseño:** `docs/VOZ-Y-RELATO.md` (voz única + historia «Un año en Leipzig») y `docs/PILOTO-VOZ.md` (4 muestras para aprobar). **Todavía no se reescribió contenido** en la nueva voz: espera la aprobación de Jorge (F1).
+- **Límites:** el vínculo teoría ↔ vocabulario ↔ competencia es por código de unidad (declarado por las fuentes, no verificado contra los libros); `Clases_de_aleman_anon.md` contiene ejercicios y soluciones de terceros: está en el repo público sólo como consulta; el español de las fuentes mezcla España y Chile (se normaliza al reescribir); las 4 fuentes las escribió un modelo y no tienen revisión nativa.

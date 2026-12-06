@@ -1,0 +1,1044 @@
+{
+ "version": 1,
+ "origen": "fuentes/ (Vocabulario + Gramática + Training)",
+ "capitulos": [
+  {
+   "id": "A1-00",
+   "nivel": "A1",
+   "tema": "Introducción: saludos, aula y alfabeto",
+   "campos": [
+    "Saludos",
+    "presentación",
+    "objetos de clase",
+    "instrucciones"
+   ],
+   "entradas": 37,
+   "teoria": [
+    "A1-00-01"
+   ],
+   "competencias": [
+    "GA-10",
+    "GA-24",
+    "GA-53",
+    "GA-72"
+   ]
+  },
+  {
+   "id": "A1-01",
+   "nivel": "A1",
+   "tema": "Identidad, países e idiomas",
+   "campos": [
+    "Presentarse",
+    "origen",
+    "nacionalidades",
+    "curso de idiomas"
+   ],
+   "entradas": 31,
+   "teoria": [
+    "A1-01-01",
+    "A1-01-02"
+   ],
+   "competencias": [
+    "GA-01",
+    "GA-02",
+    "GA-03",
+    "GA-04",
+    "GA-11"
+   ]
+  },
+  {
+   "id": "A1-02",
+   "nivel": "A1",
+   "tema": "Datos personales, correo y números",
+   "campos": [
+    "Direcciones",
+    "teléfono",
+    "correo",
+    "números"
+   ],
+   "entradas": 27,
+   "teoria": [
+    "A1-02-01",
+    "A1-02-02"
+   ],
+   "competencias": [
+    "GA-10",
+    "GA-14",
+    "GA-49"
+   ]
+  },
+  {
+   "id": "A1-03",
+   "nivel": "A1",
+   "tema": "Cafetería, pedidos y pagos",
+   "campos": [
+    "Bebidas",
+    "servicio",
+    "precios",
+    "citas y mensajes"
+   ],
+   "entradas": 32,
+   "teoria": [
+    "A1-03-01",
+    "A1-03-02"
+   ],
+   "competencias": [
+    "GA-03",
+    "GA-15"
+   ]
+  },
+  {
+   "id": "A1-04",
+   "nivel": "A1",
+   "tema": "Comida y restaurante",
+   "campos": [
+    "Platos",
+    "menú",
+    "sabores",
+    "preferencias"
+   ],
+   "entradas": 35,
+   "teoria": [
+    "A1-04-01",
+    "A1-04-02"
+   ],
+   "competencias": [
+    "GA-16",
+    "GA-17",
+    "GA-52"
+   ]
+  },
+  {
+   "id": "A1-05",
+   "nivel": "A1",
+   "tema": "Tiempo, agenda y rutina",
+   "campos": [
+    "Horas",
+    "días",
+    "horarios",
+    "actividades diarias"
+   ],
+   "entradas": 34,
+   "teoria": [
+    "A1-05-01",
+    "A1-05-02"
+   ],
+   "competencias": [
+    "GA-08",
+    "GA-12",
+    "GA-13",
+    "GA-32",
+    "GA-48",
+    "GA-57",
+    "GA-83"
+   ]
+  },
+  {
+   "id": "A1-06",
+   "nivel": "A1",
+   "tema": "Ciudad, transporte y orientación",
+   "campos": [
+    "Lugares urbanos",
+    "transporte",
+    "direcciones",
+    "turismo"
+   ],
+   "entradas": 34,
+   "teoria": [
+    "A1-06-01",
+    "A1-06-02"
+   ],
+   "competencias": [
+    "GA-19",
+    "GA-25",
+    "GA-30"
+   ]
+  },
+  {
+   "id": "A1-07",
+   "nivel": "A1",
+   "tema": "Oficina y nuevo empleo",
+   "campos": [
+    "Edificio",
+    "espacios laborales",
+    "tareas y saludos profesionales"
+   ],
+   "entradas": 32,
+   "teoria": [
+    "A1-07-01",
+    "A1-07-02"
+   ],
+   "competencias": [
+    "GA-32",
+    "GA-35",
+    "GA-38",
+    "GA-41"
+   ]
+  },
+  {
+   "id": "A1-08",
+   "nivel": "A1",
+   "tema": "Tiempo libre, deporte y estudios",
+   "campos": [
+    "Aficiones",
+    "deporte",
+    "universidad",
+    "encuentros"
+   ],
+   "entradas": 31,
+   "teoria": [
+    "A1-08-01",
+    "A1-08-02"
+   ],
+   "competencias": [
+    "GA-05",
+    "GA-06",
+    "GA-13",
+    "GA-25",
+    "GA-74"
+   ]
+  },
+  {
+   "id": "A1-09",
+   "nivel": "A1",
+   "tema": "Casa y muebles",
+   "campos": [
+    "Tipos de vivienda",
+    "habitaciones",
+    "muebles",
+    "ubicación"
+   ],
+   "entradas": 35,
+   "teoria": [
+    "A1-09-01",
+    "A1-09-02",
+    "A1-09-03"
+   ],
+   "competencias": [
+    "GA-35",
+    "GA-36",
+    "GA-37",
+    "GA-38",
+    "GA-47",
+    "GA-53",
+    "GA-67"
+   ]
+  },
+  {
+   "id": "A1-10",
+   "nivel": "A1",
+   "tema": "Familia y generaciones",
+   "campos": [
+    "Parentesco",
+    "relaciones",
+    "biografía familiar y negocio familiar"
+   ],
+   "entradas": 35,
+   "teoria": [
+    "A1-10-01",
+    "A1-10-02"
+   ],
+   "competencias": [
+    "GA-13",
+    "GA-19",
+    "GA-26",
+    "GA-28",
+    "GA-30"
+   ]
+  },
+  {
+   "id": "A1-11",
+   "nivel": "A1",
+   "tema": "Profesiones y formación",
+   "campos": [
+    "Profesiones",
+    "actividades",
+    "lugares de trabajo",
+    "formación profesional"
+   ],
+   "entradas": 32,
+   "teoria": [
+    "A1-11-01",
+    "A1-11-02"
+   ],
+   "competencias": [
+    "GA-28",
+    "GA-49",
+    "GA-51",
+    "GA-57"
+   ]
+  },
+  {
+   "id": "A1-12",
+   "nivel": "A1",
+   "tema": "Compras, ingredientes y cantidades",
+   "campos": [
+    "Alimentos",
+    "mercado",
+    "pesos",
+    "recetas"
+   ],
+   "entradas": 37,
+   "teoria": [
+    "A1-12-01",
+    "A1-12-02",
+    "A1-12-03"
+   ],
+   "competencias": [
+    "GA-05",
+    "GA-07",
+    "GA-12",
+    "GA-20",
+    "GA-45"
+   ]
+  },
+  {
+   "id": "A1-13",
+   "nivel": "A1",
+   "tema": "Cuerpo, salud y ejercicio",
+   "campos": [
+    "Partes del cuerpo",
+    "síntomas",
+    "consulta",
+    "actividad física"
+   ],
+   "entradas": 39,
+   "teoria": [
+    "A1-13-01",
+    "A1-13-02",
+    "A1-13-03"
+   ],
+   "competencias": [
+    "GA-07",
+    "GA-09",
+    "GA-27"
+   ]
+  },
+  {
+   "id": "A1-14",
+   "nivel": "A1",
+   "tema": "Ropa, colores y tallas",
+   "campos": [
+    "Prendas",
+    "compras",
+    "moda",
+    "colores"
+   ],
+   "entradas": 40,
+   "teoria": [
+    "A1-14-01",
+    "A1-14-02"
+   ],
+   "competencias": [
+    "GA-20",
+    "GA-40",
+    "GA-84"
+   ]
+  },
+  {
+   "id": "A1-15",
+   "nivel": "A1",
+   "tema": "Clima, estaciones y fiestas",
+   "campos": [
+    "Meses",
+    "temperaturas",
+    "meteorología",
+    "celebraciones"
+   ],
+   "entradas": 36,
+   "teoria": [
+    "A1-15-01"
+   ],
+   "competencias": [
+    "GA-42",
+    "GA-81"
+   ]
+  },
+  {
+   "id": "A1-16",
+   "nivel": "A1",
+   "tema": "Vacaciones y viajes",
+   "campos": [
+    "Destinos",
+    "transporte",
+    "alojamiento básico",
+    "actividades y postales"
+   ],
+   "entradas": 33,
+   "teoria": [
+    "A1-16-01",
+    "A1-16-02",
+    "A1-16-03"
+   ],
+   "competencias": [
+    "GA-05",
+    "GA-06",
+    "GA-21",
+    "GA-34",
+    "GA-74"
+   ]
+  },
+  {
+   "id": "A2-01",
+   "nivel": "A2",
+   "tema": "Reencuentros escolares y fiestas",
+   "campos": [
+    "Escuela",
+    "recuerdos",
+    "invitaciones",
+    "aficiones",
+    "organización"
+   ],
+   "entradas": 33,
+   "teoria": [
+    "A2-01-01",
+    "A2-01-02",
+    "A2-01-03"
+   ],
+   "competencias": [
+    "GA-31",
+    "GA-46",
+    "GA-56"
+   ]
+  },
+  {
+   "id": "A2-02",
+   "nivel": "A2",
+   "tema": "Movilidad y viajes en tren",
+   "campos": [
+    "Medios de transporte",
+    "conexiones",
+    "estación",
+    "trabajo ferroviario"
+   ],
+   "entradas": 35,
+   "teoria": [
+    "A2-02-01",
+    "A2-02-02"
+   ],
+   "competencias": [
+    "GA-43",
+    "GA-46"
+   ]
+  },
+  {
+   "id": "A2-03",
+   "nivel": "A2",
+   "tema": "Arriendo y convivencia",
+   "campos": [
+    "Anuncios",
+    "equipamiento",
+    "visitas",
+    "normas comunitarias",
+    "mercadillo"
+   ],
+   "entradas": 36,
+   "teoria": [
+    "A2-03-01",
+    "A2-03-02",
+    "A2-03-03"
+   ],
+   "competencias": [
+    "GA-31",
+    "GA-58",
+    "GA-70",
+    "GA-71",
+    "GA-84"
+   ]
+  },
+  {
+   "id": "A2-04",
+   "nivel": "A2",
+   "tema": "Móviles, internet y comunicación",
+   "campos": [
+    "Medios digitales",
+    "funciones",
+    "netiqueta",
+    "hábitos y opinión"
+   ],
+   "entradas": 39,
+   "teoria": [
+    "A2-04-01",
+    "A2-04-02",
+    "A2-04-03"
+   ],
+   "competencias": [
+    "GA-18",
+    "GA-21",
+    "GA-56",
+    "GA-71",
+    "GA-72"
+   ]
+  },
+  {
+   "id": "A2-05",
+   "nivel": "A2",
+   "tema": "Trabajo moderno y comunicación profesional",
+   "campos": [
+    "Cambios laborales",
+    "currículum",
+    "correo formal",
+    "teléfono"
+   ],
+   "entradas": 35,
+   "teoria": [
+    "A2-05-01",
+    "A2-05-02"
+   ],
+   "competencias": [
+    "GA-18",
+    "GA-33",
+    "GA-37",
+    "GA-38",
+    "GA-39",
+    "GA-40",
+    "GA-83",
+    "GA-84"
+   ]
+  },
+  {
+   "id": "A2-06",
+   "nivel": "A2",
+   "tema": "Lectura, literatura y biografías",
+   "campos": [
+    "Biblioteca",
+    "libros",
+    "autores",
+    "biografía y fechas"
+   ],
+   "entradas": 35,
+   "teoria": [
+    "A2-06-01",
+    "A2-06-02"
+   ],
+   "competencias": [
+    "GA-54",
+    "GA-77"
+   ]
+  },
+  {
+   "id": "A2-07",
+   "nivel": "A2",
+   "tema": "Animales y mascotas",
+   "campos": [
+    "Especies",
+    "aspecto",
+    "partes del cuerpo",
+    "accesorios",
+    "búsqueda y refugio"
+   ],
+   "entradas": 45,
+   "teoria": [
+    "A2-07-01",
+    "A2-07-02"
+   ],
+   "competencias": [
+    "GA-41",
+    "GA-43",
+    "GA-70",
+    "GA-84"
+   ]
+  },
+  {
+   "id": "A2-08",
+   "nivel": "A2",
+   "tema": "Ciudad global, productos regionales y aeropuerto",
+   "campos": [
+    "Gran ciudad",
+    "mercados",
+    "alimentos de temporada",
+    "trabajos aeroportuarios"
+   ],
+   "entradas": 35,
+   "teoria": [
+    "A2-08-01"
+   ],
+   "competencias": [
+    "GA-75"
+   ]
+  },
+  {
+   "id": "A2-09",
+   "nivel": "A2",
+   "tema": "Vida cotidiana, hogar y cuidados",
+   "campos": [
+    "Tareas domésticas",
+    "cuidado de familiares",
+    "organización",
+    "obligaciones"
+   ],
+   "entradas": 35,
+   "teoria": [
+    "A2-09-01",
+    "A2-09-02"
+   ],
+   "competencias": [
+    "GA-19",
+    "GA-29",
+    "GA-30"
+   ]
+  },
+  {
+   "id": "A2-10",
+   "nivel": "A2",
+   "tema": "Música, festivales y entradas",
+   "campos": [
+    "Estilos musicales",
+    "conciertos",
+    "compra de entradas",
+    "equipaje de festival"
+   ],
+   "entradas": 34,
+   "teoria": [
+    "A2-10-01",
+    "A2-10-02",
+    "A2-10-03"
+   ],
+   "competencias": [
+    "GA-30",
+    "GA-54",
+    "GA-58",
+    "GA-59"
+   ]
+  },
+  {
+   "id": "A2-11",
+   "nivel": "A2",
+   "tema": "Naturaleza, medio ambiente y jardín",
+   "campos": [
+    "Protección ambiental",
+    "residuos",
+    "ropa de intercambio",
+    "plantas"
+   ],
+   "entradas": 38,
+   "teoria": [
+    "A2-11-01",
+    "A2-11-02",
+    "A2-11-03"
+   ],
+   "competencias": [
+    "GA-46",
+    "GA-51",
+    "GA-77",
+    "GA-79"
+   ]
+  },
+  {
+   "id": "A2-12",
+   "nivel": "A2",
+   "tema": "Reparación, bricolaje y reclamos",
+   "campos": [
+    "Herramientas",
+    "materiales",
+    "instrucciones",
+    "garantías y reclamaciones"
+   ],
+   "entradas": 37,
+   "teoria": [
+    "A2-12-01",
+    "A2-12-02"
+   ],
+   "competencias": [
+    "GA-62",
+    "GA-65",
+    "GA-79"
+   ]
+  },
+  {
+   "id": "A2-13",
+   "nivel": "A2",
+   "tema": "Montaña, senderismo, emociones y cine",
+   "campos": [
+    "Excursiones",
+    "comida para llevar",
+    "emociones",
+    "descripción de películas"
+   ],
+   "entradas": 37,
+   "teoria": [
+    "A2-13-01",
+    "A2-13-02"
+   ],
+   "competencias": [
+    "GA-18",
+    "GA-23",
+    "GA-34"
+   ]
+  },
+  {
+   "id": "A2-14",
+   "nivel": "A2",
+   "tema": "Amistad, regalos y relaciones",
+   "campos": [
+    "Conflictos",
+    "reconciliación",
+    "vínculos",
+    "estadísticas y consejos"
+   ],
+   "entradas": 37,
+   "teoria": [
+    "A2-14-01",
+    "A2-14-02"
+   ],
+   "competencias": [
+    "GA-22",
+    "GA-24",
+    "GA-68",
+    "GA-69",
+    "GA-82"
+   ]
+  },
+  {
+   "id": "A2-15",
+   "nivel": "A2",
+   "tema": "Vida rural, comunidad y tradiciones",
+   "campos": [
+    "Pueblo",
+    "campo",
+    "oficios rurales",
+    "noticias locales",
+    "dialectos"
+   ],
+   "entradas": 36,
+   "teoria": [
+    "A2-15-01",
+    "A2-15-02"
+   ],
+   "competencias": [
+    "GA-63",
+    "GA-65",
+    "GA-76"
+   ]
+  },
+  {
+   "id": "A2-16",
+   "nivel": "A2",
+   "tema": "Felicidad, sueños y proyectos",
+   "campos": [
+    "Bienestar",
+    "suerte",
+    "escuela",
+    "aspiraciones profesionales y personales"
+   ],
+   "entradas": 34,
+   "teoria": [
+    "A2-16-01",
+    "A2-16-02"
+   ],
+   "competencias": [
+    "GA-44",
+    "GA-80"
+   ]
+  },
+  {
+   "id": "B1-01",
+   "nivel": "B1",
+   "tema": "Educación, universidad e intercambio internacional",
+   "campos": [
+    "Estudios",
+    "becas",
+    "orientación",
+    "diferencias culturales",
+    "conversación cortés"
+   ],
+   "entradas": 36,
+   "teoria": [
+    "B1-01-01",
+    "B1-01-02",
+    "B1-01-03"
+   ],
+   "competencias": [
+    "GA-60",
+    "GA-61"
+   ]
+  },
+  {
+   "id": "B1-02",
+   "nivel": "B1",
+   "tema": "Teatro, literatura y representación",
+   "campos": [
+    "Oficios teatrales",
+    "escenario",
+    "ensayo",
+    "instrucciones y crítica"
+   ],
+   "entradas": 37,
+   "teoria": [
+    "B1-02-01",
+    "B1-02-02"
+   ],
+   "competencias": [
+    "GA-48",
+    "GA-66",
+    "GA-73",
+    "GA-78"
+   ]
+  },
+  {
+   "id": "B1-03",
+   "nivel": "B1",
+   "tema": "Participación social y voluntariado",
+   "campos": [
+    "Asociaciones",
+    "iniciativas ciudadanas",
+    "deporte",
+    "reconocimientos",
+    "debate"
+   ],
+   "entradas": 35,
+   "teoria": [
+    "B1-03-01",
+    "B1-03-02"
+   ],
+   "competencias": [
+    "GA-45",
+    "GA-60",
+    "GA-61"
+   ]
+  },
+  {
+   "id": "B1-04",
+   "nivel": "B1",
+   "tema": "Paisajes y turismo sostenible",
+   "campos": [
+    "Naturaleza",
+    "alojamientos",
+    "planificación y evaluación de viajes"
+   ],
+   "entradas": 38,
+   "teoria": [
+    "B1-04-01",
+    "B1-04-02"
+   ],
+   "competencias": [
+    "GA-75"
+   ]
+  },
+  {
+   "id": "B1-05",
+   "nivel": "B1",
+   "tema": "Migración, origen e identidad",
+   "campos": [
+    "Emigración",
+    "historia familiar",
+    "lengua",
+    "pertenencia",
+    "mediación"
+   ],
+   "entradas": 37,
+   "teoria": [
+    "B1-05-01",
+    "B1-05-02",
+    "B1-05-03",
+    "B1-05-04"
+   ],
+   "competencias": [
+    "GA-59",
+    "GA-76",
+    "GA-82",
+    "GA-83",
+    "GA-84"
+   ]
+  },
+  {
+   "id": "B1-06",
+   "nivel": "B1",
+   "tema": "Navidad, tradiciones y regalos",
+   "campos": [
+    "Mercados",
+    "preparativos",
+    "arte y kitsch",
+    "contrastes y estadísticas"
+   ],
+   "entradas": 36,
+   "teoria": [
+    "B1-06-01",
+    "B1-06-02",
+    "B1-06-03"
+   ],
+   "competencias": [
+    "GA-22",
+    "GA-49",
+    "GA-51",
+    "GA-78"
+   ]
+  },
+  {
+   "id": "B1-07",
+   "nivel": "B1",
+   "tema": "Historia urbana, museos y lenguaje",
+   "campos": [
+    "Patrimonio",
+    "historia",
+    "biografía",
+    "exposiciones",
+    "diccionario y poesía"
+   ],
+   "entradas": 37,
+   "teoria": [
+    "B1-07-01",
+    "B1-07-02",
+    "B1-07-03"
+   ],
+   "competencias": [
+    "GA-49",
+    "GA-51",
+    "GA-52",
+    "GA-68",
+    "GA-80"
+   ]
+  },
+  {
+   "id": "B1-08",
+   "nivel": "B1",
+   "tema": "Mercado laboral, postulaciones y conflictos",
+   "campos": [
+    "Ofertas",
+    "entrevistas",
+    "cualificaciones",
+    "actas",
+    "colaboración y resolución de problemas"
+   ],
+   "entradas": 39,
+   "teoria": [
+    "B1-08-01",
+    "B1-08-02"
+   ],
+   "competencias": [
+    "GA-55",
+    "GA-78",
+    "GA-80"
+   ]
+  },
+  {
+   "id": "B1-09",
+   "nivel": "B1",
+   "tema": "Inclusión, accesibilidad y deporte adaptado",
+   "campos": [
+    "Discapacidad",
+    "barreras",
+    "ayuda",
+    "disciplinas paralímpicas",
+    "proyectos y experimentos"
+   ],
+   "entradas": 37,
+   "teoria": [
+    "B1-09-01",
+    "B1-09-02",
+    "B1-09-03",
+    "B1-09-04"
+   ],
+   "competencias": [
+    "GA-81"
+   ]
+  },
+  {
+   "id": "B1-10",
+   "nivel": "B1",
+   "tema": "Café, sostenibilidad y emprendimiento",
+   "campos": [
+    "Cultivo y producción",
+    "comercio justo",
+    "consumo",
+    "trabajo independiente",
+    "entrevistas"
+   ],
+   "entradas": 39,
+   "teoria": [
+    "B1-10-01",
+    "B1-10-02",
+    "B1-10-03"
+   ],
+   "competencias": [
+    "GA-45",
+    "GA-76",
+    "GA-85"
+   ]
+  },
+  {
+   "id": "B1-11",
+   "nivel": "B1",
+   "tema": "Inventos, contratiempos y presentaciones",
+   "campos": [
+    "Invenciones",
+    "accidentes cotidianos",
+    "soluciones",
+    "productos y exposición oral"
+   ],
+   "entradas": 40,
+   "teoria": [
+    "B1-11-01",
+    "B1-11-02"
+   ],
+   "competencias": [
+    "GA-85"
+   ]
+  },
+  {
+   "id": "B1-12",
+   "nivel": "B1",
+   "tema": "Pasado, presente, futuro y ciencia",
+   "campos": [
+    "Visiones",
+    "ciudades futuras",
+    "previsiones",
+    "tiempo",
+    "investigación y objetos de recuerdo"
+   ],
+   "entradas": 41,
+   "teoria": [
+    "B1-12-01",
+    "B1-12-02",
+    "B1-12-03"
+   ],
+   "competencias": [
+    "GA-59",
+    "GA-64",
+    "GA-65"
+   ]
+  }
+ ],
+ "anexos": [
+  {
+   "id": "REF-01",
+   "tema": "Números y cantidades",
+   "campos": "Complemento A1; cardinales, decenas, centenas, ordinales."
+  },
+  {
+   "id": "REF-02",
+   "tema": "Calendario y frecuencia",
+   "campos": "Complemento A1; días, meses y frecuencia."
+  },
+  {
+   "id": "REF-03",
+   "tema": "Países, idiomas y gentilicios",
+   "campos": "Complemento A1; países de referencia; idiomas y nombres habituales."
+  },
+  {
+   "id": "REF-04",
+   "tema": "Deporte y música",
+   "campos": "Complemento A1–A2; disciplinas, estilos musicales, actividades."
+  },
+  {
+   "id": "REF-05",
+   "tema": "Frutas, verduras y alimentos adicionales",
+   "campos": "Complemento A1–A2; compras y productos de temporada."
+  },
+  {
+   "id": "REF-06",
+   "tema": "Animales salvajes y de granja",
+   "campos": "Complemento A2; ampliación de mascotas, medio ambiente y campo."
+  },
+  {
+   "id": "REF-07",
+   "tema": "Antónimos y descripciones frecuentes",
+   "campos": "Complemento A1–B1; oposición léxica y descripción."
+  },
+  {
+   "id": "REF-08",
+   "tema": "Expresiones de conversación y opinión",
+   "campos": "Complemento A1–B1; reaccionar, pedir aclaraciones y argumentar."
+  }
+ ]
+}
