@@ -43,7 +43,11 @@ Marca `[x]` al cerrar. Cada tarea: una rama, un PR, pruebas en verde, `docs/ESTA
 ## Fase 4 · Caso, explicaciones y cierre
 - [x] **T9 · Caso y adjetivos con rutina de decisión** (reutiliza `deklination` de la v1; tabla que se retira; feedback diagnóstico). *(Hecho: tarjeta «Caso y adjetivos» en el grupo «Preposiciones y casos»; 92 frases de artículo (der/den/dem…) y 72 de adjetivo (-e/-en/-er/-es/-em), con rutina de 3 preguntas, feedback por tipo de error, series por bloques, Sprint de 20, mazo y «Mi progreso»; ver `docs/ESTADO.md`. Fuera de T9: dativ-plural, n-deklination, Genitiv, relativpronomen, Steigerung y declinación completa de sustantivos.)*
 - [ ] **T10 · Lecciones y consulta.** Reescribir las lecciones restantes con la plantilla de `DISENO.md` §P7 (usar subagentes por tema si son independientes) y una consulta clara.
+  - *Aclaración de Jorge (6-dic):* «voz» NO es audio: es que el contenido se lea como **un solo texto fusionado**, sin bloques heterogéneos de fuentes distintas (ver `VOZ-Y-RELATO.md`). T10 absorbe F4 (consulta única fusionada) y reescribe las lecciones con esa fusión; F1 queda resuelta con esta aclaración.
+  - **Pendiente de Jorge: la pantalla de inicio sigue viéndose caótica y sobrecomplejizada** (demasiados bloques y entradas). T10 la simplifica sin perder funciones; es requisito, no opcional.
 - [ ] **T11 · Auditoría v2.** Portar y ejecutar `audit-contenido`, `audit-ux`, `check-pwa`; informe `docs/AUDITORIA.md`.
+  - Además de lo técnico, T11 revisa la app entera contra los principios de `DISENO.md` (P1–P7), con un recorrido de usuario a 390×844 (primer uso, sesión de 3 min, volver al día siguiente, consultar), y señala si algo se ve básico, enredado o con «bloques de fuentes distintas». Los hallazgos se arreglan dentro de T11.
+  - **T11 es la última tarea.** Jorge decidió no abrir T12/T13: lo que sobre se arregla en T10/T11 o se anota en `ESTADO.md` como pendiente.
 
 ## Reglas de ejecución
 - Una tarea por sesión salvo que Jorge diga otra cosa. Al terminar: PR + resumen de 5 líneas + qué probó y qué no.
