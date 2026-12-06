@@ -52,7 +52,7 @@ p { margin: 0 0 .75rem; }
 /* tarjetas */
 .tarjeta { background: var(--superficie); border: 1px solid var(--borde-suave); border-radius: var(--radio); padding: 1rem; display: flex; flex-direction: column; gap: .5rem; box-shadow: var(--sombra); }
 .tarjeta.tema { border-top: .375rem solid var(--tema); }
-.tarjeta.tema.piezas { --tema: var(--t-piezas); } .tarjeta.tema.sprint { --tema: var(--t-sprint); } .tarjeta.tema.progreso { --tema: var(--t-progreso); } .tarjeta.tema.orden { --tema: var(--t-orden); } .tarjeta.tema.moldes { --tema: var(--t-moldes); }
+.tarjeta.tema.piezas { --tema: var(--t-piezas); } .tarjeta.tema.sprint { --tema: var(--t-sprint); } .tarjeta.tema.progreso { --tema: var(--t-progreso); } .tarjeta.tema.orden { --tema: var(--t-orden); } .tarjeta.tema.moldes, .tarjeta.tema.verbos { --tema: var(--t-moldes); }
 .tarjeta h2 { display: flex; align-items: center; gap: .6rem; margin: 0; font-size: 1.25rem; }
 .icono { flex: none; display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .65rem; background: var(--tema, var(--acento)); color: var(--t-texto); }
 .icono svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -155,7 +155,7 @@ label { font-weight: 600; }
 [data-pantalla="sprint-listo"], [data-pantalla="sprint-resumen"] { --tema: var(--t-sprint); }
 [data-pantalla="progreso"] { --tema: var(--t-progreso); }
 [data-pantalla^="orden-"] { --tema: var(--t-orden); }
-[data-pantalla^="moldes-"] { --tema: var(--t-moldes); }
+[data-pantalla^="moldes-"], [data-pantalla^="verbos-"] { --tema: var(--t-moldes); }
 [data-pantalla="moldes-practica"] .practica-cab { justify-content: space-between; }
 [data-pantalla="resumen"] { --tema: var(--t-piezas); }
 

@@ -1,6 +1,6 @@
 // Arranque: abre IndexedDB, carga el tema de preposiciones (bajo demanda) y monta el modo Piezas.
 import { abrirDB } from './storage/index.js';
-import { cargarPreposiciones, cargarOrden, cargarMoldes } from './ui/contenido.js';
+import { cargarPreposiciones, cargarOrden, cargarMoldes, cargarVerbos } from './ui/contenido.js';
 import { montarPiezas } from './ui/piezas.js';
 
 const raiz = document.getElementById('app');
@@ -28,7 +28,7 @@ addEventListener('beforeinstallprompt', (e) => {
   let almacen, datos;
   try { almacen = await abrirDB(); } catch { aviso('No pude abrir el almacenamiento del navegador: el progreso no se guardaría. Prueba fuera del modo privado.'); document.body.dataset.listo = 'error'; return; }
   try { datos = await cargarPreposiciones(); } catch { aviso('No pude cargar los ejercicios. Conéctate una vez para descargarlos.'); document.body.dataset.listo = 'error'; return; }
-  await montarPiezas({ raiz, datos, almacen, cargarOrden, cargarMoldes });
+  await montarPiezas({ raiz, datos, almacen, cargarOrden, cargarMoldes, cargarVerbos });
   document.body.dataset.listo = '1';
   const estado = document.getElementById('estado');
   try { const t = await registrarSW(); if (estado) estado.textContent = t; } catch { if (estado) estado.textContent = 'No pude activar el modo sin conexión.'; }
