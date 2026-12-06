@@ -162,6 +162,78 @@
    "defecto": true
   },
   {
+   "archivo": "orden/frases-principales.json",
+   "tema": "orden",
+   "kind": "orden",
+   "n": 74,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "orden/frases-subordinadas.json",
+   "tema": "orden",
+   "kind": "orden",
+   "n": 62,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "orden/frases-conectores.json",
+   "tema": "orden",
+   "kind": "orden",
+   "n": 45,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "orden/ejercicios-clasificar.json",
+   "tema": "orden",
+   "kind": "items",
+   "n": 181,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "orden/ejercicios-mover.json",
+   "tema": "orden",
+   "kind": "items",
+   "n": 268,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "orden/feedback.json",
+   "tema": "orden",
+   "kind": "feedback",
+   "n": 5,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "orden/decision.json",
+   "tema": "orden",
+   "kind": "decision",
+   "n": 1,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "orden/leccion.json",
+   "tema": "orden",
+   "kind": "leccion",
+   "n": 1,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
    "archivo": "preposiciones/piezas.json",
    "tema": "preposiciones",
    "kind": "chunk",

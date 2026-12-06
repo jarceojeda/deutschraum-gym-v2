@@ -32,6 +32,12 @@ content/<tema>/<archivo>.json      {kind, version, tema, origen?, items|datos}
 - `tipo: principal` vale para declarativas (y preguntas con palabra interrogativa); preguntas de sí/no e imperativos no se modelan todavía (T4 decide).
 - `tipo: subordinada` → `frase` es la cláusula y **empieza por conjunción** (weil, dass, ob…; «als, bis, seit, während» sólo si les sigue un sujeto: «als ich jung war»; las interrogativas indirectas se añaden cuando haga falta); `verbo_pos` = última palabra; `inicios` puede ir vacío (0–5).
 
+**Campos opcionales añadidos en T4** (los datos anteriores siguen válidos):
+- `es`: traducción de `frase` (no puede estar vacía si existe). El contenido de `content/orden/` la exige por prueba.
+- `clave`: la palabra que se resalta. En una subordinada es su primera palabra; en una principal, un conector que une dos frases (`und, aber, denn, oder, sondern`) que aparece después del comienzo. Con conector, `verbo_clave_pos` (obligatorio) es la posición del verbo de la parte que empieza con él, contando desde la palabra siguiente a la clave (2 ≤ pos ≤ nº de palabras tras la clave).
+- `variantes` (sólo principales): `variantes[i]` es la misma frase empezando con `inicios[i]`; la primera es `frase`. En cada una: mismas palabras, misma puntuación final, el verbo conjugado justo tras el inicio, el sujeto (= primer inicio) pegado al verbo y algo después. Alimenta «Mover inicio».
+- `content/orden/` = `frases-principales|subordinadas|conectores.json` (fuente, `kind: orden`) → `tools/gen-orden.js` genera `ejercicios-clasificar.json` y `ejercicios-mover.json` (`kind: items`, módulo `satzbau` del motor). Lo publicado en el sitio son los ejercicios, no las frases fuente.
+
 ## `decision` — rutina de decisión (DISENO P5)
 `{id, tema, pasos[2–3], ejemplos[{de, es}]}` — cada paso es una pregunta `¿…?`; ≥ 1 ejemplo con traducción.
 

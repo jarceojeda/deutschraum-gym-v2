@@ -16,6 +16,8 @@ export const CONJUNCIONES_SUB = [
 // conjunción si les sigue un sujeto pronominal («als ich jung war»).
 export const CONJUNCIONES_AMBIGUAS = ['als', 'bis', 'seit', 'während'];
 export const SUJETOS = ['ich', 'du', 'er', 'sie', 'es', 'wir', 'ihr', 'man'];
+// Conectores que unen dos frases principales: no mandan el verbo al final ni cuentan como primera posición.
+export const COORDINANTES = ['und', 'aber', 'denn', 'oder', 'sondern'];
 
 const RE_ID = /^[a-z0-9][a-z0-9_.:-]*$/;
 const err = (code, id, msg, campo) => ({ code, id: id ?? null, ...(campo ? { campo } : {}), msg });
@@ -140,7 +142,51 @@ export function validarOrden(it) {
     const esperado = okInicios && esTexto(it.inicios[0]) && it.inicios[0].trim() ? palabras(it.inicios[0]).length + 1 : 2;
     if (it.verbo_pos < 2 || it.verbo_pos > n || it.verbo_pos !== esperado) errs.push(err('verbo-pos-invalido', it.id, `en una principal el verbo va justo tras el primer inicio (posición ${esperado})`, 'verbo_pos'));
   } else if (sub && it.verbo_pos !== n) errs.push(err('verbo-pos-invalido', it.id, `en una subordinada el verbo va al final (posición ${n})`, 'verbo_pos'));
+  if (it.es !== undefined && (!esTexto(it.es) || !it.es.trim())) errs.push(err('campo-vacio', it.id, '«es» (la traducción) está vacía (quítala si no hay)', 'es'));
+  validarClave(it, pal, errs);
+  validarVariantes(it, pal, errs);
   return errs;
+}
+
+// T4: `clave` es la palabra que se resalta. En una subordinada es su primera palabra; en una principal, un conector que une dos frases
+// (und, aber, denn, oder, sondern) y entonces `verbo_clave_pos` dice dónde está el verbo de la parte que empieza con ese conector,
+// contando desde la palabra siguiente a la clave (1 = la primera palabra tras la clave).
+function validarClave(it, pal, errs) {
+  const tieneVC = it.verbo_clave_pos !== undefined;
+  if (it.clave === undefined) { if (tieneVC) errs.push(err('verbo-clave-pos-invalido', it.id, '«verbo_clave_pos» sólo va junto a «clave»', 'verbo_clave_pos')); return; }
+  if (!esTexto(it.clave) || !it.clave.trim()) { errs.push(err('clave-invalida', it.id, '«clave» debe ser una palabra', 'clave')); return; }
+  const k = it.clave.toLowerCase(), minus = pal.map((x) => x.toLowerCase());
+  if (it.tipo === 'subordinada') {
+    if (minus[0] !== k) errs.push(err('clave-invalida', it.id, 'en una subordinada la «clave» es su primera palabra', 'clave'));
+    if (tieneVC) errs.push(err('verbo-clave-pos-invalido', it.id, '«verbo_clave_pos» sólo sirve con un conector en una principal', 'verbo_clave_pos'));
+    return;
+  }
+  const i = minus.indexOf(k);
+  if (!COORDINANTES.includes(k) || i < 1) { errs.push(err('clave-invalida', it.id, `en una principal la «clave» es un conector (${COORDINANTES.join(', ')}) que aparece después del comienzo de la frase`, 'clave')); return; }
+  const tras = pal.length - i - 1;
+  if (!Number.isInteger(it.verbo_clave_pos) || it.verbo_clave_pos < 2 || it.verbo_clave_pos > tras) errs.push(err('verbo-clave-pos-invalido', it.id, `«verbo_clave_pos» debe ser un entero entre 2 y ${Math.max(tras, 2)} (palabras tras «${it.clave}»)`, 'verbo_clave_pos'));
+}
+
+// T4: `variantes[i]` es la misma frase empezando con `inicios[i]` (la primera es `frase`). El verbo conjugado queda justo tras el inicio y,
+// en las demás, el sujeto (el primer inicio) va pegado al verbo y todavía queda algo después. Todas llevan las mismas palabras.
+function validarVariantes(it, pal, errs) {
+  if (it.variantes === undefined) return;
+  if (it.tipo === 'subordinada') { errs.push(err('variantes-en-subordinada', it.id, 'las subordinadas no llevan «variantes»', 'variantes')); return; }
+  if (!Array.isArray(it.variantes) || !Array.isArray(it.inicios) || it.variantes.length !== it.inicios.length || it.variantes.some((v) => !esTexto(v))) { errs.push(err('variantes-longitud', it.id, '«variantes» debe tener un texto por cada inicio, en el mismo orden', 'variantes')); return; }
+  const bolsa = (ws) => ws.map((x) => x.toLowerCase()).sort().join(' '), esperada = bolsa(pal), verbo = pal[it.verbo_pos - 1]?.toLowerCase();
+  const sujeto = palabras(it.inicios[0] || '').map((x) => x.toLowerCase());
+  const fin = (t) => (t.trim().match(/[.!?]$/) || [''])[0], finBase = fin(it.frase);
+  it.variantes.forEach((v, i) => {
+    if (i === 0) { if (v !== it.frase) errs.push(err('variante-primera-distinta', it.id, 'la primera variante debe ser exactamente «frase»', 'variantes')); return; }
+    const w = palabras(v), ini = palabras(it.inicios[i]).map((x) => x.toLowerCase());
+    if (w.slice(0, ini.length).map((x) => x.toLowerCase()).join(' ') !== ini.join(' ')) { errs.push(err('variante-no-empieza-con-inicio', it.id, `la variante ${i + 1} debe empezar con «${it.inicios[i]}»`, 'variantes')); return; }
+    if (bolsa(w) !== esperada) { errs.push(err('variante-otras-palabras', it.id, `la variante ${i + 1} no tiene las mismas palabras que «frase»`, 'variantes')); return; }
+    if (fin(v) !== finBase) { errs.push(err('variante-otra-puntuacion', it.id, `la variante ${i + 1} termina distinto que «frase»`, 'variantes')); return; }
+    if (w[ini.length]?.toLowerCase() !== verbo) { errs.push(err('variante-verbo-no-segundo', it.id, `en la variante ${i + 1} el verbo «${verbo}» debe ir justo tras el inicio`, 'variantes')); return; }
+    const tras = w.slice(ini.length + 1).map((x) => x.toLowerCase());
+    if (tras.slice(0, sujeto.length).join(' ') !== sujeto.join(' ')) { errs.push(err('variante-sujeto-no-sigue-al-verbo', it.id, `en la variante ${i + 1} el sujeto «${it.inicios[0]}» debe ir pegado al verbo`, 'variantes')); return; }
+    if (tras.length <= sujeto.length) errs.push(err('variante-sin-resto', it.id, `la variante ${i + 1} no tiene nada después del sujeto`, 'variantes'));
+  });
 }
 
 // ---------- decision: {id, tema, pasos[2–3 preguntas], ejemplos[{de, es}]} ----------

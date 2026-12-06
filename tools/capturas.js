@@ -20,6 +20,32 @@ for (const esquema of ['light', 'dark']) {
   }
   await p.waitForSelector('#resultado'); await foto('resumen');
   await p.click('#inicio'); await p.click('#progreso-btn'); await p.waitForSelector('#dominadas'); await foto('progreso');
+  // T4: Orden de la oración (lección, Clasificar con palabra clave, fallo y acierto, Mover inicio, resumen)
+  await p.click('#inicio').catch(() => {}); await p.goto(`http://127.0.0.1:${port}/`); await p.waitForSelector('body[data-listo="1"]');
+  await p.click('#orden-clasificar'); await p.waitForSelector('#a-practicar-orden'); await foto('orden-leccion');
+  await p.click('#a-practicar-orden'); await p.waitForSelector('button.opcion');
+  let sub = false, f1 = false, a1 = false;
+  for (let i = 0; i < 40 && !(f1 && a1 && sub); i++) {
+    if (await p.$('#resultado')) break;
+    const esSub = await p.$('mark.clave'); if (esSub && !sub) { sub = true; await foto('orden-clasificar-pregunta-sub'); }
+    const ops = await p.$$eval('button.opcion', (bs) => bs.map((x) => x.dataset.opcion));
+    await p.click(`[data-opcion="${ops[i % 2]}"]`); await p.waitForSelector('#siguiente');
+    const fallo = await p.$('.panel.fallo');
+    if (fallo && !f1) { f1 = true; await foto('orden-clasificar-fallo'); } else if (!fallo && !a1) { a1 = true; await foto('orden-clasificar-acierto'); }
+    await p.click('#siguiente');
+  }
+  await p.click('#inicio').catch(async () => { await p.goto(`http://127.0.0.1:${port}/`); });
+  await p.waitForSelector('#orden-mover'); await p.click('#orden-mover'); await p.waitForSelector('button.opcion'); await foto('orden-mover-pregunta');
+  let mf = false, ma = false;
+  for (let i = 0; i < 40; i++) {
+    if (await p.$('#resultado')) break;
+    const ops = await p.$$eval('button.opcion', (bs) => bs.map((x) => x.dataset.opcion));
+    await p.click(`[data-opcion="${ops[i % 3]}"]`); await p.waitForSelector('#siguiente');
+    const fallo = await p.$('.panel.fallo');
+    if (fallo && !mf) { mf = true; await foto('orden-mover-fallo'); } else if (!fallo && !ma) { ma = true; await foto('orden-mover-acierto'); }
+    await p.click('#siguiente');
+  }
+  await p.waitForSelector('#resultado'); await foto('orden-resumen');
   await ctx.close();
 }
 srv.close(); await b.close(); console.log('capturas en', carpeta);

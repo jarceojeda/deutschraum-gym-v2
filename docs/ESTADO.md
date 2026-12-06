@@ -1,5 +1,5 @@
 # ESTADO · Deutschraum Gym v2
-**Siguiente tarea: T3 (latencia + Sprint; 🧪 Jorge prueba 1–2 semanas); luego T3b (diseño visual y «delights»).** T0, T1 y T2 hechas.
+**Siguiente tarea: T5 (Moldes; 🧪 Jorge prueba).** T0, T1, T2, T3, T3b y T4 hechas.
 
 Decisiones: PWA estática en GitHub Pages (repo público); sin Cloudflare/Netlify por ahora; sin APK; progreso en IndexedDB; datos por tema bajo demanda; piloto = preposiciones (T2–T3), luego orden de la oración (T4–T5).
 
@@ -94,7 +94,29 @@ Decisiones: PWA estática en GitHub Pages (repo público); sin Cloudflare/Netlif
 **Revisión de contenido:** `revisor-contenido` (un modelo, no una persona nativa): aprobado con cambios, aplicados (mensajes más sobrios, «Buena serie…», `aria-valuetext`, aviso de guardado con qué hacer).
 **NO verificado:** nada en el Pixel; la elección de colores es mía (Jorge aún no ha dicho si le gusta; no hay capturas de referencia suyas); «die» sirve para femenino y plural, los distinguen sólo la forma/color y el texto «(femenino)/(plural)».
 
+## T4 · Orden: Clasificar y Mover inicio — HECHA (PR abierto, falta que Jorge lo fusione y lo pruebe en el Pixel)
+**Qué hay:**
+- **Contenido `content/orden/`**: 181 frases originales (74 principales con inversión, 62 subordinadas —weil 14, dass 12, wenn 10, obwohl 8, ob 6, otras 12—, 45 con conectores que no mueven el verbo —denn, aber, und, oder, sondern—), niveles A1/A2/B1, traducción en español de Chile. Las escribieron 3 subagentes (uno por subtema). De ellas `tools/gen-orden.js` (`npm run gen-orden`, reproducible, con prueba) genera 181 ejercicios de **Clasificar** y 268 de **Mover inicio**, más `feedback.json` (5 plantillas por tipo de error), `decision.json` (rutina de 3 preguntas) y `leccion.json` (≤ 30 s). Los ejercicios son del módulo `satzbau` del motor, que ya existía: **no se tocó `src/engine/`**.
+- **Esquema `orden` ampliado con prueba que falló primero** (7 pruebas): `es` (traducción), `clave` (palabra que se resalta; en principales sólo und/aber/denn/oder/sondern), `verbo_clave_pos` y `variantes` (la misma frase con cada inicio; se valida palabra por palabra, verbo 2.º, sujeto pegado al verbo). Ver `docs/ESQUEMAS.md`.
+- **Clasificar** (`src/ui/orden.js`): serie de 10; 2 botones grandes **siempre en el mismo lugar** («En 2.ª posición» / «Al final»); la palabra clave sale marcada (amarillo + subrayado + texto «Mira la palabra marcada»); al contestar se ve el verbo con marco y la etiqueta «verbo 2.º» o «verbo final» (color + marco + texto, nunca sólo color).
+- **Mover inicio**: 3 frases por serie; cada frase se practica entera, con todos sus inicios (2–4 preguntas), una tras otra. Se ve la frase de partida con el 1.er bloque y el verbo marcado («Wir 1.º essen verbo 2.º…») y se elige entre 3 frases: la correcta, «sin inversión» (`Heute wir essen…`) y «verbo al final» (`Heute wir … essen`). Cada frase la elige el planificador del motor (errores y repasos primero).
+- **Feedback que diagnostica** (`src/orden/diagnostico.js`, ≤ 3 líneas): 5 tipos — subordinada tomada por principal, principal tomada por subordinada, conector tomado por subordinada, sin inversión y verbo al final. Más la rutina de 3 preguntas con la decisiva marcada.
+- **Tiempo**: el motor guarda el tiempo de cada respuesta igual que en Piezas (cada modo con su progreso: `dg.orden-clasificar`, `dg.orden-mover`). «Rápido» = ≤ 4 s en Clasificar y ≤ 8 s en Mover (elección mía: hay que leer 3 frases; en `MODOS` de `orden.js`). **«Mi progreso» todavía no muestra Orden** (no estaba en el encargo; propongo hacerlo en T5 o antes del piloto).
+- **Inicio**: tarjeta «Orden de la oración» (Clasificar, Mover inicio, Ver la lección). El botón «atrás» del celular vuelve al inicio. Tema bajo demanda: `content/orden/` se descarga al tocar y el service worker lo precachea (`frases-*.json` no se publican).
+- Cambios menores: `gen-piezas` y `gen-orden` ahora reemplazan sus entradas del índice en su sitio; `tools/audit-ux.js` revisa las pantallas de Orden (los botones en español llevan `lang="es"`), `tools/check-pwa.js` juega Orden sin red, `tools/capturas.js` saca capturas de Orden (esperan 1,5 s a que acabe la animación).
+
+**Verificado automáticamente:** `npm test` 325/325 en verde (incluye las 9 simulaciones con los umbrales originales, sin tocar `sim/`): esquema (7 pruebas escritas antes y vistas fallar), generador y diagnóstico, contenido (≥ 150 frases, reparto, ids únicas, motor sin errores, una sola respuesta válida, español sin «autobús/coche/móvil»), sitio, e2e en jsdom de Orden (10: lección, botones fijos, palabra clave, diagnóstico exacto, serie completa con tiempos exactos en IndexedDB, 3 rondas de Mover, reabrir, atrás, fallo de carga, `lang`). `check-pwa` en Chromium (raíz y subruta): Clasificar y Mover **sin red** y tiempos guardados en IndexedDB. `audit-ux`: **0 hallazgos en 92 pantallas** (390×844, claro/oscuro × con/sin movimiento reducido; táctiles ≥ 48 px, contraste ≥ 4,5:1, `lang`, sin animación con movimiento reducido). **Miré las capturas** (`tools/capturas.js`) de lección, pregunta con palabra clave, fallo, acierto, Mover y resumen en claro y oscuro: se ve lo que debe, con el feedback y la rutina completos.
+**Revisión de contenido:** `revisor-contenido` (un modelo, **no una persona nativa**), 2 pasadas. 1.ª: «aprobado con cambios»; **grave** — el error «verbo al final» de Mover quedaba mal construido en conectores sin coma (und/oder): corregido con prueba (el verbo queda antes del conector); medios — frases forzadas (or-con-044/043, or-pri-074/006/015/071/035) y traducciones («con gusto», «en la casa»): corregidas. Aplicado también lo de feedback/lección. 2.ª pasada (sobre lo corregido y los distractores de conectores, revisados por script en los 96 casos): «aprobado»; aplicados dos retoques (traducción de or-sub-008 y redacción de la lección). Queda dicho: lo revisó un modelo, no una persona nativa.
+
+**NO verificado / límites:**
+- **Nada probado en el Pixel** (toques con una mano, tamaño real de los 2 botones, lectura de las frases largas de Mover, TalkBack).
+- El alemán lo revisó un modelo; Jorge o una persona nativa deberían mirar sobre todo las variantes de inicios (algunas son válidas pero marcadas: or-pri-004, or-con-009/010).
+- «Rápido» (4 s / 8 s) es una elección mía sin datos; el piloto dirá.
+- El feedback cita la frase equivocada completa en Mover (líneas largas en pantallas angostas).
+- Las frases de Mover sólo mueven un bloque al inicio; no hay preguntas ni imperativos (V1) ni «deshalb/trotzdem» (adverbios que ocupan la 1.ª posición): quedan para después.
+- Los ejercicios pesan ≈ 550 KB (se descargan al abrir Orden y quedan en caché).
+
 ## Pendiente de Jorge
 - Fusionar el PR de T3b y esperar a que Pages despliegue (si «Publicar PWA» falla con «No artifacts named github-pages», es un problema de GitHub: reintentar o avisar).
 - Mirar cómo se ve y decir qué le gusta o no (colores, formas, tarjetas). Pasar capturas de apps que le gusten si quiere ajustar.
-- Siguiente: T4 (Orden de la oración).
+- Fusionar el PR de T4 y probar Orden en el Pixel (🧪 con T5): ¿los 2 botones se alcanzan con una mano?, ¿las frases de Mover se leen bien?, ¿algún alemán te suena raro?

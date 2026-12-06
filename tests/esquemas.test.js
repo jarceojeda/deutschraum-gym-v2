@@ -171,3 +171,59 @@ test('archivo: los errores llevan el id del ítem y el archivo no se lee si no e
   assert.equal(e[0].id, CHUNK.id);
   assert.deepEqual(codigos(validarArchivo(null)), ['archivo-invalido']);
 });
+
+// ---------- orden (T4): traducción, palabra clave y variantes ----------
+// `es` = traducción de la frase; `clave` = palabra que se resalta; `variantes[i]` = la misma frase empezando con `inicios[i]`.
+const ORD4 = {
+  id: 'or-t4', frase: 'Ich fahre morgen mit dem Bus.', es: 'Mañana voy en micro.', tipo: 'principal', nivel: 'A1', verbo_pos: 2,
+  inicios: ['Ich', 'Morgen', 'Mit dem Bus'],
+  variantes: ['Ich fahre morgen mit dem Bus.', 'Morgen fahre ich mit dem Bus.', 'Mit dem Bus fahre ich morgen.'],
+};
+const CON4 = {
+  id: 'or-t4-con', frase: 'Ich bleibe heute zu Hause, denn ich bin krank.', es: 'Hoy me quedo en casa, porque estoy enfermo.', tipo: 'principal', nivel: 'A2', verbo_pos: 2,
+  inicios: ['Ich', 'Heute', 'Zu Hause'], clave: 'denn', verbo_clave_pos: 2,
+  variantes: ['Ich bleibe heute zu Hause, denn ich bin krank.', 'Heute bleibe ich zu Hause, denn ich bin krank.', 'Zu Hause bleibe ich heute, denn ich bin krank.'],
+};
+test('orden T4: principal con variantes, conector con clave y subordinada con clave y traducción son válidos', () => {
+  assert.deepEqual(validarOrden(ORD4), []);
+  assert.deepEqual(validarOrden(CON4), []);
+  assert.deepEqual(validarOrden({ id: 'o', frase: 'weil ich müde bin', es: 'porque estoy cansado', clave: 'weil', tipo: 'subordinada', inicios: [], verbo_pos: 4, nivel: 'A1' }), []);
+});
+test('orden T4: «es», «clave» y «variantes» siguen siendo opcionales (los datos anteriores no se rompen)', () => {
+  assert.deepEqual(validarOrden(sin(ORD4, 'es', 'variantes')), []);
+});
+test('orden T4: «es» no puede estar vacía', () => {
+  assert.deepEqual(codigos(validarOrden({ ...ORD4, es: '  ' })), ['campo-vacio']);
+});
+test('orden T4: variantes — longitud, primera, inicio, mismas palabras, verbo 2.º y sujeto tras el verbo', () => {
+  assert.deepEqual(codigos(validarOrden({ ...ORD4, variantes: ORD4.variantes.slice(0, 2) })), ['variantes-longitud']);
+  assert.deepEqual(codigos(validarOrden({ ...ORD4, variantes: ['Ich fahre morgen mit dem Auto.', ...ORD4.variantes.slice(1)] })), ['variante-primera-distinta']);
+  assert.deepEqual(codigos(validarOrden({ ...ORD4, variantes: [ORD4.variantes[0], 'Heute fahre ich mit dem Bus.', ORD4.variantes[2]] })), ['variante-no-empieza-con-inicio']);
+  assert.deepEqual(codigos(validarOrden({ ...ORD4, variantes: [ORD4.variantes[0], 'Morgen fahre ich mit dem Auto.', ORD4.variantes[2]] })), ['variante-otras-palabras']);
+  assert.deepEqual(codigos(validarOrden({ ...ORD4, variantes: [ORD4.variantes[0], 'Morgen ich fahre mit dem Bus.', ORD4.variantes[2]] })), ['variante-verbo-no-segundo']);
+  assert.deepEqual(codigos(validarOrden({ ...ORD4, variantes: [ORD4.variantes[0], 'Morgen fahre mit dem Bus ich.', ORD4.variantes[2]] })), ['variante-sujeto-no-sigue-al-verbo']);
+  assert.deepEqual(codigos(validarOrden({ ...ORD4, variantes: [ORD4.variantes[0], ORD4.variantes[1], 'Mit dem Bus fahre ich morgen?'] })), ['variante-otra-puntuacion']);
+});
+test('orden T4: una variante necesita algo después del sujeto (si no, «sin inversión» y «verbo final» serían iguales)', () => {
+  const o = { ...ORD4, inicios: ['Ich', 'Morgen', 'Morgen mit dem Bus'], variantes: [ORD4.frase, ORD4.variantes[1], 'Morgen mit dem Bus fahre ich.'] };
+  assert.deepEqual(codigos(validarOrden(o)), ['variante-sin-resto']);
+});
+test('orden T4: las subordinadas no llevan variantes', () => {
+  assert.deepEqual(codigos(validarOrden({ id: 'o', frase: 'weil ich müde bin', tipo: 'subordinada', inicios: [], verbo_pos: 4, nivel: 'A1', variantes: [] })), ['variantes-en-subordinada']);
+});
+test('orden T4: clave — en subordinada es su primera palabra; en principal es un conector que une frases (und, aber, denn, oder, sondern)', () => {
+  const sub = { id: 'o', frase: 'weil ich müde bin', tipo: 'subordinada', inicios: [], verbo_pos: 4, nivel: 'A1' };
+  assert.deepEqual(codigos(validarOrden({ ...sub, clave: 'dass' })), ['clave-invalida']);
+  assert.deepEqual(codigos(validarOrden({ ...CON4, clave: 'weil' })), ['clave-invalida']);
+  assert.deepEqual(codigos(validarOrden({ ...CON4, clave: 'aber' })), ['clave-invalida']);   // no aparece en la frase
+  assert.deepEqual(codigos(validarOrden({ ...ORD4, clave: 'denn' })), ['clave-invalida']);
+});
+test('orden T4: verbo_clave_pos — obligatorio con clave en principal, entero dentro de la parte tras la clave y sólo ahí', () => {
+  assert.deepEqual(codigos(validarOrden(sin(CON4, 'verbo_clave_pos'))), ['verbo-clave-pos-invalido']);
+  assert.deepEqual(codigos(validarOrden({ ...CON4, verbo_clave_pos: 1 })), ['verbo-clave-pos-invalido']);
+  assert.deepEqual(codigos(validarOrden({ ...CON4, verbo_clave_pos: 9 })), ['verbo-clave-pos-invalido']);
+  assert.deepEqual(codigos(validarOrden({ ...ORD4, verbo_clave_pos: 2 })), ['verbo-clave-pos-invalido']);
+});
+test('orden T4: un conector sin nada detrás no es válido', () => {
+  assert.deepEqual(codigos(validarOrden({ ...CON4, frase: 'Ich bleibe heute zu Hause, denn.', inicios: ['Ich', 'Heute', 'Zu Hause'], variantes: undefined })), ['verbo-clave-pos-invalido']);
+});

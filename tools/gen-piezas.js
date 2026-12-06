@@ -160,7 +160,9 @@ export function generar() {
     ['piezas.json', 'chunk', chunks.length], ['ejercicios.json', 'items', ejercicios.length], ['feedback.json', 'feedback', feedback.length],
     ['decision.json', 'decision', decision.length], ['leccion.json', 'leccion', leccion.length], ['usos.json', 'referencia', Object.keys(USOS).length],
   ].map(([a, kind, n]) => ({ archivo: `${TEMA}/${a}`, tema: TEMA, kind, n, nucleo: false, defecto: true, propio: true }));
-  idx.archivos = [...idx.archivos.filter((e) => e.tema !== TEMA), ...mias];
+  // en su sitio: las entradas del tema se sustituyen donde estaban (así el orden del índice no depende de qué generador corrió último)
+  const pos = idx.archivos.findIndex((e) => e.tema === TEMA), resto = idx.archivos.filter((e) => e.tema !== TEMA);
+  idx.archivos = pos < 0 ? [...resto, ...mias] : [...resto.slice(0, pos), ...mias, ...resto.slice(pos)];
   fs.writeFileSync(rutaIdx, JSON.stringify(idx, null, 1) + '\n');
   return { piezas: chunks.length, ejercicios: ejercicios.length };
 }
