@@ -12,7 +12,7 @@ import './ui/dgui-inputs.js';
 import './ui/dgui-pwa.js';
 import './ui/dgui-app.js';
 import { abrirDB, crearAlmacenMotor } from './storage/index.js';
-import { arrancar } from './arranque.js';
+import { cargarContenido, montar } from './arranque.js';
 
 const raiz = document.getElementById('app');
 const leer = (ruta) => fetch(ruta).then((r) => { if (!r.ok) throw new Error(ruta + ': ' + r.status); return r.json(); });
@@ -25,7 +25,6 @@ function aviso(texto) {
 (async () => {
   let almacen;
   try { almacen = await crearAlmacenMotor(await abrirDB(), { prefijo: 'dg:' }); } catch { aviso('No pude abrir el almacenamiento del navegador: el progreso no se guardaría. Prueba fuera del modo privado.'); return; }
-  try { await arrancar({ win: window, raiz, almacen, leer }); } catch { aviso('No pude cargar los ejercicios. Conéctate una vez para descargarlos.'); return; }
+  try { montar({ win: window, raiz, almacen, contenido: await cargarContenido(leer) }); } catch { aviso('No pude cargar los ejercicios. Conéctate una vez para descargarlos.'); return; }
   document.body.dataset.listo = '1';
-  window.DGUI.pwa.init(window);
 })();

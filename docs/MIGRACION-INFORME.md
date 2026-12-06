@@ -33,7 +33,7 @@ Generado por `node tools/migrar-v1.js` (no editar a mano: se vuelve a generar).
 | `content/lecciones-v1/reglas.json` | `ui/reglas.json` | 245 |
 | `content/sufijos/sufijos.json` | `ui/sufijos.json` | 26 |
 | `content/tablas/tablas.json` | `ui/tablas.json` | 6 |
-| `content/verbos-es/verbos-es.json` | `ui/verbos-es.json` | 263 |
+| `content/verbos-es/verbos-es.json` | `ui/verbos-es.json` | 264 |
 
 `content/lecciones-v1/reglas.json` es **material de consulta, no de estilo**: las explicaciones nuevas se reescriben según DISENO §P7 (T10).
 

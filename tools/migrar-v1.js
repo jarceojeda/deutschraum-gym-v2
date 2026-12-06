@@ -152,6 +152,10 @@ function migrar() {
 
   for (const r of ARCHIVOS_REFERENCIA) {
     const datos = aNFC(leer(r.v1));
+    if (r.tema === 'verbos-es') {   // el motor usa «sich bewerben» (corrección A1): el significado debe colgar de la misma forma
+      datos.verbos['sich bewerben'] = 'postularse';
+      datos.verbos = Object.fromEntries(Object.entries(datos.verbos).sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0)));
+    }
     if (PERSONAL.test(JSON.stringify(datos))) { informe.personales++; informe.avisos.push('dato personal en ' + r.v1 + ' (no copiado)'); continue; }
     const rel = `content/${r.tema}/${r.nombre}.json`;
     fs.mkdirSync(path.join(RAIZ, 'content', r.tema), { recursive: true });
