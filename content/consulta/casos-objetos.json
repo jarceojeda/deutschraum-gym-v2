@@ -32,7 +32,7 @@
 "es": "La cartera es cara (ya se habló de ella)."
 }
 ],
-"analogia_es": "Es la misma idea de «un» y «el» en español; la diferencia está en que el alemán además deja el artículo fuera en los plurales: «Ich kaufe Äpfel»."
+"analogia_es": "Es la misma idea de «un» y «el» en español; y, igual que allá, sin artículo: «Ich kaufe Äpfel» (compro manzanas)."
 },
 {
 "id": "lec-negacion",
@@ -62,12 +62,12 @@
 "es": "El auto no es nuevo."
 }
 ],
-"analogia_es": "«Kein» es «no… ningún/ninguna cosa»: sirve cuando la frase positiva llevaría «ein» o nada («Ich habe Zeit» → «Ich habe keine Zeit»)."
+"analogia_es": "«Kein» equivale a «no… ningún/a»: «Ich habe Zeit» → «Ich habe keine Zeit»."
 },
 {
 "id": "lec-nicht-lugar",
 "tema": "casos",
-"texto": "«Nicht» niega todo el verbo y va al final: «Ich arbeite heute nicht». Pero va antes de lo que cierra la frase: un adjetivo, un lugar o una dirección, el participio o el infinitivo. Si niegas solo una parte, va justo antes de ella.",
+"texto": "«Nicht» niega todo el verbo y va al final: «Ich arbeite heute nicht». Pero si hay un adjetivo, un lugar o una dirección, el participio o el infinitivo, va justo antes de ellos. Si niegas solo una parte, va justo antes de ella.",
 "ejemplos": [
 {
 "de": "Ich arbeite heute nicht.",

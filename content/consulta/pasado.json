@@ -62,11 +62,11 @@
 "contraste": [
 {
 "de": "Ich bin nach Hause gegangen.",
-"es": "Voy a un lugar: bin."
+"es": "Me fui a casa (voy a un lugar: bin)."
 },
 {
 "de": "Ich habe Musik gehört.",
-"es": "No me muevo: habe."
+"es": "Escuché música (no me muevo: habe)."
 }
 ],
 "analogia_es": "Con «sein» piensa en «llegué, me fui, me quedé»: verbos de ir, venir o cambiar.",
@@ -107,7 +107,7 @@
 },
 {
 "id": "lec-pas-modales",
-"texto": "Con modales, al hablar casi siempre usas Präteritum: una sola palabra más el infinitivo al final. Las formas: musste, konnte, durfte, sollte, wollte, mochte. Ich y er/sie/es son iguales (ich konnte, er konnte); con du y wir se añade -st y -n (du konntest, wir konnten).",
+"texto": "Con modales, al hablar casi siempre usas Präteritum: una sola palabra más el infinitivo al final. Las formas: musste, konnte, durfte, sollte, wollte, mochte. Ich y er/sie/es son iguales (ich konnte, er konnte); con du, wir, ihr y sie se añade -st, -n, -t y -n (du konntest, wir konnten).",
 "ejemplos": [
 {
 "de": "Ich musste gestern arbeiten.",
@@ -133,7 +133,7 @@
 },
 {
 "de": "Ich habe nicht schlafen gekonnt.",
-"es": "Incorrecto: con otro verbo, el modal no lleva participio."
+"es": "Incorrecto: se dice «schlafen können», sin participio."
 }
 ],
 "analogia_es": "En español «tuve que» ya es una sola palabra; en alemán también: musste.",
@@ -141,7 +141,7 @@
 },
 {
 "id": "lec-pas-cual",
-"texto": "Al hablar, usa Perfekt para contar lo que hiciste (habe gekauft, bin gefahren). Con sein, haben y los modales usa Präteritum, hasta hablando: war, hatte, musste. Para escribir un relato largo se usa Präteritum para todo, pero en el día a día: Perfekt para lo que hiciste y Präteritum para «war», «hatte» y los modales.",
+"texto": "Al hablar, usa Perfekt para contar lo que hiciste («habe gekauft», «bin gefahren»). Pero «ser/estar», «tener» y los modales van en Präteritum: «war», «hatte», «musste». En un relato escrito largo, todo va en Präteritum.",
 "ejemplos": [
 {
 "de": "Gestern war ich im Büro.",
