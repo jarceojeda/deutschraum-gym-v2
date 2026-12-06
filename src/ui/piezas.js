@@ -40,7 +40,6 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
   const ctx = { feedback: datos.feedback, decision: datos.decision, usos: datos.usos };
   let sesion = null, modo = 'practica', racha = 0, esperando = false, leccionVista = !!(await almacen.get(CLAVE_LECCION));
   let recientes = {}; try { recientes = JSON.parse((await almacen.get(CLAVE_RECIENTES)) || '{}') || {}; } catch { recientes = {}; }
-  const abiertos = new Set();   // grupos del inicio que están abiertos (se recuerdan mientras la app está abierta)
   const api = { motor, pantalla: 'inicio' };
   const alMostrarFns = [];   // otros modos (Orden) se enteran de que se cambió de pantalla para cerrar su sesión
 
@@ -59,15 +58,8 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
 
   const boton = (texto, onclick, clase = '', attrs = {}) => h('button', { type: 'button', class: clase, onclick, ...attrs }, texto);
 
-  const resumenMazo = () => { const r = mazo.resumen(); return r.total ? `${r.total} ${r.total === 1 ? 'tarjeta' : 'tarjetas'}, ${r.paraRepasar} para repasar ahora.` : 'Aún está vacío: lo que falles aparecerá aquí solo.'; };
 
   // ---------- inicio ----------
-  // Un grupo plegable del inicio (<details>): el título es un botón de ≥ 48 px; abierto se recuerda mientras la app está abierta.
-  const grupo = (id, titulo, detalle, ...hijos) => {
-    const d = h('details', { class: 'grupo', id: `g-${id}`, open: abiertos.has(id) || !!win.__gruposAbiertos }, h('summary', {}, h('span', { class: 'grupo-titulo' }, titulo), h('span', { class: 'grupo-detalle' }, detalle)), h('div', { class: 'grupo-cuerpo' }, hijos));
-    d.addEventListener('toggle', () => { if (d.open) abiertos.add(id); else abiertos.delete(id); });
-    return d;
-  };
   const irA = {
     mazo: () => mazoUI.abrir(), piezas: () => (leccionVista ? practica() : leccion({ primera: true })), orden: () => orden.abrir('clasificar'), caso: () => caso.abrir('mezcla'), declinacion: () => declinacion.abrir('articulo'),
     moldes: () => moldes.abrir('donde'), pasado: () => pasado.abrir('serie'), genero: () => genero.abrir('terminaciones'), hablar: () => hablar.abrir('piezas'),
@@ -80,128 +72,66 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
       h('p', { class: 'dato', id: 'sugerencia-detalle' }, r.detalle),
       boton('Empezar', () => irA[r.tema](), 'primario', { id: 'siguiente-recomendado', 'data-tema': r.tema }));
   }
-  function inicio({ empujar = true } = {}) {
-    mostrar('inicio', () => {
-      const st = motor.state().stats;
-      raiz.append(
-        h('header', { class: 'marca-app' }, h('span', { class: 'logo', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), h('div', {}, h('h1', {}, 'Deutschraum Gym'), h('p', { class: 'lema' }, 'Alemán que te sale solo'))),
+  // T10 (iteración con Jorge): el inicio es «Empezar» + 4 temas con SUS palabras (Preposiciones, Verbos, Sustantivos, Frases) + una fila discreta.
+  // Cada tema es una pantalla propia (≤ 5 filas, un toque empieza); las lecciones viven en Consulta; Sprint y Hablar son enlaces discretos del tema.
+  // Todas las pantallas de tema están en el mismo DOM (ocultas) para que los ids de siempre sigan existiendo; sólo se ve la que se eligió.
+  const fila = (id, titulo, detalle, onclick) => h('button', { type: 'button', class: 'fila', id, onclick }, h('span', { class: 'fila-titulo' }, titulo), h('span', { class: 'fila-detalle' }, detalle));
+  const enlace = (id, texto, onclick) => h('button', { type: 'button', class: 'discreto', id, onclick }, texto);
+  const lecciones = (grupo) => enlace(`lecciones-${[grupo].flat()[0]}`, 'Lecciones de este tema', () => consulta.abrir({ grupo }));
+  const TEMAS = {
+    preposiciones: { titulo: 'Preposiciones', detalle: 'mit dem Bus, zum Arzt, ins Kino', id: 'tema-preposiciones', cuerpo: () => [
+      fila('practicar', `Piezas (${TAM_SERIE})`, leccionVista ? 'Elige la pieza que cabe. Mezcla todas.' : 'Mezcla todas. Hoy: primero, la lección de 30 s.', () => (leccionVista ? practica() : leccion({ primera: true }))),
+      fila('caso-dativ', 'Solo Dativ', 'aus, bei, mit, nach, seit, von, zu…', () => caso.abrir('dativ')),
+      fila('caso-akkusativ', 'Solo Akkusativ', 'durch, für, gegen, ohne, um', () => caso.abrir('akkusativ')),
+      fila('caso-mezcla', 'Dativ y Akkusativ juntos', '¿Con cuál va?', () => caso.abrir('mezcla')),
+      fila('caso-dos-vias', 'Dos vías: ¿hay movimiento?', 'in, an, auf… (dónde / adónde)', () => moldes.abrir('donde')),
+      h('p', { id: 'progreso', class: 'dato', role: 'status' }, motor.state().stats.answered ? `Llevas ${motor.state().stats.answered} respuestas, ${motor.state().stats.correct} acertadas.` : 'Aún no has practicado. Una serie dura 2–3 minutos.'),
+      h('p', { id: 'caso-estado', class: 'dato', role: 'status' }), h('p', { id: 'hablar-estado-piezas', class: 'dato', role: 'status' }),
+      enlace('sprint', `Sprint de ${TAM_SPRINT} piezas`, () => sprint.listo()), enlace('hablar-piezas', 'Decir las frases en voz alta', () => hablar.abrir('piezas')), lecciones(['preps', 'casos'])] },
+    verbos: { titulo: 'Verbos', detalle: 'Dativ o Akkusativ, pasado, conjugar', id: 'tema-verbos', cuerpo: () => [
+      fila('verbos-dativ', 'Verbos: Dativ o Akkusativ', '¿Wem? → Dativ · ¿Wen? / ¿Was? → Akkusativ', () => verbos.abrir()),
+      fila('pasado-practicar', `Pasado (${TAM_SERIE})`, 'habe o bin + participio', () => pasado.abrir('serie')),
+      fila('pasado-conjugar', 'Conjugar un verbo completo', 'ich, du, er… en presente y pasado', () => pasado.abrir('conjugar')),
+      fila('moldes-pasado', 'Moldes de pasado', 'habe/bin … participio', () => moldes.abrir('pasado')),
+      h('p', { id: 'verbos-estado', class: 'dato', role: 'status' }), h('p', { id: 'pasado-estado', class: 'dato', role: 'status' }), h('p', { id: 'hablar-estado-pasado', class: 'dato', role: 'status' }),
+      enlace('sprint-pasado', 'Sprint de pasado (20)', () => pasado.abrir('sprint')), enlace('hablar-pasado', 'Decir frases de pasado en voz alta', () => hablar.abrir('pasado')), lecciones('pasado')] },
+    sustantivos: { titulo: 'Sustantivos', detalle: 'der, die, das · artículos y adjetivos', id: 'tema-sustantivos', cuerpo: () => [
+      fila('genero-terminaciones', 'Terminaciones', '-ung → die, -chen → das…', () => genero.abrir('terminaciones')),
+      fila('genero-sustantivos', 'Sustantivos y excepciones', '¿der, die o das?', () => genero.abrir('sustantivos')),
+      fila('decl-articulo', 'Artículos: der, den, dem', '¿Qué forma pide el caso?', () => declinacion.abrir('articulo')),
+      fila('decl-adjetivo', 'Adjetivos: -e, -en, -er', 'La terminación según lo que va antes', () => declinacion.abrir('adjetivo')),
+      h('p', { id: 'declinacion-estado', class: 'dato', role: 'status' }), h('p', { id: 'genero-estado', class: 'dato', role: 'status' }),
+      enlace('decl-mezcla', 'Mezcla de artículos y adjetivos (12)', () => declinacion.abrir('mezcla')), enlace('sprint-declinacion', 'Sprint de artículos y adjetivos (20)', () => declinacion.abrir('sprint')),
+      enlace('genero-lista-btn', 'Lista de terminaciones', () => genero.abrir('terminaciones', { lista: true })), lecciones('genero')] },
+    frases: { titulo: 'Frases', detalle: 'Orden de la oración y conectores', id: 'tema-frases', cuerpo: () => [
+      fila('orden-clasificar', 'Clasificar: ¿verbo 2.º o al final?', 'Principal o subordinada', () => orden.abrir('clasificar')),
+      fila('orden-mover', 'Mover inicio: la misma frase', 'El verbo siempre 2.º', () => orden.abrir('mover')),
+      fila('moldes-conectores', 'Moldes: weil · denn · deshalb', 'Un marco, un hueco', () => moldes.abrir('conectores')),
+      h('p', { id: 'orden-estado', class: 'dato', role: 'status' }), h('p', { id: 'moldes-estado', class: 'dato', role: 'status' }), h('p', { id: 'hablar-estado-moldes', class: 'dato', role: 'status' }),
+      enlace('sprint-orden', 'Sprint de Orden (20)', () => orden.abrirSprint()), enlace('hablar-moldes', 'Decir frases de moldes en voz alta', () => hablar.abrir('moldes')), lecciones('orden')] },
+  };
+  const abrirTema = (t) => mostrar(`tema-${t}`, () => pintarInicio(t));
+  function pintarInicio(tema = null) {
+    const todo = !!win.__gruposAbiertos;   // las herramientas de auditoría (Chromium) ven todo a la vez
+    const r = mazo.resumen();
+    const enInicio = !tema || todo;
+    raiz.append(
+      h('header', { class: 'marca-app' }, h('span', { class: 'logo', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), h('div', {}, h('h1', {}, tema && !todo ? TEMAS[tema].titulo : 'Deutschraum Gym'), h('p', { class: 'lema' }, tema && !todo ? TEMAS[tema].detalle : 'Alemán que te sale solo'))),
+      h('div', { class: 'inicio-principal', hidden: !enInicio },
         sugerencia(),
-        h('div', { class: 'entradas' },
-          h('details', { class: 'grupo grupo-mayor', id: 'g-practicar', open: abiertos.has('practicar') || !!win.__gruposAbiertos },
-            h('summary', {}, h('span', { class: 'grupo-titulo' }, 'Practicar por tema'), h('span', { class: 'grupo-detalle' }, 'Preposiciones, orden, género, pasado, hablar…')),
-            h('div', { class: 'grupo-cuerpo' },
-          grupo('preps', 'Preposiciones y casos', 'Piezas · Caso (Dativ / Akkusativ)',
-          h('section', { class: 'tarjeta tema piezas', 'aria-labelledby': 't-piezas' },
-            h('h2', { id: 't-piezas' }, icono(h, 'piezas'), 'Piezas · Preposiciones'),
-            h('p', {}, 'Elige la pieza que cabe en el hueco: ', h('span', { lang: 'de', class: 'de' }, 'mit dem Bus'), ', ', h('span', { lang: 'de', class: 'de' }, 'zum Arzt'), ', ', h('span', { lang: 'de', class: 'de' }, 'ins Kino'), '…'),
-            h('p', { class: 'dato', id: 'progreso', role: 'status' }, st.answered ? `Llevas ${st.answered} respuestas, ${st.correct} acertadas.` : 'Aún no has practicado. Una serie dura 2–3 minutos.'),
-            boton(leccionVista ? `Practicar ${TAM_SERIE} piezas` : 'Empezar (primero, la lección de 30 s)', () => (leccionVista ? practica() : leccion({ primera: true })), 'primario', { id: 'practicar' }),
-            boton('Ver la lección (30 s)', () => leccion({ primera: false }), 'secundario', { id: 'ver-leccion' }),
-          ),
-          h('section', { class: 'tarjeta tema verbos caso', 'aria-labelledby': 't-verbos' },
-            h('h2', { id: 't-verbos' }, icono(h, 'moldes'), 'Caso · Dativ o Akkusativ'),
-            h('p', {}, '¿Wem? (¿a quién?) → Dativ. ¿Wen? / ¿Was? (¿a quién? ¿qué?) → Akkusativ. Verbos y preposiciones que se aprenden como lista: ', h('span', { lang: 'de', class: 'de' }, 'helfen + mir'), ', ', h('span', { lang: 'de', class: 'de' }, 'mit + dem'), ', ', h('span', { lang: 'de', class: 'de' }, 'für + den'), '.'),
-            boton('Verbos: Dativ o Akkusativ', () => verbos.abrir(), 'primario', { id: 'verbos-dativ' }),
-            boton('Preposiciones con Dativ', () => caso.abrir('dativ'), 'primario', { id: 'caso-dativ' }),
-            boton('Preposiciones con Akkusativ', () => caso.abrir('akkusativ'), 'primario', { id: 'caso-akkusativ' }),
-            boton('Dativ y Akkusativ mezclados', () => caso.abrir('mezcla'), 'primario', { id: 'caso-mezcla' }),
-            boton('Dos vías: ¿hay movimiento? (in · an · auf)', () => moldes.abrir('donde'), 'primario', { id: 'caso-dos-vias' }),
-            boton('Lección: verbos (30 s)', () => verbos.abrir({ soloLeccion: true }), 'secundario', { id: 'verbos-leccion-btn' }),
-            boton('Lección: preposiciones (30 s)', () => caso.abrir('dativ', { soloLeccion: true }), 'secundario', { id: 'caso-leccion-btn' }),
-            h('p', { id: 'verbos-estado', class: 'dato', role: 'status' }),
-            h('p', { id: 'caso-estado', class: 'dato', role: 'status' }),
-          ),
-          h('section', { class: 'tarjeta tema declinacion', 'aria-labelledby': 't-declinacion' },
-            h('h2', { id: 't-declinacion' }, icono(h, 'moldes'), 'Caso y adjetivos'),
-            h('p', {}, '¿', h('span', { lang: 'de', class: 'de' }, 'der'), ', ', h('span', { lang: 'de', class: 'de' }, 'den'), ' o ', h('span', { lang: 'de', class: 'de' }, 'dem'), '? Primero decides el caso, luego el género: ', h('span', { lang: 'de', class: 'de' }, 'mit dem alten Bus'), '.'),
-            boton('Artículos: der, den, dem', () => declinacion.abrir('articulo'), 'primario', { id: 'decl-articulo' }),
-            boton('Adjetivos: -e, -en, -er', () => declinacion.abrir('adjetivo'), 'primario', { id: 'decl-adjetivo' }),
-            boton('Mezcla (12)', () => declinacion.abrir('mezcla'), 'primario', { id: 'decl-mezcla' }),
-            boton('Sprint de 20', () => declinacion.abrir('sprint'), 'primario', { id: 'sprint-declinacion' }),
-            boton('Lección: artículos (30 s)', () => declinacion.abrir('articulo', { soloLeccion: true }), 'secundario', { id: 'decl-leccion-articulo' }),
-            boton('Lección: adjetivos (30 s)', () => declinacion.abrir('adjetivo', { soloLeccion: true }), 'secundario', { id: 'decl-leccion-adjetivo' }),
-            h('p', { id: 'declinacion-estado', class: 'dato', role: 'status' }),
-          ),
-          ),
-          grupo('orden', 'Orden de la oración', 'Verbo 2.º o al final',
-          h('section', { class: 'tarjeta tema orden', 'aria-labelledby': 't-orden' },
-            h('h2', { id: 't-orden' }, icono(h, 'orden'), 'Orden de la oración'),
-            h('p', {}, '¿El verbo va 2.º o al final? ', h('span', { lang: 'de', class: 'de' }, 'Heute fahre ich…'), ' / ', h('span', { lang: 'de', class: 'de' }, 'weil ich müde bin'), '.'),
-            boton('Clasificar: ¿2.º o al final?', () => orden.abrir('clasificar'), 'primario', { id: 'orden-clasificar' }),
-            boton('Mover inicio: la misma frase', () => orden.abrir('mover'), 'primario', { id: 'orden-mover' }),
-            boton('Sprint de Orden (20)', () => orden.abrirSprint(), 'primario', { id: 'sprint-orden' }),
-            boton('Ver la lección (30 s)', () => orden.abrir('clasificar', { soloLeccion: true }), 'secundario', { id: 'orden-leccion' }),
-            h('p', { id: 'orden-estado', class: 'dato', role: 'status' }),
-          ),
-          ),
-          grupo('moldes', 'Moldes', 'Un marco fijo, un hueco',
-          h('section', { class: 'tarjeta tema moldes', 'aria-labelledby': 't-moldes' },
-            h('h2', { id: 't-moldes' }, icono(h, 'moldes'), 'Moldes · el marco no cambia'),
-            h('p', {}, 'Un marco fijo y un hueco que varía: ', h('span', { lang: 'de', class: 'de' }, 'Ich gehe in ___'), ', ', h('span', { lang: 'de', class: 'de' }, 'weil ___'), '. Primero series del mismo marco, luego mezclados.'),
-            boton('Dónde y adónde (in · auf · an)', () => moldes.abrir('donde'), 'primario', { id: 'moldes-donde' }),
-            boton('weil · denn · deshalb', () => moldes.abrir('conectores'), 'primario', { id: 'moldes-conectores' }),
-            boton('Lección: dónde y adónde (30 s)', () => moldes.abrir('donde', { soloLeccion: true }), 'secundario', { id: 'moldes-leccion-donde' }),
-            boton('Lección: weil · denn · deshalb (30 s)', () => moldes.abrir('conectores', { soloLeccion: true }), 'secundario', { id: 'moldes-leccion-conectores' }),
-            h('p', { id: 'moldes-estado', class: 'dato', role: 'status' }),
-          ),
-          ),
-          grupo('genero', 'Género', 'der, die, das',
-          h('section', { class: 'tarjeta tema genero', 'aria-labelledby': 't-genero' },
-            h('h2', { id: 't-genero' }, icono(h, 'genero'), 'Género · der, die, das'),
-            h('p', {}, 'El género se lee en el final: ', h('span', { lang: 'de', class: 'de' }, '-ung → die'), ', ', h('span', { lang: 'de', class: 'de' }, '-chen → das'), ', ', h('span', { lang: 'de', class: 'de' }, '-ismus → der'), '.'),
-            boton('Terminaciones: -ung → die', () => genero.abrir('terminaciones'), 'primario', { id: 'genero-terminaciones' }),
-            boton('Sustantivos y excepciones', () => genero.abrir('sustantivos'), 'primario', { id: 'genero-sustantivos' }),
-            boton('Ver la lección (30 s)', () => genero.abrir('terminaciones', { soloLeccion: true }), 'secundario', { id: 'genero-leccion-btn' }),
-            boton('Lista de terminaciones', () => genero.abrir('terminaciones', { lista: true }), 'secundario', { id: 'genero-lista-btn' }),
-            h('p', { id: 'genero-estado', class: 'dato', role: 'status' }),
-          ),
-          ),
-          grupo('pasado', 'Pasado', 'Perfekt para hablar',
-          h('section', { class: 'tarjeta tema pasado', 'aria-labelledby': 't-pasado' },
-            h('h2', { id: 't-pasado' }, icono(h, 'pasado'), 'Pasado · Perfekt para hablar'),
-            h('p', {}, 'Al hablar, el pasado es habe/bin + participio: ', h('span', { lang: 'de', class: 'de' }, 'ich habe gekauft'), ', ', h('span', { lang: 'de', class: 'de' }, 'ich bin gefahren'), '. Y no hay gerundio: ', h('span', { lang: 'de', class: 'de' }, 'ich arbeite gerade'), '.'),
-            boton(`Practicar pasado (${TAM_SERIE})`, () => pasado.abrir('serie'), 'primario', { id: 'pasado-practicar' }),
-            boton('Conjugar un verbo completo', () => pasado.abrir('conjugar'), 'primario', { id: 'pasado-conjugar' }),
-            boton('Moldes: habe/bin … participio', () => moldes.abrir('pasado'), 'primario', { id: 'moldes-pasado' }),
-            boton('Sprint de Pasado (20)', () => pasado.abrir('sprint'), 'primario', { id: 'sprint-pasado' }),
-            boton('Ver la lección (30 s)', () => pasado.abrir('serie', { soloLeccion: true }), 'secundario', { id: 'pasado-leccion-btn' }),
-            boton('Lección de moldes (30 s)', () => moldes.abrir('pasado', { soloLeccion: true }), 'secundario', { id: 'moldes-leccion-pasado' }),
-            h('p', { id: 'pasado-estado', class: 'dato', role: 'status' }),
-          ),
-          ),
-          grupo('hablar', 'Hablar', 'Oír la frase y decirla en voz alta',
-          h('section', { class: 'tarjeta tema hablar', 'aria-labelledby': 't-hablar' },
-            h('h2', { id: 't-hablar' }, icono(h, 'hablar'), 'Hablar · oír y decir'),
-            h('p', {}, 'Escucha el modelo, dilo en voz alta y dile a la app cómo te salió. No graba tu voz.'),
-            boton('Hablar con piezas', () => hablar.abrir('piezas'), 'primario', { id: 'hablar-piezas' }),
-            boton('Hablar con moldes', () => hablar.abrir('moldes'), 'primario', { id: 'hablar-moldes' }),
-            boton('Hablar con pasado', () => hablar.abrir('pasado'), 'primario', { id: 'hablar-pasado' }),
-            h('p', { id: 'hablar-estado-piezas', class: 'dato', role: 'status' }),
-            h('p', { id: 'hablar-estado-moldes', class: 'dato', role: 'status' }),
-            h('p', { id: 'hablar-estado-pasado', class: 'dato', role: 'status' }),
-          ),
-          ))),
-          h('button', { type: 'button', class: 'entrada', id: 'abrir-mazo', onclick: () => mazoUI.abrir() }, h('span', { class: 'grupo-titulo' }, icono(h, 'mazo'), 'Mi mazo personal'), h('span', { class: 'grupo-detalle', id: 'mazo-estado', role: 'status' }, resumenMazo())),
-          h('button', { type: 'button', class: 'entrada', id: 'consulta-btn', onclick: () => consulta.abrir() }, h('span', { class: 'grupo-titulo' }, 'Consulta'), h('span', { class: 'grupo-detalle' }, 'Todas las lecciones de 30 s, sin conexión')),
-          h('details', { class: 'grupo grupo-mayor', id: 'g-mas', open: abiertos.has('mas') || !!win.__gruposAbiertos },
-            h('summary', {}, h('span', { class: 'grupo-titulo' }, 'Más'), h('span', { class: 'grupo-detalle' }, 'Sprint · Mi progreso y copia de seguridad')),
-            h('div', { class: 'grupo-cuerpo' },
-          h('section', { class: 'tarjeta tema sprint', 'aria-labelledby': 't-sprint' },
-            h('h2', { id: 't-sprint' }, icono(h, 'sprint'), 'Sprint · velocidad'),
-            h('p', {}, `${TAM_SPRINT} elecciones cronometradas: mide si ya te salen solas.`),
-            boton(`Sprint de ${TAM_SPRINT}`, () => sprint.listo(), 'primario', { id: 'sprint' }),
-          ),
-          h('section', { class: 'tarjeta tema progreso', 'aria-labelledby': 't-prog' },
-            h('h2', { id: 't-prog' }, icono(h, 'progreso'), 'Mi progreso'),
-            h('p', {}, 'Tu tiempo medio, las piezas que ya te salen solas y tu copia de seguridad.'),
-            boton('Ver mi progreso', () => progreso.pantalla(), 'secundario', { id: 'progreso-btn' }),
-          )))),
-        h('p', { id: 'consulta-estado', class: 'dato', role: 'status' }),
-        h('p', { id: 'estado', class: 'dato', role: 'status', 'aria-live': 'polite' }),
-        h('button', { id: 'instalar', type: 'button', class: 'secundario', hidden: true }, 'Instalar en el celular'),
-      );
-    }, { empujar });
+        h('div', { class: 'temas', role: 'group', 'aria-label': 'Elegir qué practicar' }, Object.entries(TEMAS).map(([k, t]) => h('button', { type: 'button', class: 'tema-tile', id: t.id, onclick: () => abrirTema(k) }, h('span', { class: 'fila-titulo' }, t.titulo), h('span', { class: 'fila-detalle' }, t.detalle)))),
+        h('div', { class: 'fila-discreta' },
+          h('button', { type: 'button', class: 'discreto', id: 'abrir-mazo', onclick: () => mazoUI.abrir() }, 'Mazo ', h('span', { id: 'mazo-estado', role: 'status' }, r.paraRepasar ? `(${r.paraRepasar})` : '(vacío)')),
+          h('button', { type: 'button', class: 'discreto', id: 'consulta-btn', onclick: () => consulta.abrir() }, 'Consulta'),
+          h('button', { type: 'button', class: 'discreto', id: 'progreso-btn', onclick: () => progreso.pantalla() }, 'Mi progreso')),
+        h('p', { id: 'consulta-estado', class: 'dato', role: 'status' }), h('p', { id: 'estado', class: 'dato', role: 'status', 'aria-live': 'polite' }),
+        h('button', { id: 'instalar', type: 'button', class: 'secundario', hidden: true }, 'Instalar en el celular')),
+      ...Object.entries(TEMAS).map(([k, t]) => h('section', { class: 'tema-pantalla', id: `tp-${k}`, 'aria-label': t.titulo, hidden: !(todo || tema === k) },
+        tema === k && !todo ? boton('← Volver', () => inicio(), 'enlace', { id: 'tema-volver', 'aria-label': 'Volver al inicio' }) : null,
+        h('div', { class: 'filas' }, t.cuerpo()))),
+    );
   }
+  function inicio({ empujar = true } = {}) { mostrar('inicio', () => pintarInicio(), { empujar }); }
 
   // ---------- lección (≤ 30 s) ----------
   function leccion({ primera }) {
@@ -352,5 +282,6 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
 
   Object.defineProperty(api, 'ultimoOrden', { get: () => app.ultimoOrden }); Object.defineProperty(api, 'ultimoMolde', { get: () => app.ultimoMolde });
   inicio({ empujar: false });
+  if (win.__gruposAbiertos) win.__dg = api;   // sólo las herramientas de auditoría (Chromium): abren pantallas de lección sin botón
   return Object.assign(api, { inicio, leccion, practica, empezarSprint, storage, orden, moldes, verbos, genero, pasado, mazo, mazoUI, hablar, caso, declinacion, consulta });
 }

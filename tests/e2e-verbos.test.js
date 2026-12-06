@@ -22,7 +22,7 @@ async function arrancar(cargar = verbos) {
 
 test('la tarjeta existe; la 1.ª vez pasa por la lección y luego una serie de 10 termina con resumen', async () => {
   const { raiz, almacen } = await arrancar();
-  assert.ok(q(raiz, '.tarjeta.verbos'));
+  assert.ok(q(raiz, '#tp-verbos #verbos-dativ'));
   clic(raiz, '#verbos-dativ'); await espera(); assert.equal(raiz.dataset.pantalla, 'verbos-leccion');
   assert.ok(!/Satzklammer|MEMORY|trigger|GA-\d/.test(raiz.textContent));
   clic(raiz, '#a-practicar-verbos'); assert.equal(raiz.dataset.pantalla, 'verbos-practica');

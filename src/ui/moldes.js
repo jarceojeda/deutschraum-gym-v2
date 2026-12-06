@@ -40,7 +40,7 @@ export function crearMoldes(app) {
 
   async function abrir(u, { soloLeccion = false } = {}) {
     uso = u;
-    try { await preparar(); } catch { const e = raiz.querySelector(uso === 'pasado' ? '#pasado-estado' : '#moldes-estado'); if (e) e.textContent = 'No pude cargar los moldes. Conéctate una vez para descargarlos.'; return; }
+    try { await preparar(); } catch { const e = raiz.querySelector(uso === 'pasado' ? '#pasado-estado' : uso === 'donde' ? '#caso-estado' : '#moldes-estado'); if (e) e.textContent = 'No pude cargar los moldes. Conéctate una vez para descargarlos.'; return; }
     if (soloLeccion || !vistas[uso]) leccion({ primera: !soloLeccion }); else empezar();
   }
   const salir = () => { if (sesion) { sesion.finish(); sesion = null; } app.inicio(); };

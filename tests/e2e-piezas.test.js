@@ -101,9 +101,9 @@ test('al reabrir la app: la lección no vuelve a imponerse y el progreso está a
   for (let i = 0; i < 40 && a.raiz.dataset.pantalla === 'practica'; i++) { q(a.raiz, `[data-opcion="${itemActual(a.raiz).answer}"]`).click(); clic(a.raiz, '#siguiente'); }
   await espera();
   const b = await arrancar({ idb: a.idb });
-  assert.match(q(b.raiz, '#practicar').textContent, /^Practicar 10 piezas/);
+  assert.match(q(b.raiz, '#practicar').textContent, /^Piezas \(10\)/);
   assert.match(q(b.raiz, '#progreso').textContent, /Llevas 10 respuestas, 10 acertadas/);
-  clic(b.raiz, '#ver-leccion'); assert.equal(b.raiz.dataset.pantalla, 'leccion');
+  b.app.leccion({ primera: false }); assert.equal(b.raiz.dataset.pantalla, 'leccion');
   assert.match(q(b.raiz, '#a-practicar').textContent, /Practicar ahora/);
 });
 

@@ -33,8 +33,8 @@ async function terminar(raiz, fallar = () => false, tope = 80) {
 
 test('inicio: tarjetas de Género y del mazo; la 1.ª vez pasa por la lección (con lang="de") y por la lista de terminaciones', async () => {
   const { raiz } = await arrancar();
-  assert.ok(q(raiz, '.tarjeta.genero')); assert.ok(q(raiz, '#abrir-mazo'));
-  assert.match(q(raiz, '#mazo-estado').textContent, /Aún está vacío/);
+  assert.ok(q(raiz, '#tp-sustantivos #genero-terminaciones')); assert.ok(q(raiz, '#abrir-mazo'));
+  assert.match(q(raiz, '#mazo-estado').textContent, /vacío/);
   clic(raiz, '#genero-terminaciones'); await espera(); assert.equal(raiz.dataset.pantalla, 'genero-leccion');
   assert.ok(q(raiz, '.leccion [lang="de"]')); assert.ok(!/Satzklammer|MEMORY|trigger|GA-\d/.test(raiz.textContent));
   clic(raiz, '#ver-lista'); assert.equal(raiz.dataset.pantalla, 'genero-lista');
@@ -120,7 +120,7 @@ test('«Mi progreso» muestra Género (tiempos, dominadas sólo con evidencia) y
   const { raiz } = await arrancar();
   clic(raiz, '#progreso-btn'); await espera();
   assert.match(q(raiz, '[data-modo-genero="terminaciones"]').textContent, /sin datos aún · 0 de \d+ dominadas/);
-  assert.match(q(raiz, '#mazo-progreso').textContent, /Aún está vacío/);
+  assert.match(q(raiz, '#mazo-progreso').textContent, /vacío/);
   clic(raiz, '#inicio'); clic(raiz, '#genero-terminaciones'); await espera(); clic(raiz, '#a-practicar-genero'); await terminar(raiz);
   clic(raiz, '#inicio'); clic(raiz, '#progreso-btn'); await espera();
   const t = q(raiz, '[data-modo-genero="terminaciones"]').textContent;

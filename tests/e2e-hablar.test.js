@@ -45,7 +45,7 @@ async function jugar(raiz, nivel = () => 'solo', tope = 40) {
 
 test('el inicio (T8c) tiene un grupo «Hablar» con los tres accesos: piezas, moldes y pasado', async () => {
   const { raiz } = await arrancar();
-  for (const id of ['#hablar-piezas', '#hablar-moldes', '#hablar-pasado']) assert.ok(q(raiz, `details#g-hablar ${id}`), id);
+  for (const id of ['#hablar-piezas', '#hablar-moldes', '#hablar-pasado']) assert.ok(q(raiz, `section.tema-pantalla ${id}`), id);
   for (const id of ['hablar-estado-piezas', 'hablar-estado-moldes', 'hablar-estado-pasado']) assert.ok(q(raiz, `#${id}[role="status"]`), id);
 });
 
