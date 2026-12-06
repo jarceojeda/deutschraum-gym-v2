@@ -2,7 +2,7 @@
 import { progresoPorTema, piezasLentas } from '../piezas/progreso.js';
 import { icono, chipCaso } from './visual.js';
 import { agregar } from './dom.js';
-import { segundos, leerHistorial } from '../piezas/sprint.js';
+import { segundos, leerHistorial, mejorMedia } from '../piezas/sprint.js';
 import { exportar, importar, ErrorCopia } from '../storage/backup.js';
 
 const fecha = (t) => new Date(t).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' });
@@ -25,6 +25,7 @@ export function crearProgreso(app) {
     const lim = segundos(app.motor.cfg.fastMs), dias = app.motor.cfg.masteryDays;
     const todas = temas[0];
     let ordenP = null; try { ordenP = await app.orden.progreso(); } catch { /* sin contenido de Orden descargado: se avisa abajo */ }
+    let histOrden = []; try { histOrden = await app.orden.historialSprint(); } catch { /* sin historial */ }
     let moldesP = null; try { moldesP = await app.moldes.progreso(); } catch { /* sin contenido de Moldes descargado: se avisa abajo */ }
     mostrar('progreso', () => {
       const msg = h('p', { id: 'copia-estado', class: 'dato', role: 'status', 'aria-live': 'polite' });
@@ -63,6 +64,10 @@ export function crearProgreso(app) {
         historial.length ? h('section', { class: 'tarjeta', 'aria-labelledby': 'p-sprints' },
           h('h2', { id: 'p-sprints' }, 'Tus últimos Sprints'),
           h('ul', { class: 'ejemplos', id: 'sprints' }, historial.slice(-5).reverse().map((s) => h('li', {}, `${fecha(s.t)}: ${s.aciertos}/${s.n} correctas, ${segundos(s.mediaMs)} de media, racha de ${s.racha}`)))) : null,
+        histOrden.length ? h('section', { class: 'tarjeta', 'aria-labelledby': 'p-sprints-orden', id: 'sprints-orden-progreso' },
+          h('h2', { id: 'p-sprints-orden' }, 'Tus últimos Sprints de Orden'),
+          h('ul', { class: 'ejemplos', id: 'sprints-orden' }, histOrden.slice(-5).reverse().map((s) => h('li', {}, `${fecha(s.t)}: ${s.aciertos}/${s.n} correctas, ${segundos(s.mediaMs)} de media` + (s.mediaClasificarMs != null ? ` (Clasificar ${segundos(s.mediaClasificarMs)} · Mover ${segundos(s.mediaMoverMs)})` : '') + `, racha de ${s.racha}`))),
+          mejorMedia(histOrden) != null ? h('p', { class: 'dato' }, `Mejor tiempo medio con 90 % o más de aciertos: ${segundos(mejorMedia(histOrden))}.`) : null) : null,
         h('section', { class: 'tarjeta', 'aria-labelledby': 'p-copia' },
           h('h2', { id: 'p-copia' }, 'Copia de seguridad'),
           h('p', { class: 'dato' }, 'Guarda tu progreso en un archivo (por ejemplo, en Drive) por si cambias de celular o borras los datos del navegador.'),

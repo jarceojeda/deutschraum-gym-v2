@@ -180,6 +180,19 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
   }
   await p.waitForSelector('#resultado'); await mirar('verbos-resumen');
   if (!vFallo) { console.log('  ✖ no se pudo provocar un fallo en Verbos con Dativ'); total++; }
+  // T5b: Sprint de Orden (listo, pregunta de cada tramo, fallo y resumen con comparación)
+  await p.goto(p.url()); await p.waitForSelector('#sprint-orden'); await p.click('#sprint-orden'); await p.waitForSelector('#empezar-sprint-orden'); await mirar('sprint-orden-listo');
+  await p.click('#empezar-sprint-orden'); await p.waitForSelector('button.opcion'); await mirar('sprint-orden-clasificar');
+  let soFallo = false, soMover = false;
+  for (let i = 0; i < 20; i++) {
+    await p.waitForSelector('button.opcion'); const bs = await p.$$eval('button.opcion', (x) => x.map((y) => y.dataset.opcion));
+    if (i === 10 && !soMover) { soMover = true; await mirar('sprint-orden-mover'); }
+    await p.click(`[data-opcion="${bs[i === 3 ? 1 : 0]}"]`); await p.waitForSelector('#siguiente');
+    if (await p.$('.panel.fallo') && !soFallo) { soFallo = true; await mirar('sprint-orden-fallo'); }
+    await p.click('#siguiente');
+  }
+  await p.waitForSelector('#sprint-media'); await mirar('sprint-orden-resumen');
+  if (!soFallo) { console.log('  ✖ no se pudo provocar un fallo en el Sprint de Orden'); total++; }
   if (!moFallo || !cFallo || !moMezcla) { console.log('  ✖ no se pudo ver un fallo/mezcla en Moldes'); total++; }
   if (!oFallo || !mFallo) { console.log('  ✖ no se pudo provocar un fallo en Orden'); total++; }
   if (!sFallo) { console.log('  ✖ no se pudo provocar un fallo en el Sprint'); total++; }

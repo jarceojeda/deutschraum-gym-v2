@@ -63,6 +63,7 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
           h('p', {}, '¿El verbo va 2.º o al final? ', h('span', { lang: 'de', class: 'de' }, 'Heute fahre ich…'), ' / ', h('span', { lang: 'de', class: 'de' }, 'weil ich müde bin'), '.'),
           boton('Clasificar: ¿2.º o al final?', () => orden.abrir('clasificar'), 'primario', { id: 'orden-clasificar' }),
           boton('Mover inicio: la misma frase', () => orden.abrir('mover'), 'primario', { id: 'orden-mover' }),
+          boton('Sprint de Orden (20)', () => orden.abrirSprint(), 'primario', { id: 'sprint-orden' }),
           boton('Ver la lección (30 s)', () => orden.abrir('clasificar', { soloLeccion: true }), 'secundario', { id: 'orden-leccion' }),
           h('p', { id: 'orden-estado', class: 'dato', role: 'status' }),
         ),

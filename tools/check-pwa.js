@@ -80,6 +80,13 @@ for (const prefijo of ['/', '/deutschraum-gym-v2/']) {
   await p.waitForTimeout(300);
   const ver = await p.evaluate(() => new Promise(r => { const q = indexedDB.open('deutschraum-gym'); q.onsuccess = () => { const g = q.result.transaction('kv').objectStore('kv').get('motor:dg.verbos-dativ'); g.onsuccess = () => r(g.result ? JSON.parse(g.result).stats.answered : 0); }; }));
   ok(ver >= 10, 'el progreso de Verbos con Dativ quedó en IndexedDB (Chromium real): ' + ver);
+  // T5b: Sprint de Orden SIN RED: 20 elecciones (10 + 10) con tiempos y su historial propio en IndexedDB
+  await p.goto(base); await p.waitForSelector('body[data-listo="1"]');
+  await p.click('#sprint-orden'); await p.click('#empezar-sprint-orden');
+  for (let i = 0; i < 20; i++) { await p.waitForSelector('button.opcion'); await p.click('button.opcion'); await p.waitForSelector('#siguiente'); await p.click('#siguiente'); }
+  await p.waitForSelector('#sprint-media'); ok(/^\d+,\d s$/.test(await p.textContent('#sprint-media')), 'SIN RED: un Sprint de Orden de 20 termina: ' + await p.textContent('#sprint-media'));
+  const histO = await p.evaluate(() => new Promise(r => { const q = indexedDB.open('deutschraum-gym'); q.onsuccess = () => { const g = q.result.transaction('kv').objectStore('kv').get('sprint-orden:historial'); g.onsuccess = () => r(g.result); }; }));
+  ok(Array.isArray(histO) && histO.length === 1 && histO[0].n === 20, 'el historial del Sprint de Orden quedó en IndexedDB');
   ok(errs.length === 0, 'sin errores de página' + (errs.length ? ': ' + errs[0] : ''));
   await ctx.close(); srv.close();
 }
