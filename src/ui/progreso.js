@@ -2,6 +2,7 @@
 import { progresoPorTema, piezasLentas } from '../piezas/progreso.js';
 import { icono, chipCaso } from './visual.js';
 import { agregar } from './dom.js';
+import { sugerirRapido, MIN_RESPUESTAS } from '../piezas/calibrar.js';
 import { segundos, leerHistorial, mejorMedia } from '../piezas/sprint.js';
 import { exportar, importar, ErrorCopia } from '../storage/backup.js';
 
@@ -26,6 +27,8 @@ export function crearProgreso(app) {
     const todas = temas[0];
     let ordenP = null; try { ordenP = await app.orden.progreso(); } catch { /* sin contenido de Orden descargado: se avisa abajo */ }
     let histOrden = []; try { histOrden = await app.orden.historialSprint(); } catch { /* sin historial */ }
+    const calib = [{ id: 'piezas', nombre: 'Piezas', ...sugerirRapido(app.motor.state().items, app.datos.ejercicios.map((e) => e.id), { fastMs: app.motor.cfg.fastMs }) }];
+    try { calib.push(...(await app.orden.calibracion())); } catch { /* sin contenido de Orden descargado: sólo Piezas */ }
     let moldesP = null; try { moldesP = await app.moldes.progreso(); } catch { /* sin contenido de Moldes descargado: se avisa abajo */ }
     mostrar('progreso', () => {
       const msg = h('p', { id: 'copia-estado', class: 'dato', role: 'status', 'aria-live': 'polite' });
@@ -64,6 +67,14 @@ export function crearProgreso(app) {
         historial.length ? h('section', { class: 'tarjeta', 'aria-labelledby': 'p-sprints' },
           h('h2', { id: 'p-sprints' }, 'Tus últimos Sprints'),
           h('ul', { class: 'ejemplos', id: 'sprints' }, historial.slice(-5).reverse().map((s) => h('li', {}, `${fecha(s.t)}: ${s.aciertos}/${s.n} correctas, ${segundos(s.mediaMs)} de media, racha de ${s.racha}`)))) : null,
+        h('section', { class: 'tarjeta', 'aria-labelledby': 'p-calib', id: 'calibracion' },
+          h('h2', { id: 'p-calib' }, '¿Es justo tu «rápido»?'),
+          h('p', { class: 'dato' }, 'Los límites de «rápida» (4 s en Piezas y Clasificar, 8 s en Mover inicio) se fijaron a ojo, sin datos. Esto es lo que sugieren tus tiempos reales; no cambia nada por sí solo.'),
+          h('dl', { class: 'cifras' }, calib.map((c) => h('div', { 'data-calibracion': c.id },
+            h('dt', {}, c.nombre),
+            h('dd', {}, c.estado === 'sin-datos'
+              ? `Aún no hay datos suficientes (${c.respuestas} de ${MIN_RESPUESTAS} respuestas). «Rápida» sigue en ${segundos(c.actualMs)}.`
+              : `Sugerencia: ${segundos(c.sugeridoMs)} (hoy: ${segundos(c.actualMs)}). Con ${c.respuestas} respuestas, el 25 % más veloz de tus piezas llega a ${segundos(c.p25Ms)}.`))))),
         histOrden.length ? h('section', { class: 'tarjeta', 'aria-labelledby': 'p-sprints-orden', id: 'sprints-orden-progreso' },
           h('h2', { id: 'p-sprints-orden' }, 'Tus últimos Sprints de Orden'),
           h('ul', { class: 'ejemplos', id: 'sprints-orden' }, histOrden.slice(-5).reverse().map((s) => h('li', {}, `${fecha(s.t)}: ${s.aciertos}/${s.n} correctas, ${segundos(s.mediaMs)} de media` + (s.mediaClasificarMs != null ? ` (Clasificar ${segundos(s.mediaClasificarMs)} · Mover ${segundos(s.mediaMoverMs)})` : '') + `, racha de ${s.racha}`))),

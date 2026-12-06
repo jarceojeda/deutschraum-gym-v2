@@ -9,6 +9,7 @@ import { conAleman, agregar } from './dom.js';
 import { anillo, confeti } from './visual.js';
 import { mensajeResultado } from '../piezas/formato.js';
 import { resumenSprint, segundos, guardarSprint, leerHistorial, mejorMedia, comparar } from '../piezas/sprint.js';
+import { sugerirRapido } from '../piezas/calibrar.js';
 import { N_CLASIFICAR, N_MOVER, TAM_SPRINT_ORDEN, CLAVE_HISTORIAL_ORDEN, resumenSprintOrden } from '../orden/sprint.js';
 
 export const TAM_CLASIFICAR = 10, RONDAS_MOVER = 3;
@@ -270,5 +271,11 @@ export function crearOrden(app) {
   }
   /** Para «Mi progreso»: historial del Sprint de Orden. */
   const historialSprint = () => leerHistorial(almacen, CLAVE_HISTORIAL_ORDEN);
-  return { abrir, abrirSprint, motorDe, progreso, historialSprint, get listo() { return !!datos; } };
+  /** T5c: sugerencia de «rápido» por modo (sólo lectura; carga el contenido si hace falta). */
+  async function calibracion() {
+    await preparar();
+    return ['clasificar', 'mover'].map((m) => ({ id: 'orden-' + m, nombre: m === 'clasificar' ? 'Orden · Clasificar' : 'Orden · Mover inicio',
+      ...sugerirRapido(motorDe(m).state().items, (m === 'clasificar' ? datos.clasificar : datos.mover).map((e) => e.id), { fastMs: MODOS[m].fastMs }) }));
+  }
+  return { abrir, abrirSprint, calibracion, motorDe, progreso, historialSprint, get listo() { return !!datos; } };
 }

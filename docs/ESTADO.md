@@ -1,5 +1,5 @@
 # ESTADO · Deutschraum Gym v2
-**Siguiente tarea: T5c (calibrar «rápido»); en paralelo, Jorge debe aprobar `docs/PILOTO-VOZ.md` (F1).** T0–T4, T5 (Moldes) y T5a (Verbos con Dativ) y T5b (Sprint de Orden) hechas (🧪 pendiente en el Pixel).
+**Siguiente tarea: ver `docs/PLAN.md` (F1 y siguientes); en paralelo, Jorge debe aprobar `docs/PILOTO-VOZ.md` (F1).** T0–T4, T5 (Moldes) y T5a (Verbos con Dativ) T5b (Sprint de Orden) y T5c (calibrar «rápido») hechas (🧪 pendiente en el Pixel).
 
 Decisiones: PWA estática en GitHub Pages (repo público); sin Cloudflare/Netlify por ahora; sin APK; progreso en IndexedDB; datos por tema bajo demanda; piloto = preposiciones (T2–T3), luego orden de la oración (T4–T5).
 
@@ -153,3 +153,11 @@ Decisiones: PWA estática en GitHub Pages (repo público); sin Cloudflare/Netlif
 - **«Mi progreso»** muestra «Tus últimos Sprints de Orden» (últimos 5, con las medias por modo) y el mejor tiempo; el historial no se mezcla con el de Piezas. No se tocó `src/engine/`.
 **Verificado automáticamente:** pruebas puras (3), e2e en jsdom (3: 20 elecciones en orden 10+10 con fallos que no vuelven, medias exactas con reloj controlado, comparación «1,0 s más rápido que… (3,0 s)», historial aparte, «Mi progreso», tiempos de Mover en IndexedDB, sin contenido avisa, salir no guarda); `audit-ux` 0 hallazgos (168 pantallas); `check-pwa`: un Sprint de Orden **sin red** con historial en IndexedDB.
 **NO verificado:** nada en el Pixel (si 20 elecciones con 3 frases por pregunta en Mover cansan en el tren; si 8 s es un buen «rápido» para Mover: eso lo calibra T5c con tus datos). No hay contenido nuevo (sólo textos de interfaz): no se pasó `revisor-contenido`.
+
+## T5c · Calibrar «rápido» — HECHA (rama `claude/t5c-calibrar-rapido`, apilada sobre T5b; 🧪 Jorge mira «Mi progreso» tras usar la app unos días)
+**Qué hay:** `src/piezas/calibrar.js` (puro, de sólo lectura; prueba escrita antes: `tests/calibrar.test.js`). «Mi progreso» tiene la tarjeta **«¿Es justo tu “rápido”?»** con una línea por Piezas, Orden · Clasificar y Orden · Mover inicio:
+- **Menos de 30 respuestas** → «Aún no hay datos suficientes (N de 30 respuestas). “Rápida” sigue en X s.» y no propone ningún número.
+- **30 o más** → «Sugerencia: X s (hoy: Y s)», donde X = **percentil 25** de tus tiempos (el 25 % más veloz), redondeado a medio segundo y dentro de 1,5–15 s.
+- **No cambia nada por sí sola:** no hay botón que la aplique, el umbral del motor (`cfg.fastMs`) y las «dominadas» siguen igual (hay prueba). Si Jorge quiere adoptarla, hay que pedirlo y se cambia el número a mano (`src/engine/engine.js` para Piezas; `MODOS` en `src/ui/orden.js` para Orden).
+**Límite importante (honesto):** el motor guarda por pieza la **media móvil** de sus tiempos (`lt.avg`) y cuántas veces respondió (`lt.n`), no cada respuesta suelta. Por eso el percentil se calcula sobre esas medias por pieza, ponderadas por nº de respuestas, y sólo con piezas cuyo último intento fue correcto; esa media incluye algún tiempo de primer intento fallado. Es una aproximación razonable, no el P25 exacto de respuestas. Guardar cada tiempo exigiría cambiar el motor (con prueba que falle primero) y no se hizo.
+**Verificado automáticamente:** 5 pruebas puras (menos de 30, P25 ponderado, límites, sólo lectura) y 2 e2e en jsdom (sin datos; 4 series de 10 a 2 s → «Sugerencia: 2,0 s (hoy: 4,0 s)» y el umbral sigue en 4 s). **NO verificado:** con datos reales de Jorge en el Pixel; Moldes y Verbos con Dativ no tienen esta sugerencia (sus umbrales siguen siendo elección mía).
