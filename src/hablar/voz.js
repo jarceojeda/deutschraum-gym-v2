@@ -2,8 +2,8 @@
 // Todo es inyectable (`synth`, `Utterance`) para probarlo con una API simulada. Si no hay soporte o no hay voz alemana, `oir` devuelve el motivo y nada se rompe.
 export const VELOCIDAD = { normal: 0.95, lenta: 0.6 };
 const AVISOS = {
-  'sin-soporte': 'Este navegador no puede hablar en voz alta, así que no podrás oír el modelo. Puedes seguir: lee la frase y dila tú.',
-  'sin-aleman': 'Tu celular no tiene una voz en alemán instalada. Agrégala en Ajustes, en «Texto a voz» (síntesis de voz), y vuelve a abrir la app. Mientras tanto puedes seguir: lee la frase y dila tú.',
+  'sin-soporte': 'Este navegador no puede reproducir voz, así que no podrás oír el modelo. Puedes seguir: lee la frase y dila tú.',
+  'sin-aleman': 'Tu celular no tiene una voz en alemán. Agrégala en Ajustes → «Texto a voz» y vuelve a abrir la app. Mientras tanto, lee la frase y dila tú.',
 };
 
 const esAleman = (v) => /^de([-_]|$)/i.test(v && v.lang || '');

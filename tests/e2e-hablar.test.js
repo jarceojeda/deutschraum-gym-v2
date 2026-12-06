@@ -79,7 +79,7 @@ test('tres autoevaluaciones con símbolo + palabra; «no me salió» muestra la 
   const { raiz, app, almacen } = await arrancar();
   await aListo(raiz, '#hablar-piezas'); clic(raiz, '#hablar-empezar');
   const textos = qa(raiz, '.autoeval button').map((b) => b.textContent.trim());
-  assert.deepEqual(textos, ['✓ Me salió solo', '◐ Con esfuerzo', '✗ No me salió'], 'el color nunca es la única señal');
+  assert.deepEqual(textos, ['✓ Me salió solo', '≈ Con esfuerzo', '✗ No me salió'], 'el color nunca es la única señal');
   assert.ok(qa(raiz, '.autoeval button').every((b) => b.classList.contains('opcion')));
   const primera = todos.get(raiz.dataset.item); clic(raiz, '#nivel-no');
   assert.ok(q(raiz, '.panel.fallo')); assert.match(q(raiz, '.panel').textContent, /mazo/); assert.ok(q(raiz, '#siguiente') && !q(raiz, '#nivel-solo'), 'Siguiente pulsable');
@@ -127,14 +127,14 @@ test('sin voz alemana: aviso claro, «Oír» desactivado, y la serie se puede ha
 
 test('sin soporte de voz en el navegador: avisa y todo lo demás sigue funcionando', async () => {
   const { raiz } = await arrancar({ sinSoporte: true });
-  await aListo(raiz, '#hablar-piezas'); assert.match(q(raiz, '#voz-aviso').textContent, /no puede hablar/); clic(raiz, '#hablar-silencio');
+  await aListo(raiz, '#hablar-piezas'); assert.match(q(raiz, '#voz-aviso').textContent, /no puede reproducir voz/); clic(raiz, '#hablar-silencio');
   assert.ok(q(raiz, '#oir').disabled); await jugar(raiz, () => 'repeti'); assert.equal(raiz.dataset.pantalla, 'hablar-resumen');
 });
 
 test('la voz falla en pleno uso (p. ej. voz de red SIN RED): mensaje claro y la serie sigue', async () => {
   const { raiz } = await arrancar({ synthOpts: { error: 'network' } });
   await aListo(raiz, '#hablar-piezas'); clic(raiz, '#hablar-empezar'); clic(raiz, '#oir'); await espera(20);
-  assert.match(q(raiz, '#voz-estado').textContent, /No pude reproducir la voz/); assert.ok(!q(raiz, '#oir').disabled, 'se puede reintentar');
+  assert.match(q(raiz, '#voz-estado').textContent, /La app no pudo reproducir la voz/); assert.ok(!q(raiz, '#oir').disabled, 'se puede reintentar');
   await jugar(raiz, () => 'solo'); assert.equal(raiz.dataset.pantalla, 'hablar-resumen');
 });
 

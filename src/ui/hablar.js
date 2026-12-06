@@ -9,11 +9,10 @@ import { frase, itemsHablar, respuestaMotor, elegirSilencio, TAM_SERIE } from '.
 import { crearRegistro } from '../hablar/registro.js';
 import { conAleman, agregar } from './dom.js';
 import { icono, anillo, confeti } from './visual.js';
-import { mensajeResultado } from '../piezas/formato.js';
 
 const NOMBRES = { piezas: 'Piezas', moldes: 'Moldes', pasado: 'Pasado' };
 const CLAVE_LECCION = 'hablar:leccion-vista';
-const AVISO_ERROR = 'No pude reproducir la voz ahora (puede que necesite conexión). Sigue sin el audio: lee la frase y dila tú.';
+const AVISO_ERROR = 'La app no pudo reproducir la voz ahora (puede que necesite conexión). Sigue sin el audio: lee la frase y dila tú.';
 
 export function crearHablar(app) {
   const { h, raiz, doc, boton, mostrar, almacen, ahora } = app;
@@ -59,7 +58,6 @@ export function crearHablar(app) {
         h('article', { class: 'leccion' },
           h('p', {}, conAleman(h, L.texto)),
           h('ul', { class: 'ejemplos' }, L.ejemplos.map((e) => h('li', {}, h('span', { lang: 'de', class: 'de' }, e.de), ' — ', h('span', { class: 'es' }, e.es)))),
-          h('div', { class: 'contraste', role: 'group', 'aria-label': 'Contraste' }, L.contraste.map((e) => h('p', {}, h('span', { lang: 'de', class: 'de' }, e.de), h('br'), h('span', { class: 'es' }, e.es)))),
           L.analogia_es ? h('p', { class: 'analogia' }, conAleman(h, L.analogia_es)) : null),
         h('div', { class: 'barra' }, boton(primera ? 'Entendido, a practicar' : 'Practicar ahora', () => {
           leccionVista = true; almacen.set(CLAVE_LECCION, true).catch(() => { /* sin guardar: la lección se vuelve a ofrecer */ });
@@ -113,11 +111,11 @@ export function crearHablar(app) {
     };
     const barra = h('div', { class: 'barra', id: 'barra' });
     const niveles = silencio
-      ? [boton([h('span', { class: 'forma', 'aria-hidden': 'true' }, '✓'), ' La repetí en la mente'], () => marcar(it, 'repeti', panel, barra), 'opcion nivel-solo', { id: 'nivel-repeti' }),
-        boton([h('span', { class: 'forma', 'aria-hidden': 'true' }, '✗'), ' No me salió'], () => marcar(it, 'no', panel, barra), 'opcion nivel-no', { id: 'nivel-no' })]
-      : [boton([h('span', { class: 'forma', 'aria-hidden': 'true' }, '✓'), ' Me salió solo'], () => marcar(it, 'solo', panel, barra), 'opcion nivel-solo', { id: 'nivel-solo' }),
-        boton([h('span', { class: 'forma', 'aria-hidden': 'true' }, '◐'), ' Con esfuerzo'], () => marcar(it, 'esfuerzo', panel, barra), 'opcion nivel-esfuerzo', { id: 'nivel-esfuerzo' }),
-        boton([h('span', { class: 'forma', 'aria-hidden': 'true' }, '✗'), ' No me salió'], () => marcar(it, 'no', panel, barra), 'opcion nivel-no', { id: 'nivel-no' })];
+      ? [boton([h('span', { class: 'forma', 'aria-hidden': 'true' }, '✓'), ' La repetí en la mente'], () => marcar(it, 'repeti', panel, barra), 'opcion nivel-solo', { lang: 'es', id: 'nivel-repeti' }),
+        boton([h('span', { class: 'forma', 'aria-hidden': 'true' }, '✗'), ' No me salió'], () => marcar(it, 'no', panel, barra), 'opcion nivel-no', { lang: 'es', id: 'nivel-no' })]
+      : [boton([h('span', { class: 'forma', 'aria-hidden': 'true' }, '✓'), ' Me salió solo'], () => marcar(it, 'solo', panel, barra), 'opcion nivel-solo', { lang: 'es', id: 'nivel-solo' }),
+        boton([h('span', { class: 'forma', 'aria-hidden': 'true' }, '≈'), ' Con esfuerzo'], () => marcar(it, 'esfuerzo', panel, barra), 'opcion nivel-esfuerzo', { lang: 'es', id: 'nivel-esfuerzo' }),
+        boton([h('span', { class: 'forma', 'aria-hidden': 'true' }, '✗'), ' No me salió'], () => marcar(it, 'no', panel, barra), 'opcion nivel-no', { lang: 'es', id: 'nivel-no' })];
     barra.append(h('div', { class: 'opciones autoeval', role: 'group', 'aria-label': silencio ? 'Cuando la hayas repetido' : 'Cuando la hayas dicho, ¿cómo te salió?' }, niveles));
     raiz.append(
       h('header', { class: 'cabecera practica-cab' }, boton('✕ Salir', salir, 'enlace', { 'aria-label': 'Salir de la serie' }),
@@ -152,7 +150,7 @@ export function crearHablar(app) {
     if (nivel !== 'no') { pintar(); return; }   // «solo», «con esfuerzo» y «la repetí»: a la siguiente sin ruido
     panel.replaceChildren(); panel.classList.add('fallo');
     agregar(panel, h('p', { class: 'veredicto' }, '✗ Esta va a tu mazo'),
-      h('p', {}, 'Es normal que algunas frases cuesten: ', h('span', { lang: 'de', class: 'de' }, frase(it)), '.'), h('p', {}, conAleman(h, it.explanation)),
+      h('p', {}, 'Es normal que algunas cuesten. La frase era:'), h('p', { lang: 'de', class: 'de' }, frase(it)), h('p', {}, conAleman(h, it.explanation)),
       silencio ? null : h('p', { class: 'dato' }, 'Esta frase volverá a salir en unos momentos.'),
       saveError ? h('p', { class: 'aviso', role: 'alert' }, 'No pude guardar tu progreso en este dispositivo. Puedes seguir, pero revisa el espacio del teléfono.') : null);
     barra.replaceChildren(boton(terminado() ? 'Ver resultado' : 'Siguiente', pintar, 'primario', { id: 'siguiente' }));
@@ -173,12 +171,12 @@ export function crearHablar(app) {
       h('header', { class: 'cabecera' }, h('h1', { 'data-foco': '' }, 'Serie terminada')),
       h('section', { class: 'tarjeta resultado' },
         !silencio && solo === dichas && dichas ? confeti(h) : null,
-        anillo(h, p, silencio ? `${dichas - no} de ${dichas} sin problema` : `${solo} de ${dichas} te salieron solas`),
+        anillo(h, p, silencio ? `${repeti} repetidas en la mente` : `${solo} de ${dichas} te salieron solas`),
         silencio
           ? h('p', { class: 'gran', id: 'resultado' }, `${repeti} repetidas, ${no} que no te salieron`)
           : h('p', { class: 'gran', id: 'resultado' }, `${solo} solas, ${esf} con esfuerzo, ${no} que no te salieron`),
-        h('p', { class: 'mensaje' }, silencio ? 'Oír y repetir en la mente también cuenta, pero no lo anotamos como práctica hablada.' : mensajeResultado(dichas ? (solo + esf) / dichas : null).texto),
-        h('p', { class: 'dato', id: 'hablar-total' }, tot.intentos ? `Hasta hoy, en ${NOMBRES[origen]}: te salió sola ${tot.solo} ${tot.solo === 1 ? 'vez' : 'veces'}, en ${tot.diasSolo} ${tot.diasSolo === 1 ? 'día distinto' : 'días distintos'}. Es lo que tú marcas: la app no mide la voz.` : 'Aún no hay marcas guardadas.'),
+        h('p', { class: 'mensaje' }, silencio ? 'Oír y repetir en la mente ayuda, pero no se guarda como práctica hablada.' : (solo + esf >= dichas && dichas ? 'Buena serie. Para que te salgan solas, repítelas otro día.' : 'Las que costaron ya están en tu mazo. Vuelve a decirlas otro día.')),
+        h('p', { class: 'dato', id: 'hablar-total' }, tot.intentos ? `Hasta hoy, en ${NOMBRES[origen]}: te salió solo ${tot.solo} ${tot.solo === 1 ? 'vez' : 'veces'}, en ${tot.diasSolo} ${tot.diasSolo === 1 ? 'día distinto' : 'días distintos'}. Es lo que tú marcas: la app no mide la voz.` : 'Aún no hay marcas guardadas.'),
         falladas.length ? h('div', {}, h('h2', {}, 'Para repasar'), h('ul', { class: 'ejemplos' }, falladas.map((e) => h('li', {}, h('span', { lang: 'de', class: 'de' }, frase(e)), ' — ', h('span', { class: 'es' }, e.translation)))), h('p', { class: 'dato' }, 'Estas frases ya están en tu mazo personal, con repaso espaciado.')) : h('p', {}, 'Ninguna frase quedó pendiente.')),
       h('div', { class: 'barra' }, boton('Otra serie', () => empezar(silencio), 'primario', { id: 'otra' }), falladas.length ? boton('Ir a mi mazo', () => app.mazoUI.abrir(), 'secundario', { id: 'ir-mazo' }) : null, boton('Inicio', () => app.inicio(), 'secundario', { id: 'inicio' })));
     const t = raiz.querySelector('h1'); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true });

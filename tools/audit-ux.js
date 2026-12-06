@@ -1,10 +1,10 @@
 // Auditoría de UX/accesibilidad en Chromium real a 390×844 (móvil, una mano), en claro y oscuro y con movimiento reducido.
-// Recorre (T4: también Orden: lección, Clasificar y Mover inicio) inicio → lección → práctica (sin responder, tras fallo, tras acierto) → resumen → Sprint → Mi progreso y comprueba, en CADA pantalla:
+// Recorre (T4: Orden; T8: Hablar con voz simulada, sin voz alemana y sin soporte de voz) inicio → lección → práctica (sin responder, tras fallo, tras acierto) → resumen → Sprint → Mi progreso y comprueba, en CADA pantalla:
 //   · objetivos táctiles ≥ 48×48 px y sin solaparse · contraste de TODO el texto ≥ 4,5:1 (3:1 si es grande) · tamaño de letra ≥ 14 px
 //   · lang="de" en todo el texto alemán (html lang="es") · sin desbordamiento horizontal · acción principal visible sin desplazarse
 //   · con prefers-reduced-motion: ninguna animación ni transición.
 // Uso: node tools/audit-ux.js [--capturas carpeta]   (sale con código 1 si hay hallazgos)
-import { cargarPlaywright, construirSitio, servir } from './navegador.js';
+import { cargarPlaywright, construirSitio, servir, vozSimulada } from './navegador.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -75,6 +75,7 @@ const { srv, port } = await servir('/'), base = `http://127.0.0.1:${port}/`;
 for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
   const nombreCtx = `${esquema}${reducido ? '+reduced-motion' : ''}`;
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: esquema, reducedMotion: reducido ? 'reduce' : 'no-preference', hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  await ctx.addInitScript(vozSimulada);   // T8: voz del sistema SIMULADA (con voz alemana; «#sin-aleman» y «#sin-soporte» para los casos sin voz)
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e))); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto(base); await p.waitForSelector('body[data-listo="1"]');
   const mirar = async (nombre) => {
@@ -274,6 +275,31 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
   }
   await p.waitForSelector('#sprint-media'); await mirar('sprint-orden-resumen');
   if (!soFallo) { console.log('  ✖ no se pudo provocar un fallo en el Sprint de Orden'); total++; }
+  // T8: Hablar (Piezas): lección, listo, pregunta, oír, «no me salió» (con Siguiente), resumen, modo en silencio y progreso; luego sin voz alemana y sin soporte de voz
+  const alcanzable = async (sel) => { const r = await p.evaluate((q) => { const b = document.querySelector(q), s = b.getBoundingClientRect(), e = document.elementFromPoint(s.x + s.width / 2, s.y + s.height / 2); return { ok: e === b || b.contains(e), dentro: s.bottom <= innerHeight + 1 && s.top >= 0 }; }, sel);
+    if (!r.ok || !r.dentro) { console.log(`      · [${nombreCtx}] Hablar: ${sel} no se puede tocar sin desplazarse (${JSON.stringify(r)})`); total++; } };
+  const jugarHablar = async (boton, tope = 14) => { for (let i = 0; i < tope && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'hablar-practica'; i++) { await p.click(boton); await p.waitForTimeout(15); } };
+  await p.goto(p.url()); await p.waitForSelector('#hablar-piezas'); await mirar('inicio-con-hablar');
+  await p.click('#hablar-piezas'); await p.waitForSelector('#a-practicar-hablar'); await mirar('hablar-leccion'); await p.click('#a-practicar-hablar');
+  await p.waitForSelector('#hablar-empezar'); await mirar('hablar-listo'); await p.click('#hablar-empezar'); await p.waitForSelector('#nivel-solo'); await mirar('hablar-pregunta');
+  await alcanzable('#nivel-solo'); await alcanzable('#nivel-esfuerzo'); await alcanzable('#nivel-no'); await alcanzable('#oir');
+  await p.click('#oir'); await p.waitForFunction(() => (window.__dichas || []).length === 1); await p.click('#oir-lenta'); await p.waitForFunction(() => (window.__dichas || []).length === 2);
+  { const d = await p.evaluate(() => window.__dichas); if (!(d[1][1] < d[0][1]) || /___/.test(d[0][0])) { console.log('      · Hablar: «Oír despacio» no es más lento o la frase salió con hueco: ' + JSON.stringify(d)); total++; } }
+  await p.click('#nivel-no'); await p.waitForSelector('#siguiente'); await mirar('hablar-no-me-salio'); await siguiente('hablar');
+  await p.click('#nivel-esfuerzo'); await jugarHablar('#nivel-solo');
+  await p.waitForSelector('#resultado'); await mirar('hablar-resumen');
+  await p.goto(p.url()); await p.waitForSelector('#hablar-piezas'); await p.click('#hablar-piezas'); await p.waitForSelector('#hablar-silencio'); await p.click('#hablar-silencio');
+  await p.waitForSelector('#nivel-repeti'); await mirar('hablar-silencio-pregunta'); await alcanzable('#nivel-repeti'); await alcanzable('#nivel-no'); await jugarHablar('#nivel-repeti');
+  await p.waitForSelector('#resultado'); await mirar('hablar-silencio-resumen');
+  await p.click('#inicio'); await p.waitForSelector('#progreso-btn'); await p.click('#progreso-btn'); await p.waitForSelector('#hablar-progreso'); await mirar('progreso-hablar');
+  for (const caso of ['#sin-aleman', '#sin-soporte']) {
+    await p.goto(base + caso); await p.reload(); await p.waitForSelector('#hablar-moldes'); await p.click('#hablar-moldes'); await p.waitForSelector('#hablar-empezar, #a-practicar-hablar');
+    if (await p.$('#a-practicar-hablar')) await p.click('#a-practicar-hablar');
+    await p.waitForSelector('#voz-aviso'); await mirar(`hablar-listo${caso.replace('#', '-')}`); await p.click('#hablar-empezar'); await p.waitForSelector('#nivel-solo');
+    if (!(await p.$eval('#oir', (b) => b.disabled)) || !(await p.$('#voz-aviso'))) { console.log(`      · [${nombreCtx}] Hablar ${caso}: «Oír» debería estar desactivado y con aviso visible`); total++; }
+    await mirar(`hablar-pregunta${caso.replace('#', '-')}`); await alcanzable('#nivel-solo'); await jugarHablar('#nivel-solo');
+    await p.waitForSelector('#resultado'); await mirar(`hablar-resumen${caso.replace('#', '-')}`);
+  }
   if (!moFallo || !cFallo || !moMezcla) { console.log('  ✖ no se pudo ver un fallo/mezcla en Moldes'); total++; }
   if (!oFallo || !mFallo) { console.log('  ✖ no se pudo provocar un fallo en Orden'); total++; }
   if (!sFallo) { console.log('  ✖ no se pudo provocar un fallo en el Sprint'); total++; }
