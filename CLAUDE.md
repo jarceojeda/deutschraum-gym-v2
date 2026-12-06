@@ -6,7 +6,7 @@ App de práctica de alemán (A1→B1) para **Jorge** (hispanohablante; responde 
 1. `docs/DISENO.md` — principios pedagógicos y de producto. **Es la fuente de verdad.**
 2. `docs/PLAN.md` — tareas en orden, con «Hecho cuando». Trabaja **sólo la tarea que te pidan** (por defecto, la primera sin marcar).
 3. `docs/MIGRACION.md` — qué se rescata de la app anterior y cómo.
-4. `docs/VOZ-Y-RELATO.md` — **una sola voz y una sola historia** («Un año en Leipzig»). Todo texto nuevo (lecciones, feedback, ejemplos) la sigue. Las 4 fuentes de `fuentes/` se **funden** en ese texto; nunca aparecen como bloques aparte ni con etiquetas de origen.
+4. `docs/VOZ-Y-RELATO.md` — **una sola voz y la SÍNTESIS de las 4 fuentes**: se funden en un texto coherente, nunca como bloques aparte ni con etiquetas de origen. La historia «Un año en Leipzig» y su reparto son **opcionales y discretos** (sólo si salen naturales en un ejemplo; sin línea de escena obligatoria).
 
 ## Producto en una frase
 Una PWA que entrena **automatización** (acertar rápido y sin pensar): piezas (preposición+artículo+sustantivo), moldes (marco fijo, hueco variable), orden de la oración, velocidad y voz. Los ejercicios sueltos ya estaban bien en la v1; lo nuevo es el **método** y las **explicaciones**.
