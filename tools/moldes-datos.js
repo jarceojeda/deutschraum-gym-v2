@@ -8,6 +8,7 @@
 // g = género (m f n pl). pl: `de` es el plural y `dat` el plural en Dativ (siempre con -n final).
 const N = (de, g, es, dat) => ({ clave: de.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/é/g, 'e'), de, g, es, ...(dat ? { dat } : {}) });
 
+const deEl = (np) => (np.startsWith('el ') ? 'del ' + np.slice(3) : 'de ' + np);   // «de el sofá» → «del sofá»
 const aEl = (np) => (np.startsWith('el ') ? 'al ' + np.slice(3) : 'a ' + np);   // «a el parque» → «al parque»
 
 export const DONDE = [
@@ -42,6 +43,52 @@ export const DONDE = [
       N('Fenster', 'n', 'la ventana'), N('Geländer', 'n', 'la baranda'), N('Bett', 'n', 'la cama'),
       N('Haken', 'm', 'el gancho'), N('Zaun', 'm', 'la cerca'), N('Spiegel', 'm', 'el espejo'),
       N('Balkone', 'pl', 'los balcones', 'Balkonen'),
+    ],
+  },
+  // T8b: el resto de las de dos vías (neben, hinter, vor, über, unter). «zwischen» queda fuera: su hueco lleva DOS sustantivos («zwischen dem Sofa und dem Sessel»).
+  {
+    grupo: 'donde-neben', nivel: 'A2',
+    wo: { id: 'mol-neben-wo', plantilla: 'Die Pflanze steht neben ___.', es: (np) => `La planta está al lado ${deEl(np)}.`, nota: '«steht» dice dónde está la planta: ¿wo? → Dativ.' },
+    wohin: { id: 'mol-neben-wohin', plantilla: 'Ich stelle die Pflanze neben ___.', es: (np) => `Pongo la planta al lado ${deEl(np)}.`, nota: '«stelle» la lleva a un lugar nuevo: ¿wohin? → Akkusativ.' },
+    sustantivos: [
+      N('Sofa', 'n', 'el sofá'), N('Tisch', 'm', 'la mesa'), N('Schrank', 'm', 'el armario'), N('Tür', 'f', 'la puerta'), N('Lampe', 'f', 'la lámpara'),
+      N('Fenster', 'n', 'la ventana'), N('Fernseher', 'm', 'el televisor'), N('Kommode', 'f', 'la cómoda'), N('Bett', 'n', 'la cama'), N('Stühle', 'pl', 'las sillas', 'Stühlen'),
+    ],
+  },
+  {
+    grupo: 'donde-hinter', nivel: 'A2',
+    wo: { id: 'mol-hinter-wo', plantilla: 'Der Ball liegt hinter ___.', es: (np) => `La pelota está detrás ${deEl(np)}.`, nota: '«liegt» dice dónde está la pelota: ¿wo? → Dativ.' },
+    wohin: { id: 'mol-hinter-wohin', plantilla: 'Ich werfe den Ball hinter ___.', es: (np) => `Tiro la pelota detrás ${deEl(np)}.`, nota: '«werfe» la manda a un lugar nuevo: ¿wohin? → Akkusativ.' },
+    sustantivos: [
+      N('Haus', 'n', 'la casa'), N('Schrank', 'm', 'el armario'), N('Tür', 'f', 'la puerta'), N('Baum', 'm', 'el árbol'), N('Garage', 'f', 'el garaje'),
+      N('Sofa', 'n', 'el sofá'), N('Vorhang', 'm', 'la cortina'), N('Mauer', 'f', 'el muro'), N('Auto', 'n', 'el auto'), N('Büsche', 'pl', 'los arbustos', 'Büschen'),
+    ],
+  },
+  {
+    grupo: 'donde-vor', nivel: 'A2',
+    wo: { id: 'mol-vor-wo', plantilla: 'Das Fahrrad steht vor ___.', es: (np) => `La bicicleta está delante ${deEl(np)}.`, nota: '«steht» dice dónde está la bicicleta: ¿wo? → Dativ.' },
+    wohin: { id: 'mol-vor-wohin', plantilla: 'Ich stelle das Fahrrad vor ___.', es: (np) => `Pongo la bicicleta delante ${deEl(np)}.`, nota: '«stelle» la lleva a un lugar nuevo: ¿wohin? → Akkusativ.' },
+    sustantivos: [
+      N('Haus', 'n', 'la casa'), N('Tür', 'f', 'la puerta'), N('Bahnhof', 'm', 'la estación'), N('Garage', 'f', 'el garaje'), N('Supermarkt', 'm', 'el supermercado'),
+      N('Schule', 'f', 'el colegio'), N('Kino', 'n', 'el cine'), N('Hotel', 'n', 'el hotel'), N('Museum', 'n', 'el museo'), N('Geschäfte', 'pl', 'las tiendas', 'Geschäften'),
+    ],
+  },
+  {
+    grupo: 'donde-ueber', nivel: 'A2',
+    wo: { id: 'mol-ueber-wo', plantilla: 'Die Lampe hängt über ___.', es: (np) => `La lámpara cuelga sobre ${np}.`, nota: '«hängt» dice dónde está la lámpara: ¿wo? → Dativ.' },
+    wohin: { id: 'mol-ueber-wohin', plantilla: 'Ich hänge die Lampe über ___.', es: (np) => `Cuelgo la lámpara sobre ${np}.`, nota: '«hänge» la lleva a un lugar nuevo: ¿wohin? → Akkusativ.' },
+    sustantivos: [
+      N('Tisch', 'm', 'la mesa'), N('Bett', 'n', 'la cama'), N('Sofa', 'n', 'el sofá'), N('Tür', 'f', 'la puerta'), N('Waschbecken', 'n', 'el lavamanos'),
+      N('Kommode', 'f', 'la cómoda'), N('Spiegel', 'm', 'el espejo'), N('Schreibtisch', 'm', 'el escritorio'), N('Treppe', 'f', 'la escalera'), N('Tische', 'pl', 'las mesas', 'Tischen'),
+    ],
+  },
+  {
+    grupo: 'donde-unter', nivel: 'A2',
+    wo: { id: 'mol-unter-wo', plantilla: 'Der Schuh liegt unter ___.', es: (np) => `El zapato está debajo ${deEl(np)}.`, nota: '«liegt» dice dónde está el zapato: ¿wo? → Dativ.' },
+    wohin: { id: 'mol-unter-wohin', plantilla: 'Ich schiebe den Schuh unter ___.', es: (np) => `Empujo el zapato debajo ${deEl(np)}.`, nota: '«schiebe» lo lleva a un lugar nuevo: ¿wohin? → Akkusativ.' },
+    sustantivos: [
+      N('Bett', 'n', 'la cama'), N('Tisch', 'm', 'la mesa'), N('Sofa', 'n', 'el sofá'), N('Schrank', 'm', 'el armario'), N('Stuhl', 'm', 'la silla'),
+      N('Kommode', 'f', 'la cómoda'), N('Heizung', 'f', 'la calefacción'), N('Treppe', 'f', 'la escalera'), N('Auto', 'n', 'el auto'), N('Schränke', 'pl', 'los armarios', 'Schränken'),
     ],
   },
 ];
@@ -156,7 +203,7 @@ export const DECISION_CONECTORES = {
 
 export const LECCION_DONDE = {
   id: 'lec-moldes-donde', tema: 'moldes-donde',
-  texto: 'Con «in», «auf» y «an» el verbo te dice el caso: si cuenta dónde está algo (¿wo?), va Dativ; si lo lleva a un lugar nuevo (¿wohin?), va Akkusativ. El molde no cambia: sólo el hueco. Cambian el masculino («den/dem»), el neutro («das/dem») y el femenino («die/der»).',
+  texto: 'Con las de dos vías («in», «auf», «an», «vor», «über»…) el verbo te dice el caso: si cuenta dónde está algo (¿wo?), va Dativ; si lo lleva a un lugar nuevo (¿wohin?), va Akkusativ. El molde no cambia: sólo el hueco. Cambian el masculino («den/dem»), el neutro («das/dem») y el femenino («die/der»).',
   ejemplos: [
     { de: 'Ich bin in der Küche.', es: 'Estoy en la cocina (¿wo? → Dativ).' },
     { de: 'Ich gehe in die Küche.', es: 'Voy a la cocina (¿wohin? → Akkusativ).' },

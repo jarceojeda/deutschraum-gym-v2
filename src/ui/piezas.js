@@ -16,15 +16,17 @@ import { crearGenero } from './genero.js';
 import { crearPasado } from './pasado.js';
 import { crearMazoUI } from './mazo.js';
 import { crearHablar } from './hablar.js';
+import { crearCaso } from './caso.js';
 import { vozDelNavegador } from '../hablar/voz.js';
 import { crearMazo } from '../mazo/mazo.js';
 import { mensajeResultado } from '../piezas/formato.js';
+import { recomendar, temaDePantalla } from '../inicio/recomendar.js';
 
 export const TAM_SERIE = 10;
 const CLAVE_MOTOR = 'dg.piezas';
-const CLAVE_LECCION = 'piezas:leccion-vista';
+const CLAVE_LECCION = 'piezas:leccion-vista', CLAVE_RECIENTES = 'inicio:recientes';
 
-export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.now(), semilla, historial = true, descargar, recargar, cargarOrden, cargarMoldes, cargarVerbos, cargarGenero, cargarPasado, cargarHablar, voz }) {
+export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.now(), semilla, historial = true, descargar, recargar, cargarOrden, cargarMoldes, cargarVerbos, cargarGenero, cargarPasado, cargarHablar, cargarCaso, voz }) {
   const doc = raiz.ownerDocument, win = doc.defaultView, h = crearH(doc);
   const storage = await crearAlmacenMotor(almacen);
   const motor = createEngine({
@@ -35,6 +37,8 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
   const porId = new Map(datos.ejercicios.map((e) => [e.id, e]));
   const ctx = { feedback: datos.feedback, decision: datos.decision, usos: datos.usos };
   let sesion = null, modo = 'practica', racha = 0, esperando = false, leccionVista = !!(await almacen.get(CLAVE_LECCION));
+  let recientes = {}; try { recientes = JSON.parse((await almacen.get(CLAVE_RECIENTES)) || '{}') || {}; } catch { recientes = {}; }
+  const abiertos = new Set();   // grupos del inicio que están abiertos (se recuerdan mientras la app está abierta)
   const api = { motor, pantalla: 'inicio' };
   const alMostrarFns = [];   // otros modos (Orden) se enteran de que se cambió de pantalla para cerrar su sesión
 
@@ -43,6 +47,7 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
     if (sesion && nombre !== 'practica' && nombre !== 'sprint') { sesion.finish(); sesion = null; }
     alMostrarFns.forEach((f) => f(nombre));
     api.pantalla = nombre;
+    const tema = temaDePantalla(nombre); if (tema) { recientes[tema] = ahora(); almacen.set(CLAVE_RECIENTES, JSON.stringify(recientes)).catch(() => { /* la sugerencia sólo es una ayuda */ }); }
     if (historial && empujar && nombre !== 'inicio') win.history.pushState({ p: nombre }, '');
     raiz.replaceChildren(); raiz.dataset.pantalla = nombre; fn();
     const t = raiz.querySelector('h1, [data-foco]'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); }
@@ -55,20 +60,53 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
   const resumenMazo = () => { const r = mazo.resumen(); return r.total ? `${r.total} ${r.total === 1 ? 'tarjeta' : 'tarjetas'}, ${r.paraRepasar} para repasar ahora.` : 'Aún está vacío: lo que falles aparecerá aquí solo.'; };
 
   // ---------- inicio ----------
+  // Un grupo plegable del inicio (<details>): el título es un botón de ≥ 48 px; abierto se recuerda mientras la app está abierta.
+  const grupo = (id, titulo, detalle, ...hijos) => {
+    const d = h('details', { class: 'grupo', id: `g-${id}`, open: abiertos.has(id) || !!win.__gruposAbiertos }, h('summary', {}, h('span', { class: 'grupo-titulo' }, titulo), h('span', { class: 'grupo-detalle' }, detalle)), h('div', { class: 'grupo-cuerpo' }, hijos));
+    d.addEventListener('toggle', () => { if (d.open) abiertos.add(id); else abiertos.delete(id); });
+    return d;
+  };
+  const irA = {
+    mazo: () => mazoUI.abrir(), piezas: () => (leccionVista ? practica() : leccion({ primera: true })), orden: () => orden.abrir('clasificar'), caso: () => caso.abrir('mezcla'),
+    moldes: () => moldes.abrir('donde'), pasado: () => pasado.abrir('serie'), genero: () => genero.abrir('terminaciones'), hablar: () => hablar.abrir('piezas'),
+  };
+  function sugerencia() {
+    const r = recomendar({ mazo: mazo.resumen(), recientes });
+    return h('section', { class: 'tarjeta sugerencia', 'aria-labelledby': 't-sugerencia' },
+      h('h2', { id: 't-sugerencia' }, 'Siguiente recomendado'),
+      h('p', { class: 'sug-titulo', id: 'sugerencia-titulo' }, r.titulo),
+      h('p', { class: 'dato', id: 'sugerencia-detalle' }, r.detalle),
+      boton('Empezar', () => irA[r.tema](), 'primario', { id: 'siguiente-recomendado', 'data-tema': r.tema }));
+  }
   function inicio({ empujar = true } = {}) {
     mostrar('inicio', () => {
       const st = motor.state().stats;
       raiz.append(
         h('header', { class: 'marca-app' }, h('span', { class: 'logo', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), h('div', {}, h('h1', {}, 'Deutschraum Gym'), h('p', { class: 'lema' }, 'Alemán que te sale solo'))),
+        sugerencia(),
+        grupo('preps', 'Preposiciones y casos', 'Piezas · Caso (Dativ / Akkusativ)',
         h('section', { class: 'tarjeta tema piezas', 'aria-labelledby': 't-piezas' },
           h('h2', { id: 't-piezas' }, icono(h, 'piezas'), 'Piezas · Preposiciones'),
           h('p', {}, 'Elige la pieza que cabe en el hueco: ', h('span', { lang: 'de', class: 'de' }, 'mit dem Bus'), ', ', h('span', { lang: 'de', class: 'de' }, 'zum Arzt'), ', ', h('span', { lang: 'de', class: 'de' }, 'ins Kino'), '…'),
           h('p', { class: 'dato', id: 'progreso', role: 'status' }, st.answered ? `Llevas ${st.answered} respuestas, ${st.correct} acertadas.` : 'Aún no has practicado. Una serie dura 2–3 minutos.'),
           boton(leccionVista ? `Practicar ${TAM_SERIE} piezas` : 'Empezar (primero, la lección de 30 s)', () => (leccionVista ? practica() : leccion({ primera: true })), 'primario', { id: 'practicar' }),
-          boton('Hablar: oír y decir en voz alta', () => hablar.abrir('piezas'), 'secundario', { id: 'hablar-piezas' }),
           boton('Ver la lección (30 s)', () => leccion({ primera: false }), 'secundario', { id: 'ver-leccion' }),
-          h('p', { id: 'hablar-estado-piezas', class: 'dato', role: 'status' }),
         ),
+        h('section', { class: 'tarjeta tema verbos caso', 'aria-labelledby': 't-verbos' },
+          h('h2', { id: 't-verbos' }, icono(h, 'moldes'), 'Caso · Dativ o Akkusativ'),
+          h('p', {}, '¿Wem? → Dativ. ¿Wen? / ¿Was? → Akkusativ. Verbos y preposiciones con lista cerrada: ', h('span', { lang: 'de', class: 'de' }, 'helfen + mir'), ', ', h('span', { lang: 'de', class: 'de' }, 'mit + dem'), ', ', h('span', { lang: 'de', class: 'de' }, 'für + den'), '.'),
+          boton('Verbos: Dativ o Akkusativ', () => verbos.abrir(), 'primario', { id: 'verbos-dativ' }),
+          boton('Preposiciones con Dativ', () => caso.abrir('dativ'), 'primario', { id: 'caso-dativ' }),
+          boton('Preposiciones con Akkusativ', () => caso.abrir('akkusativ'), 'primario', { id: 'caso-akkusativ' }),
+          boton('Dativ y Akkusativ mezclados', () => caso.abrir('mezcla'), 'primario', { id: 'caso-mezcla' }),
+          boton('Dos vías: ¿hay movimiento? (in · an · auf)', () => moldes.abrir('donde'), 'primario', { id: 'caso-dos-vias' }),
+          boton('Lección: verbos (30 s)', () => verbos.abrir({ soloLeccion: true }), 'secundario', { id: 'verbos-leccion-btn' }),
+          boton('Lección: preposiciones (30 s)', () => caso.abrir('dativ', { soloLeccion: true }), 'secundario', { id: 'caso-leccion-btn' }),
+          h('p', { id: 'verbos-estado', class: 'dato', role: 'status' }),
+          h('p', { id: 'caso-estado', class: 'dato', role: 'status' }),
+        ),
+        ),
+        grupo('orden', 'Orden de la oración', 'Verbo 2.º o al final',
         h('section', { class: 'tarjeta tema orden', 'aria-labelledby': 't-orden' },
           h('h2', { id: 't-orden' }, icono(h, 'orden'), 'Orden de la oración'),
           h('p', {}, '¿El verbo va 2.º o al final? ', h('span', { lang: 'de', class: 'de' }, 'Heute fahre ich…'), ' / ', h('span', { lang: 'de', class: 'de' }, 'weil ich müde bin'), '.'),
@@ -78,24 +116,19 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
           boton('Ver la lección (30 s)', () => orden.abrir('clasificar', { soloLeccion: true }), 'secundario', { id: 'orden-leccion' }),
           h('p', { id: 'orden-estado', class: 'dato', role: 'status' }),
         ),
+        ),
+        grupo('moldes', 'Moldes', 'Un marco fijo, un hueco',
         h('section', { class: 'tarjeta tema moldes', 'aria-labelledby': 't-moldes' },
           h('h2', { id: 't-moldes' }, icono(h, 'moldes'), 'Moldes · el marco no cambia'),
           h('p', {}, 'Un marco fijo y un hueco que varía: ', h('span', { lang: 'de', class: 'de' }, 'Ich gehe in ___'), ', ', h('span', { lang: 'de', class: 'de' }, 'weil ___'), '. Primero series del mismo marco, luego mezclados.'),
           boton('Dónde y adónde (in · auf · an)', () => moldes.abrir('donde'), 'primario', { id: 'moldes-donde' }),
           boton('weil · denn · deshalb', () => moldes.abrir('conectores'), 'primario', { id: 'moldes-conectores' }),
-          boton('Hablar: oír y decir en voz alta', () => hablar.abrir('moldes'), 'secundario', { id: 'hablar-moldes' }),
           boton('Lección: dónde y adónde (30 s)', () => moldes.abrir('donde', { soloLeccion: true }), 'secundario', { id: 'moldes-leccion-donde' }),
           boton('Lección: weil · denn · deshalb (30 s)', () => moldes.abrir('conectores', { soloLeccion: true }), 'secundario', { id: 'moldes-leccion-conectores' }),
           h('p', { id: 'moldes-estado', class: 'dato', role: 'status' }),
-          h('p', { id: 'hablar-estado-moldes', class: 'dato', role: 'status' }),
         ),
-        h('section', { class: 'tarjeta tema verbos', 'aria-labelledby': 't-verbos' },
-          h('h2', { id: 't-verbos' }, icono(h, 'moldes'), 'Verbos con Dativ'),
-          h('p', {}, 'Lista cerrada: ', h('span', { lang: 'de', class: 'de' }, 'helfen, danken, gefallen, gehören…'), ' ¿Wem? → Dativ. El resto, Akkusativ.'),
-          boton('Practicar verbos con Dativ', () => verbos.abrir(), 'primario', { id: 'verbos-dativ' }),
-          boton('Ver la lección (30 s)', () => verbos.abrir({ soloLeccion: true }), 'secundario', { id: 'verbos-leccion-btn' }),
-          h('p', { id: 'verbos-estado', class: 'dato', role: 'status' }),
         ),
+        grupo('genero', 'Género', 'der, die, das',
         h('section', { class: 'tarjeta tema genero', 'aria-labelledby': 't-genero' },
           h('h2', { id: 't-genero' }, icono(h, 'genero'), 'Género · der, die, das'),
           h('p', {}, 'El género se lee en el final: ', h('span', { lang: 'de', class: 'de' }, '-ung → die'), ', ', h('span', { lang: 'de', class: 'de' }, '-chen → das'), ', ', h('span', { lang: 'de', class: 'de' }, '-ismus → der'), '.'),
@@ -105,6 +138,8 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
           boton('Lista de terminaciones', () => genero.abrir('terminaciones', { lista: true }), 'secundario', { id: 'genero-lista-btn' }),
           h('p', { id: 'genero-estado', class: 'dato', role: 'status' }),
         ),
+        ),
+        grupo('pasado', 'Pasado', 'Perfekt para hablar',
         h('section', { class: 'tarjeta tema pasado', 'aria-labelledby': 't-pasado' },
           h('h2', { id: 't-pasado' }, icono(h, 'pasado'), 'Pasado · Perfekt para hablar'),
           h('p', {}, 'Al hablar, el pasado es habe/bin + participio: ', h('span', { lang: 'de', class: 'de' }, 'ich habe gekauft'), ', ', h('span', { lang: 'de', class: 'de' }, 'ich bin gefahren'), '. Y no hay gerundio: ', h('span', { lang: 'de', class: 'de' }, 'ich arbeite gerade'), '.'),
@@ -112,11 +147,22 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
           boton('Conjugar un verbo completo', () => pasado.abrir('conjugar'), 'primario', { id: 'pasado-conjugar' }),
           boton('Moldes: habe/bin … participio', () => moldes.abrir('pasado'), 'primario', { id: 'moldes-pasado' }),
           boton('Sprint de Pasado (20)', () => pasado.abrir('sprint'), 'primario', { id: 'sprint-pasado' }),
-          boton('Hablar: oír y decir en voz alta', () => hablar.abrir('pasado'), 'secundario', { id: 'hablar-pasado' }),
           boton('Ver la lección (30 s)', () => pasado.abrir('serie', { soloLeccion: true }), 'secundario', { id: 'pasado-leccion-btn' }),
           boton('Lección de moldes (30 s)', () => moldes.abrir('pasado', { soloLeccion: true }), 'secundario', { id: 'moldes-leccion-pasado' }),
           h('p', { id: 'pasado-estado', class: 'dato', role: 'status' }),
+        ),
+        ),
+        grupo('hablar', 'Hablar', 'Oír la frase y decirla en voz alta',
+        h('section', { class: 'tarjeta tema hablar', 'aria-labelledby': 't-hablar' },
+          h('h2', { id: 't-hablar' }, icono(h, 'hablar'), 'Hablar · oír y decir'),
+          h('p', {}, 'Escucha el modelo, dilo en voz alta y dile a la app cómo te salió. No graba tu voz.'),
+          boton('Hablar con piezas', () => hablar.abrir('piezas'), 'primario', { id: 'hablar-piezas' }),
+          boton('Hablar con moldes', () => hablar.abrir('moldes'), 'primario', { id: 'hablar-moldes' }),
+          boton('Hablar con pasado', () => hablar.abrir('pasado'), 'primario', { id: 'hablar-pasado' }),
+          h('p', { id: 'hablar-estado-piezas', class: 'dato', role: 'status' }),
+          h('p', { id: 'hablar-estado-moldes', class: 'dato', role: 'status' }),
           h('p', { id: 'hablar-estado-pasado', class: 'dato', role: 'status' }),
+        ),
         ),
         h('section', { class: 'tarjeta tema mazo', 'aria-labelledby': 't-mazo' },
           h('h2', { id: 't-mazo' }, icono(h, 'mazo'), 'Mi mazo personal'),
@@ -273,6 +319,7 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
   Object.defineProperty(app, 'pantalla', { get: () => api.pantalla, set: (v) => { api.pantalla = v; } });
   app.cargarOrden = cargarOrden || (() => Promise.reject(new Error('sin cargador de orden'))); app.cargarMoldes = cargarMoldes || (() => Promise.reject(new Error('sin cargador de moldes'))); app.cargarVerbos = cargarVerbos || (() => Promise.reject(new Error('sin cargador de verbos'))); app.semilla = semilla; app.alMostrar = (f) => alMostrarFns.push(f);
   app.cargarPasado = cargarPasado || (() => Promise.reject(new Error('sin cargador de pasado')));
+  app.cargarCaso = cargarCaso || (() => Promise.reject(new Error('sin cargador de caso')));
   app.cargarHablar = cargarHablar || (() => Promise.reject(new Error('sin cargador de hablar')));
   app.voz = voz || vozDelNavegador(win);   // la voz del sistema (en las pruebas se inyecta una simulada)
   app.cargarGenero = cargarGenero || (() => Promise.reject(new Error('sin cargador de género')));
@@ -280,8 +327,9 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
   const sprint = crearSprint(app), progreso = crearProgreso(app), orden = crearOrden(app), moldes = crearMoldes(app), verbos = crearVerbos(app), genero = crearGenero(app), pasado = crearPasado(app); app.orden = orden; app.moldes = moldes; app.verbos = verbos; app.genero = genero; app.pasado = pasado;
   const mazoUI = crearMazoUI(app); app.mazoUI = mazoUI;
   const hablar = crearHablar(app); app.hablar = hablar;
+  const caso = crearCaso(app); app.caso = caso;
 
   Object.defineProperty(api, 'ultimoOrden', { get: () => app.ultimoOrden }); Object.defineProperty(api, 'ultimoMolde', { get: () => app.ultimoMolde });
   inicio({ empujar: false });
-  return Object.assign(api, { inicio, leccion, practica, empezarSprint, storage, orden, moldes, verbos, genero, pasado, mazo, mazoUI, hablar });
+  return Object.assign(api, { inicio, leccion, practica, empezarSprint, storage, orden, moldes, verbos, genero, pasado, mazo, mazoUI, hablar, caso });
 }

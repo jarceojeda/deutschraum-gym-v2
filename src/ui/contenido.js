@@ -63,3 +63,10 @@ export async function cargarHablar({ cargar, base = 'content/hablar/' } = {}) {
   const leccion = await pedir(`${base}leccion.json`);
   return { leccion: leccion.items };
 }
+
+// Caso (T8b): sólo la minilección de las listas cerradas; las piezas son las de Piezas (no se duplican).
+export async function cargarCaso({ cargar, base = 'content/caso/' } = {}) {
+  const pedir = cargar || (async (ruta) => { const r = await fetch(new URL(ruta, document.baseURI)); if (!r.ok) throw new Error(`${ruta}: ${r.status}`); return r.json(); });
+  const leccion = await pedir(`${base}leccion.json`);
+  return { leccion: leccion.items };
+}

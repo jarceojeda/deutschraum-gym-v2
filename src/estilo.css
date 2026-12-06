@@ -222,3 +222,17 @@ button.opcion.nivel-no { background: var(--mal-fondo); color: var(--mal-texto); 
 .voz-botones .icono { background: transparent; color: currentColor; width: 1.5rem; height: 1.5rem; }
 .voz-botones .icono svg { width: 1.25rem; height: 1.25rem; }
 .voz-botones button { text-align: center; }
+
+/* T8c: inicio ordenado — «Siguiente recomendado» arriba y temas en grupos plegables (≥ 48 px, sin depender del color). */
+.tarjeta.sugerencia { border: 2px solid var(--acento); }
+.sug-titulo { margin: 0; font-size: 1.25rem; font-weight: 700; }
+details.grupo { background: var(--superficie); border: 1px solid var(--borde-suave); border-radius: var(--radio); box-shadow: var(--sombra); }
+details.grupo > summary { min-height: 56px; padding: .6rem 1rem; display: flex; flex-direction: column; justify-content: center; cursor: pointer; list-style: none; position: relative; padding-right: 3rem; }
+details.grupo > summary::-webkit-details-marker { display: none; }
+details.grupo > summary::after { content: '▾'; position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); font-size: 1.25rem; }
+details.grupo[open] > summary::after { content: '▴'; }
+.grupo-titulo { font-weight: 700; font-size: 1.125rem; }
+.grupo-detalle { font-size: .9375rem; color: var(--suave); }
+details.grupo > .grupo-cuerpo { display: flex; flex-direction: column; gap: 1rem; padding: 0 .75rem .75rem; }
+details.grupo > summary:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.tarjeta.tema.hablar { --tema: var(--t-moldes); }

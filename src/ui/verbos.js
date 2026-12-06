@@ -1,4 +1,4 @@
-// Modo «Verbos con Dativ» (T5a): lista cerrada de ~15 verbos; la pieza empieza por el VERBO («helfe meinem Bruder»).
+// Modo «Verbos: Dativ o Akkusativ» (T5a, ampliado en T8b): 15 verbos con Dativ (lista cerrada) mezclados con 15 muy frecuentes con Akkusativ; la pieza empieza por el VERBO («helfe meinem Bruder» / «besuche meinen Bruder»).
 // Pantallas: verbos-leccion (la 1.ª vez, reabrible) → verbos-practica (series de 10) → verbos-resumen. Motor aparte: dg.verbos-dativ.
 // Nota técnica: es una copia reducida de moldes.js (sin marcos); unificar con Piezas queda como deuda anotada en docs/ESTADO.md.
 import { createEngine, rng as Rng } from '../engine/index.js';
@@ -37,7 +37,7 @@ export function crearVerbos(app) {
     const L = datos.leccion;
     mostrar('verbos-leccion', () => {
       raiz.append(
-        h('header', { class: 'cabecera' }, boton('← Volver', () => app.inicio(), 'enlace', { 'aria-label': 'Volver al inicio' }), h('h1', {}, 'Verbos con Dativ')),
+        h('header', { class: 'cabecera' }, boton('← Volver', () => app.inicio(), 'enlace', { 'aria-label': 'Volver al inicio' }), h('h1', {}, 'Verbos: Dativ o Akkusativ')),
         h('article', { class: 'leccion' },
           h('p', {}, conAleman(h, L.texto)),
           h('ul', { class: 'ejemplos' }, L.ejemplos.map((e) => h('li', {}, h('span', { lang: 'de', class: 'de' }, e.de), ' — ', h('span', { class: 'es' }, e.es)))),
@@ -62,7 +62,7 @@ export function crearVerbos(app) {
     if (sesion.done()) { resumen(); return; }
     const v = sesion.view(), it = porId.get(v.id), total = sesion.length(), pos = sesion.position() + 1, fraccion = pos / total;
     esperando = true; raiz.replaceChildren();
-    const etiqueta = `Verbos con Dativ · ${pos} / ${total}`;
+    const etiqueta = `Verbos · ${pos} / ${total}`;
     const [pre, post] = v.prompt.split('___');
     const hueco = h('span', { class: 'hueco', role: 'img', 'aria-label': 'hueco' }, '___');
     const panel = h('div', { class: 'panel', 'aria-live': 'polite', 'data-foco': '' });
@@ -74,7 +74,7 @@ export function crearVerbos(app) {
       h('div', { class: 'avance-barra', role: 'progressbar', 'aria-label': 'Avance de la práctica', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(fraccion * 100), 'aria-valuetext': etiqueta }, h('span', { style: `width:${Math.round(fraccion * 100)}%` })),
       h('div', { class: 'cuerpo' },
         h('div', { class: 'frase-tarjeta' },
-          h('p', { class: 'dato rotulo', id: 'verbo-rotulo' }, '¿Wem? Mira el verbo antes de elegir'),
+          h('p', { class: 'dato rotulo', id: 'verbo-rotulo' }, '¿Wem? → Dativ · ¿Wen? / ¿Was? → Akkusativ'),
           h('p', { class: 'frase', lang: 'de' }, pre, h('span', { class: 'junto' }, hueco, post.match(/^[.,!?;:]*/)[0]), post.replace(/^[.,!?;:]*/, '')),
           h('p', { class: 'traduccion', lang: 'es' }, v.translation),
           v.hint ? h('p', { class: 'dato' }, v.hint) : null),
@@ -126,6 +126,6 @@ export function crearVerbos(app) {
     const t = raiz.querySelector('h1'); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true });
   }
 
-  async function progreso() { await preparar(); return { id: 'verbos', nombre: 'Verbos con Dativ', fastMs: FAST_MS, ...motorDe().latencia(datos.ejercicios.map((e) => e.id)) }; }
+  async function progreso() { await preparar(); return { id: 'verbos', nombre: 'Verbos: Dativ o Akkusativ', fastMs: FAST_MS, ...motorDe().latencia(datos.ejercicios.map((e) => e.id)) }; }
   return { abrir, motorDe, progreso, get listo() { return !!datos; } };
 }

@@ -1,5 +1,8 @@
 {"kind":"feedback","version":1,"tema":"verbos-dativ","origen":"v2:original","items":[
 {"id":"fb-ver-caso","tipo":"caso","parametros":["elegida","lema","pregunta","correcta"],"plantilla":"Elegiste «{elegida}», que lleva Akkusativ; «{lema}» es de los verbos con Dativ.\n{pregunta}\nCorrecto: «{correcta}»."},
 {"id":"fb-ver-verbo","tipo":"verbo","parametros":["elegida","verbo_elegido","lema","pregunta","correcta"],"plantilla":"Elegiste «{elegida}», pero «{verbo_elegido}» lleva Akkusativ y aquí la persona va en Dativ: hace falta «{lema}», de la lista.\n{pregunta}\nCorrecto: «{correcta}»."},
-{"id":"fb-ver-forma","tipo":"forma","parametros":["elegida","lema","dat","pregunta","correcta"],"plantilla":"«{elegida}» no es la forma de Dativ: con «{lema}» la persona va en Dativ y eso es «{dat}».\n{pregunta}\nCorrecto: «{correcta}»."}
+{"id":"fb-ver-forma","tipo":"forma","parametros":["elegida","lema","dat","pregunta","correcta"],"plantilla":"«{elegida}» no es la forma de Dativ: con «{lema}» la persona va en Dativ y eso es «{dat}».\n{pregunta}\nCorrecto: «{correcta}»."},
+{"id":"fb-ver-akk-caso","tipo":"caso","parametros":["elegida","lema","pregunta","correcta"],"plantilla":"Elegiste «{elegida}», que lleva Dativ; «{lema}» no está en la lista de Dativ, así que lleva Akkusativ.\n{pregunta}\nCorrecto: «{correcta}»."},
+{"id":"fb-ver-akk-verbo","tipo":"verbo","parametros":["elegida","verbo_elegido","lema","pregunta","correcta"],"plantilla":"Elegiste «{elegida}», pero «{verbo_elegido}» es un verbo con Dativ y aquí la persona va en Akkusativ: hace falta «{lema}».\n{pregunta}\nCorrecto: «{correcta}»."},
+{"id":"fb-ver-akk-forma","tipo":"forma","parametros":["elegida","lema","objeto","pregunta","correcta"],"plantilla":"«{elegida}» no es la forma de Akkusativ: con «{lema}» la persona o la cosa va en Akkusativ y eso es «{objeto}».\n{pregunta}\nCorrecto: «{correcta}»."}
 ]}

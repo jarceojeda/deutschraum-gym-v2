@@ -39,7 +39,7 @@ test('TODA opción equivocada de TODO ejercicio produce un feedback de ≤ 3 lí
     const { tipo } = diagnosticar(e, o); assert.ok(tipo in PASO_DECISIVO, tipo);
     assert.ok(t.includes(e.meta.uso === 'donde' ? ctxDe(e).decision.pasos[PASO_DECISIVO[tipo]] : e.meta.pregunta), e.id);
   }
-  assert.equal(n, 240);
+  assert.equal(n, 440);
 });
 
 test('una opción desconocida no inventa feedback', () => { assert.throws(() => textoFeedback(el('mol-in-wo-park'), 'zzz', ctxDe(el('mol-in-wo-park'))), /desconocida/); });

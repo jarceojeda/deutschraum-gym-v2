@@ -146,7 +146,7 @@ test('ningún texto alemán queda sin lang="de" y nunca se ve «null» ni un hue
 test('«Mi progreso» incluye Moldes: «sin datos» al principio y tiempos reales después de practicar', async () => {
   const { raiz } = await arrancar();
   clic(raiz, '#progreso-btn'); await espera(40);
-  assert.ok(q(raiz, '#moldes-progreso')); assert.ok(/sin datos aún · 0 de 60/.test(q(raiz, '[data-modo-moldes="donde"]').textContent));
+  assert.ok(q(raiz, '#moldes-progreso')); assert.ok(/sin datos aún · 0 de 160/.test(q(raiz, '[data-modo-moldes="donde"]').textContent));
   clic(raiz, '#inicio'); await abrir(raiz, '#moldes-donde'); clic(raiz, '#a-practicar-moldes'); await jugarRuta(raiz);
   clic(raiz, '#inicio'); clic(raiz, '#progreso-btn'); await espera(40);
   assert.ok(!/sin datos aún/.test(q(raiz, '[data-modo-moldes="donde"]').textContent)); assert.ok(/sin datos aún/.test(q(raiz, '[data-modo-moldes="conectores"]').textContent));
