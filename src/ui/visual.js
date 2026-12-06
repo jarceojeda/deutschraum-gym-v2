@@ -10,6 +10,8 @@ const ICONOS = {
   progreso: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
   genero: '<rect x="2.5" y="3" width="7" height="7" rx="1"/><circle cx="17" cy="6.5" r="3.5"/><path d="M12 21l4.5-8 4.5 8z"/>',
   pasado: '<path d="M3 12a9 9 0 109-9"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/>',
+  oir: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>',
+  hablar: '<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
   mazo: '<rect x="6" y="3" width="14" height="14" rx="2"/><path d="M3 8v11a2 2 0 002 2h11"/><path d="M10 8h6M10 12h4"/>',
 };
 export function icono(h, nombre) {

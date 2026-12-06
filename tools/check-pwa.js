@@ -1,7 +1,7 @@
 // Comprobación REAL de la PWA en Chromium: sirve _site/ por http en localhost (en la raíz y en una subruta, como GitHub Pages),
 // registra el service worker, verifica caché, instalabilidad y que la app arranca y conserva el progreso SIN RED.
 // Uso: node tools/check-pwa.js   (usa Playwright ya instalado; no es dependencia del proyecto)
-import { cargarPlaywright, construirSitio, servir } from './navegador.js';
+import { cargarPlaywright, construirSitio, servir, vozSimulada } from './navegador.js';
 
 const { chromium } = cargarPlaywright();
 construirSitio();
@@ -13,6 +13,7 @@ for (const prefijo of ['/', '/deutschraum-gym-v2/']) {
   console.log('\n== servido en ' + prefijo);
   const { srv, port } = await servir(prefijo), base = `http://127.0.0.1:${port}${prefijo}`;
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow' });
+  await ctx.addInitScript(vozSimulada);   // T8: voz del sistema simulada (con voz alemana; «#sin-aleman» y «#sin-soporte» sin ella)
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.goto(base); await p.waitForSelector('body[data-sw]');
   ok(await p.textContent('h1') === 'Deutschraum Gym', 'muestra el inicio de la app');
@@ -141,6 +142,31 @@ for (const prefijo of ['/', '/deutschraum-gym-v2/']) {
   ok(await p.evaluate(() => !Object.keys(localStorage).some(k => /pasado|dg\./i.test(k))), 'nada del progreso de Pasado va a localStorage');
   await p.goto(base); await p.waitForSelector('#abrir-mazo'); await p.click('#abrir-mazo'); await p.waitForSelector('#lista-mazo');
   ok(await p.$$eval('#lista-mazo li', l => l.some(x => /Pasado/.test(x.textContent))), 'SIN RED: lo que falló en Pasado está en «Mi mazo»');
+  // T8: Hablar SIN RED: la lección y el código están en el precache; Piezas, Moldes y Pasado se juegan con la voz simulada; el registro y lo fallado quedan en IndexedDB;
+  // y sin voz alemana / sin soporte de voz la serie se hace igual (con aviso). Nada de esto toca localStorage.
+  ok(cache.urls.some(u => u.endsWith('/content/hablar/leccion.json')) && ['voz', 'ruta', 'registro'].every(f => cache.urls.some(u => u.endsWith(`/src/hablar/${f}.js`))) && cache.urls.some(u => u.endsWith('/src/ui/hablar.js')), 'Hablar (lección y código) está en el precache');
+  const serieHablar = async (nivel, tope = 14) => { for (let i = 0; i < tope && !(await p.$('#resultado')); i++) { await p.waitForSelector('#nivel-solo, #nivel-repeti, #resultado'); if (await p.$('#resultado')) break; await p.click(i === 1 && nivel === '#nivel-solo' ? '#nivel-no' : nivel); if (await p.$('#siguiente')) await p.click('#siguiente'); } await p.waitForSelector('#resultado'); };
+  for (const [id, nombre] of [['#hablar-piezas', 'Piezas'], ['#hablar-moldes', 'Moldes'], ['#hablar-pasado', 'Pasado']]) {
+    await p.goto(base); await p.waitForSelector('body[data-listo="1"]'); await p.click(id);
+    await p.waitForSelector('#a-practicar-hablar, #hablar-empezar'); if (await p.$('#a-practicar-hablar')) await p.click('#a-practicar-hablar');
+    await p.click('#hablar-empezar'); await p.waitForSelector('#oir'); await p.click('#oir'); await p.waitForFunction(() => (window.__dichas || []).length >= 1);
+    ok(!(await p.evaluate(() => window.__dichas.at(-1)[0])).includes('___'), `SIN RED: Hablar ${nombre} dice la frase completa con la voz del sistema`);
+    await serieHablar('#nivel-solo'); ok(/\d+ solas, \d+ con esfuerzo, \d+ que no te salieron/.test(await p.textContent('#resultado')), `SIN RED: una serie de Hablar ${nombre} termina: ` + await p.textContent('#resultado'));
+  }
+  await p.waitForTimeout(300);
+  const hab = await p.evaluate(() => new Promise(r => { const q = indexedDB.open('deutschraum-gym'); q.onsuccess = () => { const t = q.result.transaction('kv').objectStore('kv'), ks = t.getAllKeys(); ks.onsuccess = () => { const g = t.get('hablar:registro'); g.onsuccess = () => r({ claves: ks.result.filter(k => /hablar/.test(k)), n: Object.keys(g.result || {}).length }); }; }; }));
+  ok(hab.n >= 15 && hab.claves.includes('motor:dg.hablar-piezas') && hab.claves.includes('hablar:registro'), 'el progreso de Hablar quedó en IndexedDB (Chromium real): ' + JSON.stringify(hab));
+  await p.goto(base); await p.waitForSelector('#hablar-piezas'); await p.click('#hablar-piezas'); await p.waitForSelector('#hablar-silencio'); await p.click('#hablar-silencio');
+  await serieHablar('#nivel-repeti'); ok(/repetidas/.test(await p.textContent('#resultado')), 'SIN RED: el modo en silencio termina');
+  await p.goto(base); await p.waitForSelector('#abrir-mazo'); await p.click('#abrir-mazo'); await p.waitForSelector('#lista-mazo');
+  ok(await p.$$eval('#lista-mazo li', l => l.some(x => /Hablar/.test(x.textContent))), 'SIN RED: lo que «no me salió» en Hablar está en «Mi mazo» con tema Hablar');
+  for (const caso of ['#sin-aleman', '#sin-soporte']) {
+    await p.goto(base + caso); await p.reload(); await p.waitForSelector('body[data-listo="1"]'); await p.click('#hablar-piezas'); await p.waitForSelector('#hablar-empezar');
+    ok(await p.$('#voz-aviso') !== null, `SIN RED, ${caso.slice(1)}: aviso claro en español`); await p.click('#hablar-empezar'); await p.waitForSelector('#oir');
+    ok(await p.$eval('#oir', b => b.disabled), `SIN RED, ${caso.slice(1)}: «Oír» desactivado, la serie sigue disponible`); await serieHablar('#nivel-solo');
+    ok(/solas/.test(await p.textContent('#resultado')), `SIN RED, ${caso.slice(1)}: la serie termina sin voz`);
+  }
+  ok(await p.evaluate(() => !Object.keys(localStorage).some(k => /hablar|dg\./i.test(k))), 'nada del progreso de Hablar va a localStorage');
   ok(errs.length === 0, 'sin errores de página' + (errs.length ? ': ' + errs[0] : ''));
   await ctx.close(); srv.close();
 }

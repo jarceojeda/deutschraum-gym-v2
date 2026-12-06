@@ -8,7 +8,7 @@ import { crearAlmacenMotor } from '../storage/motor.js';
 export const CLAVE_MOTOR = 'dg.mazo';
 export const CLAVES = { items: 'mazo:items', notas: 'mazo:notas', origen: 'mazo:origen' };
 export const TAM_REPASO = 10, MAX_NOTA = 280;
-export const TEMAS = { piezas: 'Piezas', genero: 'Género', verbos: 'Verbos con Dativ', moldes: 'Moldes', pasado: 'Pasado' };
+export const TEMAS = { piezas: 'Piezas', genero: 'Género', verbos: 'Verbos con Dativ', moldes: 'Moldes', pasado: 'Pasado', hablar: 'Hablar' };
 
 /** Ids que tocan repasar ahora, en este orden: lo aprendiendo que ya venció, lo más atrasado y, al final, lo nuevo. Lo que aún no toca no entra. */
 export function seleccionarRepaso(ids, unidades, ahora, tam = Infinity) {

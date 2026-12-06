@@ -34,6 +34,7 @@ export function crearProgreso(app) {
     let histPasado = []; try { histPasado = await app.pasado.historialSprint(); } catch { /* sin historial */ }
     let generoP = null; try { generoP = await app.genero.progreso(); } catch { /* sin contenido de Género descargado: se avisa abajo */ }
     const mazoR = app.mazo.resumen();
+    let hablarP = null; try { hablarP = await app.hablar.progreso(); } catch { /* sin registro de Hablar */ }
     mostrar('progreso', () => {
       const msg = h('p', { id: 'copia-estado', class: 'dato', role: 'status', 'aria-live': 'polite' });
       agregar(raiz,
@@ -80,6 +81,15 @@ export function crearProgreso(app) {
             : h('p', { class: 'dato' }, 'Abre Pasado una vez con conexión para ver aquí tu progreso.'),
           h('p', { class: 'dato' }, `En Pasado, «rápido» es menos de ${segundos(5000)} en piezas, auxiliar y participio, y menos de ${segundos(4000)} al conjugar. «Dominado» = acierto rápido en ${dias} días distintos.`),
           histPasado.length ? h('ul', { class: 'ejemplos', id: 'sprints-pasado' }, histPasado.slice(-5).reverse().map((s) => h('li', {}, `Sprint de Pasado, ${fecha(s.t)}: ${s.aciertos}/${s.n} correctas, ${segundos(s.mediaMs)} de media, racha de ${s.racha}`))) : null),
+        h('section', { class: 'tarjeta', 'aria-labelledby': 'p-hablar', id: 'hablar-progreso' },
+          h('h2', { id: 'p-hablar' }, 'Hablar'),
+          hablarP && hablarP.intentos
+            ? h('dl', { class: 'cifras' },
+              h('div', { 'data-hablar': 'solo' }, h('dt', {}, 'Te salió solo'), h('dd', {}, `${hablarP.solo} ${hablarP.solo === 1 ? 'vez' : 'veces'}, en ${hablarP.diasSolo} ${hablarP.diasSolo === 1 ? 'día distinto' : 'días distintos'}`)),
+              h('div', { 'data-hablar': 'esfuerzo' }, h('dt', {}, 'Con esfuerzo'), h('dd', {}, `${hablarP.esfuerzo}`)),
+              h('div', { 'data-hablar': 'no' }, h('dt', {}, 'No te salió'), h('dd', {}, `${hablarP.no}`)))
+            : h('p', { class: 'dato' }, 'Aún no has practicado hablando: abre «Hablar» en Piezas, Moldes o Pasado.'),
+          h('p', { class: 'dato' }, 'Son tus propias marcas: la app no oye ni mide tu voz, así que Hablar no marca nada como dominado.')),
         h('section', { class: 'tarjeta', 'aria-labelledby': 'p-mazo', id: 'mazo-progreso' },
           h('h2', { id: 'p-mazo' }, 'Mi mazo personal'),
           mazoR.total

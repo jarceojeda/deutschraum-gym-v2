@@ -15,6 +15,8 @@ import { crearVerbos } from './verbos.js';
 import { crearGenero } from './genero.js';
 import { crearPasado } from './pasado.js';
 import { crearMazoUI } from './mazo.js';
+import { crearHablar } from './hablar.js';
+import { vozDelNavegador } from '../hablar/voz.js';
 import { crearMazo } from '../mazo/mazo.js';
 import { mensajeResultado } from '../piezas/formato.js';
 
@@ -22,7 +24,7 @@ export const TAM_SERIE = 10;
 const CLAVE_MOTOR = 'dg.piezas';
 const CLAVE_LECCION = 'piezas:leccion-vista';
 
-export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.now(), semilla, historial = true, descargar, recargar, cargarOrden, cargarMoldes, cargarVerbos, cargarGenero, cargarPasado }) {
+export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.now(), semilla, historial = true, descargar, recargar, cargarOrden, cargarMoldes, cargarVerbos, cargarGenero, cargarPasado, cargarHablar, voz }) {
   const doc = raiz.ownerDocument, win = doc.defaultView, h = crearH(doc);
   const storage = await crearAlmacenMotor(almacen);
   const motor = createEngine({
@@ -63,7 +65,9 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
           h('p', {}, 'Elige la pieza que cabe en el hueco: ', h('span', { lang: 'de', class: 'de' }, 'mit dem Bus'), ', ', h('span', { lang: 'de', class: 'de' }, 'zum Arzt'), ', ', h('span', { lang: 'de', class: 'de' }, 'ins Kino'), '…'),
           h('p', { class: 'dato', id: 'progreso', role: 'status' }, st.answered ? `Llevas ${st.answered} respuestas, ${st.correct} acertadas.` : 'Aún no has practicado. Una serie dura 2–3 minutos.'),
           boton(leccionVista ? `Practicar ${TAM_SERIE} piezas` : 'Empezar (primero, la lección de 30 s)', () => (leccionVista ? practica() : leccion({ primera: true })), 'primario', { id: 'practicar' }),
+          boton('Hablar: oír y decir en voz alta', () => hablar.abrir('piezas'), 'secundario', { id: 'hablar-piezas' }),
           boton('Ver la lección (30 s)', () => leccion({ primera: false }), 'secundario', { id: 'ver-leccion' }),
+          h('p', { id: 'hablar-estado-piezas', class: 'dato', role: 'status' }),
         ),
         h('section', { class: 'tarjeta tema orden', 'aria-labelledby': 't-orden' },
           h('h2', { id: 't-orden' }, icono(h, 'orden'), 'Orden de la oración'),
@@ -79,9 +83,11 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
           h('p', {}, 'Un marco fijo y un hueco que varía: ', h('span', { lang: 'de', class: 'de' }, 'Ich gehe in ___'), ', ', h('span', { lang: 'de', class: 'de' }, 'weil ___'), '. Primero series del mismo marco, luego mezclados.'),
           boton('Dónde y adónde (in · auf · an)', () => moldes.abrir('donde'), 'primario', { id: 'moldes-donde' }),
           boton('weil · denn · deshalb', () => moldes.abrir('conectores'), 'primario', { id: 'moldes-conectores' }),
+          boton('Hablar: oír y decir en voz alta', () => hablar.abrir('moldes'), 'secundario', { id: 'hablar-moldes' }),
           boton('Lección: dónde y adónde (30 s)', () => moldes.abrir('donde', { soloLeccion: true }), 'secundario', { id: 'moldes-leccion-donde' }),
           boton('Lección: weil · denn · deshalb (30 s)', () => moldes.abrir('conectores', { soloLeccion: true }), 'secundario', { id: 'moldes-leccion-conectores' }),
           h('p', { id: 'moldes-estado', class: 'dato', role: 'status' }),
+          h('p', { id: 'hablar-estado-moldes', class: 'dato', role: 'status' }),
         ),
         h('section', { class: 'tarjeta tema verbos', 'aria-labelledby': 't-verbos' },
           h('h2', { id: 't-verbos' }, icono(h, 'moldes'), 'Verbos con Dativ'),
@@ -106,9 +112,11 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
           boton('Conjugar un verbo completo', () => pasado.abrir('conjugar'), 'primario', { id: 'pasado-conjugar' }),
           boton('Moldes: habe/bin … participio', () => moldes.abrir('pasado'), 'primario', { id: 'moldes-pasado' }),
           boton('Sprint de Pasado (20)', () => pasado.abrir('sprint'), 'primario', { id: 'sprint-pasado' }),
+          boton('Hablar: oír y decir en voz alta', () => hablar.abrir('pasado'), 'secundario', { id: 'hablar-pasado' }),
           boton('Ver la lección (30 s)', () => pasado.abrir('serie', { soloLeccion: true }), 'secundario', { id: 'pasado-leccion-btn' }),
           boton('Lección de moldes (30 s)', () => moldes.abrir('pasado', { soloLeccion: true }), 'secundario', { id: 'moldes-leccion-pasado' }),
           h('p', { id: 'pasado-estado', class: 'dato', role: 'status' }),
+          h('p', { id: 'hablar-estado-pasado', class: 'dato', role: 'status' }),
         ),
         h('section', { class: 'tarjeta tema mazo', 'aria-labelledby': 't-mazo' },
           h('h2', { id: 't-mazo' }, icono(h, 'mazo'), 'Mi mazo personal'),
@@ -265,12 +273,15 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
   Object.defineProperty(app, 'pantalla', { get: () => api.pantalla, set: (v) => { api.pantalla = v; } });
   app.cargarOrden = cargarOrden || (() => Promise.reject(new Error('sin cargador de orden'))); app.cargarMoldes = cargarMoldes || (() => Promise.reject(new Error('sin cargador de moldes'))); app.cargarVerbos = cargarVerbos || (() => Promise.reject(new Error('sin cargador de verbos'))); app.semilla = semilla; app.alMostrar = (f) => alMostrarFns.push(f);
   app.cargarPasado = cargarPasado || (() => Promise.reject(new Error('sin cargador de pasado')));
+  app.cargarHablar = cargarHablar || (() => Promise.reject(new Error('sin cargador de hablar')));
+  app.voz = voz || vozDelNavegador(win);   // la voz del sistema (en las pruebas se inyecta una simulada)
   app.cargarGenero = cargarGenero || (() => Promise.reject(new Error('sin cargador de género')));
   app.mazo = mazo; app.alFallar = (it, tema) => { mazo.agregar(it, tema).catch(() => { /* un fallo al guardar el mazo no interrumpe la práctica */ }); };
   const sprint = crearSprint(app), progreso = crearProgreso(app), orden = crearOrden(app), moldes = crearMoldes(app), verbos = crearVerbos(app), genero = crearGenero(app), pasado = crearPasado(app); app.orden = orden; app.moldes = moldes; app.verbos = verbos; app.genero = genero; app.pasado = pasado;
   const mazoUI = crearMazoUI(app); app.mazoUI = mazoUI;
+  const hablar = crearHablar(app); app.hablar = hablar;
 
   Object.defineProperty(api, 'ultimoOrden', { get: () => app.ultimoOrden }); Object.defineProperty(api, 'ultimoMolde', { get: () => app.ultimoMolde });
   inicio({ empujar: false });
-  return Object.assign(api, { inicio, leccion, practica, empezarSprint, storage, orden, moldes, verbos, genero, pasado, mazo, mazoUI });
+  return Object.assign(api, { inicio, leccion, practica, empezarSprint, storage, orden, moldes, verbos, genero, pasado, mazo, mazoUI, hablar });
 }
