@@ -1,4 +1,0 @@
-{"kind":"decision","version":1,"tema":"declinacion","origen":"v2:original","items":[
-{"id":"dec-decl-articulo","tema":"declinacion","pasos":["¿Qué función tiene: sujeto, objeto o preposición de Akkusativ (für, durch, gegen, ohne, um), o Dativ (¿wem?, mit, bei, von, zu…)?","¿Qué género y número tiene el sustantivo: der, die, das o plural?","¿Qué forma da ese caso con ese género (masculino: der → den → dem)?"],"ejemplos":[{"de":"Ich sehe den Hund.","es":"Veo al perro."},{"de":"Ich helfe dem Hund.","es":"Ayudo al perro."}]},
-{"id":"dec-decl-adjetivo","tema":"declinacion","pasos":["¿Qué hay antes del adjetivo: der, die, das; ein, kein, mein; o nada?","¿Qué caso y qué género tiene la frase?","¿Qué terminación falta: -e, -en, -er, -es o -em?"],"ejemplos":[{"de":"der alte Mann","es":"el hombre mayor"},{"de":"ein alter Mann","es":"un hombre mayor"},{"de":"kalter Tee","es":"té frío"}]}
-]}

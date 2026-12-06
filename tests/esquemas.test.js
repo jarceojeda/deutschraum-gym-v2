@@ -2,8 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  validarChunk, validarFrame, validarOrden, validarDecision, validarLeccion, validarFeedback,
-  renderFeedback, validarArchivo, VALIDADORES, JERGA_PROHIBIDA,
+  validarChunk, validarFrame, validarOrden, validarLeccion, validarArchivo, VALIDADORES, JERGA_PROHIBIDA,
 } from '../src/contenido/esquemas.js';
 
 const codigos = (errs) => errs.map((e) => e.code).sort();
@@ -81,21 +80,6 @@ test('orden: «als/bis/seit/während» sólo valen como conjunción con sujeto; 
   assert.deepEqual(codigos(validarOrden(o('wo er wohnt', 3))), ['subordinada-sin-conjuncion']);
 });
 
-// ---------- decision ----------
-const DECISION = {
-  id: 'decision-prep-caso', tema: 'preposiciones',
-  pasos: ['¿Qué función tiene la palabra: lugar, destino, medio?', '¿Qué preposición manda?', '¿Qué género tiene el sustantivo?'],
-  ejemplos: [{ de: 'Ich fahre mit dem Bus.', es: 'Voy en autobús.' }],
-};
-test('decision válida', () => { assert.deepEqual(validarDecision(DECISION), []); });
-test('decision: errores', () => {
-  assert.deepEqual(codigos(validarDecision({ ...DECISION, pasos: ['¿Una sola?'] })), ['pasos-fuera-de-rango']);
-  assert.deepEqual(codigos(validarDecision({ ...DECISION, pasos: ['a', 'b', 'c', 'd'] })), ['pasos-fuera-de-rango', 'paso-no-es-pregunta', 'paso-no-es-pregunta', 'paso-no-es-pregunta', 'paso-no-es-pregunta'].sort());
-  assert.deepEqual(codigos(validarDecision({ ...DECISION, pasos: ['Qué función', '¿Qué preposición?'] })), ['paso-no-es-pregunta']);
-  assert.deepEqual(codigos(validarDecision({ ...DECISION, ejemplos: [] })), ['sin-ejemplos']);
-  assert.deepEqual(codigos(validarDecision({ ...DECISION, ejemplos: [{ de: 'Ich fahre mit dem Bus.' }] })), ['campo-faltante']);
-});
-
 // ---------- leccion ----------
 const LECCION = {
   id: 'leccion-mit', tema: 'preposiciones',
@@ -122,40 +106,14 @@ test('leccion: sin jerga heredada', () => {
   assert.ok(JERGA_PROHIBIDA.includes('Satzklammer') && JERGA_PROHIBIDA.includes('MEMORY') && JERGA_PROHIBIDA.includes('trigger'));
 });
 
-// ---------- feedback ----------
-const FEEDBACK = {
-  id: 'fb-prep-caso', tipo: 'prep-caso-equivocado',
-  plantilla: 'Elegiste «{elegida}»: {porque}.\nLa pregunta que decide: {pregunta}\nCorrecto: «{correcta}».',
-  parametros: ['elegida', 'porque', 'pregunta', 'correcta'],
-};
-test('feedback válido y render', () => {
-  assert.deepEqual(validarFeedback(FEEDBACK), []);
-  const t = renderFeedback(FEEDBACK, { elegida: 'mit den Bus', porque: 'después de «mit» va dativo', pregunta: '¿qué preposición manda?', correcta: 'mit dem Bus' });
-  assert.equal(t, 'Elegiste «mit den Bus»: después de «mit» va dativo.\nLa pregunta que decide: ¿qué preposición manda?\nCorrecto: «mit dem Bus».');
-});
-test('feedback: render exige todos los parámetros', () => {
-  assert.throws(() => renderFeedback(FEEDBACK, { elegida: 'x' }), /porque/);
-});
-test('feedback: errores', () => {
-  assert.deepEqual(codigos(validarFeedback({ ...FEEDBACK, parametros: ['elegida', 'pregunta', 'correcta'] })), ['parametro-no-declarado']);
-  assert.deepEqual(codigos(validarFeedback({ ...FEEDBACK, parametros: [...FEEDBACK.parametros, 'sobra'] })), ['parametro-sin-usar']);
-  assert.deepEqual(codigos(validarFeedback({ ...FEEDBACK, plantilla: 'Elegiste «{elegida}». Correcto: «{correcta}».', parametros: ['elegida', 'correcta'] })), ['falta-pregunta']);
-  assert.deepEqual(codigos(validarFeedback({ ...FEEDBACK, plantilla: 'Mal. La pregunta: {pregunta}. Correcto: {correcta}.', parametros: ['pregunta', 'correcta'] })), ['falta-elegida']);
-  assert.deepEqual(codigos(validarFeedback({ ...FEEDBACK, plantilla: 'Elegiste {elegida}. {pregunta}', parametros: ['elegida', 'pregunta'] })), ['falta-correcta']);
-  assert.deepEqual(codigos(validarFeedback({ ...FEEDBACK, plantilla: FEEDBACK.plantilla + '\nuna\ncuatro' })), ['mas-de-3-lineas']);
-  assert.deepEqual(codigos(validarFeedback({ ...FEEDBACK, tipo: 'Prep Caso' })), ['id-invalido']);
-});
-
 // ---------- archivos ----------
 const doc = (kind, items, extra = {}) => ({ kind, version: 1, tema: 'preposiciones', items, ...extra });
 test('archivo: cada kind se valida con su esquema', () => {
   assert.deepEqual(validarArchivo(doc('chunk', [CHUNK])), []);
   assert.deepEqual(validarArchivo(doc('frame', [FRAME])), []);
   assert.deepEqual(validarArchivo(doc('orden', [ORDEN])), []);
-  assert.deepEqual(validarArchivo(doc('decision', [DECISION])), []);
   assert.deepEqual(validarArchivo(doc('leccion', [LECCION])), []);
-  assert.deepEqual(validarArchivo(doc('feedback', [FEEDBACK])), []);
-  assert.deepEqual(Object.keys(VALIDADORES).sort(), ['chunk', 'decision', 'feedback', 'frame', 'leccion', 'orden', 'participio', 'sustantivo', 'terminacion']);
+  assert.deepEqual(Object.keys(VALIDADORES).sort(), ['chunk', 'frame', 'leccion', 'orden', 'participio', 'sustantivo', 'terminacion']);
 });
 test('archivo: errores de envoltura', () => {
   assert.deepEqual(codigos(validarArchivo(sin(doc('chunk', [CHUNK]), 'version'))), ['version-invalida']);

@@ -57,21 +57,19 @@ test('cada ejercicio: 4 opciones distintas, UNA sola válida, un solo hueco y fr
 
 test('niveles: cada uno tiene ≥ 12 ejercicios (pool del motor) y todo está en NFC', () => {
   for (const n of ['A1', 'A2', 'B1']) assert.ok(ejercicios.filter((e) => e.level === n).length >= 12, n);
-  for (const f of ['piezas', 'ejercicios', 'feedback', 'decision', 'leccion', 'usos']) {
+  for (const f of ['piezas', 'ejercicios', 'leccion', 'usos']) {
     const t = fs.readFileSync(path.join('content', 'preposiciones', f + '.json'), 'utf8'); assert.equal(t, t.normalize('NFC'), f);
   }
   assert.ok(/[äöüß]/.test(JSON.stringify(ejercicios)));
 });
 
-test('feedback, rutina de decisión (3 preguntas) y minilección (≤ 30 s) validan con 0 errores', () => {
-  for (const f of ['feedback', 'decision', 'leccion']) assert.deepEqual(validarArchivo(leerDoc(`preposiciones/${f}.json`)), [], f);
-  assert.equal(leerDoc('preposiciones/decision.json').items[0].pasos.length, 3);
-  assert.equal(leerDoc('preposiciones/feedback.json').items.length, 3);
+test('la minilección (≤ 30 s) valida con 0 errores', () => {
+  assert.deepEqual(validarArchivo(leerDoc('preposiciones/leccion.json')), []);
 });
 
-test('el índice declara los 6 archivos como propios y sin núcleo; los ids no chocan con la v1', () => {
+test('el índice declara los 4 archivos como propios y sin núcleo; los ids no chocan con la v1', () => {
   const idx = leerDoc('index.json').archivos.filter((e) => e.tema === 'preposiciones');
-  assert.deepEqual(idx.map((e) => e.archivo.split('/')[1]).sort(), ['decision.json', 'ejercicios.json', 'feedback.json', 'leccion.json', 'piezas.json', 'usos.json']);
+  assert.deepEqual(idx.map((e) => e.archivo.split('/')[1]).sort(), ['ejercicios.json', 'leccion.json', 'piezas.json', 'usos.json']);
   assert.ok(idx.every((e) => e.propio && !e.nucleo));
   assert.ok(ejercicios.every((e) => e.id.startsWith('pz-')));
 });

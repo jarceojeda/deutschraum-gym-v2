@@ -12,7 +12,6 @@
   "orden/leccion.json",
   "genero/leccion.json",
   "pasado/leccion.json",
-  "hablar/leccion.json",
   "consulta/orden-conectores.json",
   "consulta/pasado.json",
   "consulta/casos-objetos.json"
@@ -178,17 +177,6 @@
     {
      "id": "lec-pas-cual",
      "titulo": "Qué tiempo usar"
-    }
-   ]
-  },
-  {
-   "id": "hablar",
-   "titulo": "Hablar",
-   "detalle": "Oír y decir en voz alta",
-   "lecciones": [
-    {
-     "id": "lec-hablar",
-     "titulo": "Cómo usar Hablar"
     }
    ]
   }

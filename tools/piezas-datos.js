@@ -12,7 +12,7 @@ export const PREP_CASO = {
 };
 export const DOS_VIAS = ['an', 'auf', 'hinter', 'in', 'neben', 'über', 'unter', 'vor', 'zwischen'];
 
-// Para qué sirve cada preposición (una línea; se usa en el feedback: «“von” indica…»).
+// Para qué sirve cada preposición (una línea; se usa en la explicación: «“von” indica…»).
 export const USOS = {
   aus: 'indica salir de dentro de un sitio, o venir de un país o ciudad («aus dem Haus», «aus der Schweiz»); con personas se usa «von»',
   außer: 'significa excepto',
@@ -154,7 +154,7 @@ bis|Dat|=|zur Ampel|hasta el semáforo|Fahren Sie noch ___.|Siga todavía hasta 
 in|Dat|n|Kino|en el cine|Wir sind heute Abend ___.|Esta noche estamos en el cine.|hinter:Dat|unter:Dat|A1
 in|Akk|n|Kino|al cine|Wir gehen heute Abend ___.|Esta noche vamos al cine.|hinter:Akk|unter:Akk|A1
 in|Dat|f|Schule|en el colegio|Die Kinder sind ___.|Los niños están en el colegio.|hinter:Dat|unter:Dat|A1
-in|Akk|f|Schule|al colegio|Die Kinder gehen ___.|Los niños van al colegio.|hinter:Akk|unter:Akk|A1
+in|Akk|f|Bibliothek|a la biblioteca|Ich gehe heute ___, um zu lernen.|Hoy voy a la biblioteca a estudiar.|hinter:Akk|unter:Akk|A1
 in|Dat|m|Park|en el parque|Wir spielen ___ Fußball.|Jugamos al fútbol en el parque.|hinter:Dat|unter:Dat|A1
 in|Akk|m|Park|al parque|Wir gehen ___.|Vamos al parque.|hinter:Akk|unter:Akk|A1
 in|Dat|f|Küche|en la cocina|Mama kocht ___.|Mamá cocina en la cocina.|hinter:Dat|unter:Dat|A1

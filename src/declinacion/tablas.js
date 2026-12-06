@@ -43,10 +43,10 @@ export function motivo(fun, via) {
     suj: () => 'es el sujeto: de quien o de qué se habla (Nominativ)',
     akk: () => `«${via}» lleva el objeto en Akkusativ (¿wen? / ¿was?)`,
     pakk: () => `«${via}» siempre lleva Akkusativ`,
-    wohin: () => `con «${via}» hay movimiento (¿wohin?): Akkusativ`,
+    wohin: () => `con «${via}» dices hacia dónde va algo (¿wohin?): Akkusativ`,
     dverbo: () => `«${via}» lleva Dativ (¿wem?)`,
     pdat: () => `«${via}» siempre lleva Dativ`,
-    wo: () => `con «${via}» no hay movimiento (¿wo?): Dativ`,
+    wo: () => `con «${via}» dices dónde está o pasa algo (¿wo?): Dativ`,
   }[fun];
   if (!m) throw new Error(`función desconocida: ${fun}`);
   return m();

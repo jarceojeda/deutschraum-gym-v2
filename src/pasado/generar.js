@@ -3,7 +3,7 @@
 const ascii = (t) => t.replace(/ö/g, 'oe').replace(/ä/g, 'ae').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
 const unir = (...p) => p.filter((x) => x !== '' && x != null).join(' ');
 const AUX_DUDOSO = new Set(['fahren', 'fliegen', 'laufen', 'reisen', 'wandern']);
-const MOTIVO = { sein: 'te mueves o cambias de estado (y sein, bleiben y passieren, que se aprenden así)', haben: 'no te mueves ni cambias de estado: haben es lo normal' };
+const MOTIVO = { sein: 'vas de un lugar a otro o cambias de estado (y sein, bleiben y passieren, que se aprenden así)', haben: 'no vas a otro lugar ni cambias de estado: haben es lo normal (también si te mueves sin ir a ningún sitio: ich habe getanzt)' };
 
 /** Los 6 presentes (ich, du, er/sie/es, wir, ihr, sie/Sie) y, si el verbo es irregular, la forma «regular» que NO es (para du y er). */
 export function presente(v, { IRREGULARES, PRESENTE_COMPLETO }) {
@@ -20,6 +20,8 @@ function ejercicio({ id, nivel, skill, prompt, answer, options, hint = '', trans
   return {
     id, module: 'verben', level: nivel, type: 'cloze', skill, pool: 'pasado', prompt, answer, accept: [answer], options, hint, translation, needs_translation: true,
     explanation, conceptIds: [], errorTag: tag, source: 'v2:pasado', meta,
+    // conjugar: el motor agrupa por verbo y tiempo (`lemma`): una unidad con 6 personas, como Verben en la v1
+    ...(meta.clase && meta.clase.startsWith('conj-') ? { lemma: meta.lema } : {}),
   };
 }
 
@@ -64,7 +66,7 @@ export function generar(D) {
     const comunes = {
       lema: v.lema, aux: v.aux, forma: v.forma, sujeto: suj, aux_correcto: ax, motivo: MOTIVO[v.aux], regla_part: regla, rutina: 'pasado',
     };
-    const expl = `«${completa}» = ${v.esFrase} «${v.lema}»: ${v.aux === 'sein' ? 'bin/ist (te mueves o cambias de estado)' : 'habe/hat (haben por defecto)'}; participio ${regla}.`;
+    const expl = `«${completa}» = ${v.esFrase} «${v.lema}»: ${v.aux === 'sein' ? 'bin/ist (vas a otro lugar o cambias de estado)' : 'habe/hat (haben por defecto)'}; participio ${regla}.`;
     const tag = `pasado:${v.lema}`;
     // 1) la pieza entera (auxiliar + participio): el hueco es toda la cláusula tras el inicio
     const ok = clausula(ax, v.part), malAux = clausula(otro, v.part), malPart = clausula(ax, v.mal), pret = unir(v.pret, suj, v.comp, v.sep);

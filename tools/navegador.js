@@ -1,4 +1,4 @@
-// Ayudas compartidas por tools/check-pwa.js y tools/audit-ux.js: Playwright (no es dependencia del proyecto) y un servidor estático para _site/.
+// Ayudas compartidas por tools/check-pwa.js, tools/audit-ux.js y tools/capturas.js: Playwright (no es dependencia del proyecto) y un servidor estático para _site/.
 import http from 'node:http';
 import { createRequire } from 'node:module';
 import { existsSync, createReadStream } from 'node:fs';
@@ -29,14 +29,4 @@ export function servir(prefijo) {
       createReadStream(f).pipe(rs);
     }).listen(0, '127.0.0.1', () => res({ srv, port: srv.address().port }));
   });
-}
-
-/** T8: voz del sistema SIMULADA para auditorías (el Chromium de pruebas no trae voces). Se pasa a `ctx.addInitScript(vozSimulada)`.
- *  Sin marca en la URL: voz alemana. «#sin-aleman»: sólo una voz inglesa. «#sin-soporte»: no existe speechSynthesis. Las frases dichas quedan en window.__dichas. */
-export function vozSimulada() {
-  const flag = location.hash, voces = flag === '#sin-aleman' ? [{ name: 'English', lang: 'en-US', localService: true }] : [{ name: 'Voz de prueba', lang: 'de-DE', localService: true }];
-  if (flag === '#sin-soporte') { Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true }); return; }
-  class U { constructor(t) { this.text = t; } }
-  const synth = { getVoices: () => voces, addEventListener() {}, removeEventListener() {}, cancel() {}, speak(u) { window.__dichas = (window.__dichas || []).concat([[u.text, u.rate]]); setTimeout(() => u.onend && u.onend({}), 5); } };
-  Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true }); window.SpeechSynthesisUtterance = U;
 }

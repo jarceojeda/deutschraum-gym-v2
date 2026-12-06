@@ -109,26 +109,6 @@ export function generar() {
     });
   }
 
-  const feedback = [
-    { id: 'fb-prep', tipo: 'prep', parametros: ['elegida', 'prep_elegida', 'uso_elegida', 'pregunta', 'correcta', 'prep_correcta', 'uso_correcta'],
-      plantilla: 'Elegiste «{elegida}»: «{prep_elegida}» {uso_elegida}.\n{pregunta}\nCorrecto: «{correcta}», porque «{prep_correcta}» {uso_correcta}.' },
-    { id: 'fb-forma', tipo: 'forma', parametros: ['elegida', 'prep', 'caso_txt', 'sustantivo', 'genero_txt', 'pregunta', 'correcta'],
-      plantilla: 'Elegiste «{elegida}»: con «{prep}» va {caso_txt} y «{sustantivo}» es {genero_txt}.\n{pregunta}\nCorrecto: «{correcta}».' },
-    { id: 'fb-wo-wohin', tipo: 'wo-wohin', parametros: ['elegida', 'sentido_elegida', 'sentido_correcta', 'pregunta', 'correcta'],
-      plantilla: 'Elegiste «{elegida}», que dice {sentido_elegida}; la frase pide {sentido_correcta}.\n{pregunta}\nCorrecto: «{correcta}».' },
-  ];
-  const decision = [{
-    id: 'dec-piezas', tema: TEMA,
-    pasos: [
-      '¿Qué quiero decir: con quién o con qué, de dónde, hacia dónde, para quién, cuándo…?',
-      '¿Qué caso pide: Dativ, Akkusativ o, en las de dos vías, Dativ si estoy y Akkusativ si voy?',
-      '¿Qué género tiene: masculino, femenino, neutro o plural?',
-    ],
-    ejemplos: [
-      { de: 'Ich fahre mit dem Bus zur Arbeit.', es: 'Voy al trabajo en bus.' },
-      { de: 'Wir gehen ins Kino.', es: 'Vamos al cine.' },
-    ],
-  }];
   const leccion = [{
     id: 'lec-piezas', tema: TEMA,
     texto: 'Aprende la pieza entera, no la preposición suelta: «mit dem Bus» (en bus). Unas preposiciones piden siempre Dativ (como mit, nach, zu, von), otras siempre Akkusativ (como für, ohne, durch, um). Con nueve depende: Dativ si estás en un lugar, Akkusativ si vas hacia él (con tiempo, siempre Dativ).',
@@ -148,8 +128,6 @@ export function generar() {
   const usos = { kind: 'referencia', version: 1, tema: TEMA, origen: 'v2:original', datos: USOS };
   escribir('piezas.json', BASE_DOC('chunk', chunks));
   escribir('ejercicios.json', BASE_DOC('items', ejercicios));
-  escribir('feedback.json', BASE_DOC('feedback', feedback));
-  escribir('decision.json', BASE_DOC('decision', decision));
   escribir('leccion.json', BASE_DOC('leccion', leccion));
   escribir('usos.json', usos);
 
@@ -157,8 +135,8 @@ export function generar() {
   const rutaIdx = path.join(RAIZ, 'content', 'index.json');
   const idx = JSON.parse(fs.readFileSync(rutaIdx, 'utf8'));
   const mias = [
-    ['piezas.json', 'chunk', chunks.length], ['ejercicios.json', 'items', ejercicios.length], ['feedback.json', 'feedback', feedback.length],
-    ['decision.json', 'decision', decision.length], ['leccion.json', 'leccion', leccion.length], ['usos.json', 'referencia', Object.keys(USOS).length],
+    ['piezas.json', 'chunk', chunks.length], ['ejercicios.json', 'items', ejercicios.length],
+     ['leccion.json', 'leccion', leccion.length], ['usos.json', 'referencia', Object.keys(USOS).length],
   ].map(([a, kind, n]) => ({ archivo: `${TEMA}/${a}`, tema: TEMA, kind, n, nucleo: false, defecto: true, propio: true }));
   // en su sitio: las entradas del tema se sustituyen donde estaban (así el orden del índice no depende de qué generador corrió último)
   const pos = idx.archivos.findIndex((e) => e.tema === TEMA), resto = idx.archivos.filter((e) => e.tema !== TEMA);

@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { leerDoc, RAIZ } from './helpers.js';
 import { ARTICULOS, TERMINACIONES, CASOS, GENEROS, GRUPOS, FUNCIONES, DOS_VIAS } from '../src/declinacion/tablas.js';
-import { LISTAS } from '../src/caso/ruta.js';
 import { VERBOS, AKK_VERBOS } from '../tools/verbos-dativ-datos.js';
 import { construir } from '../tools/gen-declinacion.js';
 import { validarArchivo, validarLeccion } from '../src/contenido/esquemas.js';
@@ -15,6 +14,8 @@ import * as D from '../tools/declinacion-datos.js';
 const E = leerDoc('declinacion/ejercicios.json').items, ART = E.filter((e) => e.meta.uso === 'articulo'), ADJ = E.filter((e) => e.meta.uso === 'adjetivo');
 const textos = (e) => [e.prompt, e.translation, e.explanation, e.answer, ...e.options, e.meta.motivo];
 
+// Las listas cerradas de la lección «Dativ o Akkusativ con preposición» (content/caso/leccion.json).
+const LISTAS = { dativ: { preps: ['aus', 'außer', 'bei', 'mit', 'nach', 'seit', 'von', 'zu', 'gegenüber'] }, akkusativ: { preps: ['durch', 'für', 'gegen', 'ohne', 'um'] } };
 test('las formas coinciden con una tabla escrita a mano aparte (por si una cifra de tablas.js estuviera mal)', () => {
   assert.deepEqual(ARTICULOS.der, { m: ['der', 'den', 'dem'], f: ['die', 'die', 'der'], n: ['das', 'das', 'dem'], pl: ['die', 'die', 'den'] });
   assert.deepEqual(ARTICULOS.ein, { m: ['ein', 'einen', 'einem'], f: ['eine', 'eine', 'einer'], n: ['ein', 'ein', 'einem'] });
@@ -64,7 +65,7 @@ test('todo el texto está en NFC, con traducción en español y sin jerga ni pal
     assert.doesNotMatch(e.translation, /[A-Za-z]+ (der|die|das|den|dem) /, `${e.id}: la traducción parece alemana`);
     for (const t of textos(e).filter(Boolean)) { assert.equal(t, t.normalize('NFC'), `${e.id}: no es NFC`); assert.doesNotMatch(t, prohibidas, `${e.id}: ${t}`); }
   }
-  for (const f of ['feedback', 'decision', 'leccion']) { const txt = fs.readFileSync(`${RAIZ}/content/declinacion/${f}.json`, 'utf8'); assert.equal(txt, txt.normalize('NFC'), f); assert.doesNotMatch(txt, prohibidas, f); }
+  for (const f of ['leccion']) { const txt = fs.readFileSync(`${RAIZ}/content/declinacion/${f}.json`, 'utf8'); assert.equal(txt, txt.normalize('NFC'), f); assert.doesNotMatch(txt, prohibidas, f); }
 });
 test('el caso viene de las listas de T8b: verbos con Dativ, verbos con Akkusativ, preposiciones por caso y dos vías', () => {
   const dat = new Set(VERBOS.map((v) => v[0])), akk = new Set(AKK_VERBOS.map((v) => v[0])), pd = new Set(LISTAS.dativ.preps), pa = new Set(LISTAS.akkusativ.preps), dv = new Set(DOS_VIAS);
@@ -96,21 +97,12 @@ test('la generación falla en voz alta si una frase usa la forma equivocada (no 
   assert.throws(() => generar({ ...base, ARTICULO: [['Ich sehe {den} Hund.', 'Veo al perro.', 'm', 'suj']] }), /no es la forma/);
   assert.throws(() => generar({ ...base, ARTICULO: [['{Der} Hund schläft.', 'El perro duerme.', 'm', 'suj']] }), /empezar/);
 });
-test('lecciones y rutinas válidas (≤ 30 s, 3 preguntas) y la rutina del adjetivo empieza por «qué hay antes»', () => {
-  for (const f of ['feedback', 'decision', 'leccion']) assert.deepEqual(validarArchivo(leerDoc(`declinacion/${f}.json`)), [], f);
-  const dec = leerDoc('declinacion/decision.json').items, lec = leerDoc('declinacion/leccion.json').items;
-  assert.equal(dec.length, 2); assert.equal(lec.length, 2);
-  for (const d of dec) assert.equal(d.pasos.length, 3, d.id);
-  assert.match(dec.find((d) => d.id === 'dec-decl-adjetivo').pasos[0], /antes del adjetivo/);
-  assert.match(dec.find((d) => d.id === 'dec-decl-articulo').pasos[0], /función/);
+test('las lecciones validan (≤ 30 s) y hay una por uso', () => {
+  assert.deepEqual(validarArchivo(leerDoc('declinacion/leccion.json')), []);
+  const lec = leerDoc('declinacion/leccion.json').items;
+  assert.equal(lec.length, 2);
   for (const l of lec) assert.deepEqual(validarLeccion(l), [], l.id);
 });
 test('reproducible: lo escrito en content/declinacion/ es exactamente lo que generan los datos', () => {
   for (const [f, t] of Object.entries(construir())) assert.equal(fs.readFileSync(`${RAIZ}/content/declinacion/${f}`, 'utf8'), t, f);
-});
-test('la tabla de la v1 se retiró como forma de estudiar: no se publica ni la usa ninguna pantalla', async () => {
-  const { TEMAS_PUBLICOS } = await import('../tools/build-site.js');
-  assert.ok(!TEMAS_PUBLICOS.includes('tablas') && !TEMAS_PUBLICOS.includes('deklination'));
-  assert.ok(TEMAS_PUBLICOS.includes('declinacion'));
-  for (const f of fs.readdirSync(`${RAIZ}/src/ui`)) assert.doesNotMatch(fs.readFileSync(`${RAIZ}/src/ui/${f}`, 'utf8'), /content\/tablas|tablas\.json/, f);
 });

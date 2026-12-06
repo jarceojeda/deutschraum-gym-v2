@@ -10,7 +10,7 @@ content/<tema>/<archivo>.json      {kind, version, tema, origen?, items|datos}
 - `index.json`: `archivos[{archivo, tema, kind, n, nucleo, defecto}]`. `nucleo: true` = el mazo que carga el motor por defecto (verben, artikel, deklination, praepositionen, konnektoren). `mas-alla-b1` es opcional y está apagado.
 - Cada archivo lleva `version` (entero ≥ 1; se sube si cambia el esquema de ese archivo) y está en **NFC**.
 - `kind: "items"` = ejercicios del motor (esquema de la v1, validado por `DG.items.validate`). `conceptos`, `lecciones-v1` y `referencia` = material de consulta de la v1 (envoltura `{kind, version, tema, datos}`).
-- Los `kind` nuevos (`chunk`, `frame`, `orden`, `decision`, `leccion`, `feedback`, `terminacion`, `sustantivo`, `participio`) usan `{kind, version, tema, items[]}` y los validan los validadores de abajo.
+- Los `kind` nuevos (`chunk`, `frame`, `orden`, `leccion`, `terminacion`, `sustantivo`, `participio`) usan `{kind, version, tema, items[]}` y los validan los validadores de abajo.
 
 ## Reglas comunes
 `id`: sólo `a-z 0-9 _ . : -`, único dentro del archivo. Todo texto en NFC (un texto en NFD es error `no-nfc`). `nivel`: `A1|A2|B1`. Los textos en español no pueden contener jerga heredada (`MEMORY`, `Satzklammer`, `trigger`; código `jerga`). Los errores son `{code, id, campo?, msg}`.
@@ -26,9 +26,9 @@ content/<tema>/<archivo>.json      {kind, version, tema, origen?, items|datos}
 `{id, plantilla, huecos[{respuesta, es, distractores?, tipos?}], caso, nota, nivel, grupo?, pregunta?}`
 - `plantilla` con **un solo** `___`. `huecos` ≥ 2; sin respuestas repetidas; un distractor nunca repite su respuesta.
 - `caso`: `Nom|Akk|Dat|Gen|mixto`. `nota`: ≤ 3 líneas.
-- **Campos añadidos en T5 (prueba escrita antes, `tests/moldes-esquema.test.js`)**, opcionales en `validarFrame`: `tipos` (un tipo de error por cada distractor, mismo orden y largo; el feedback se elige por tipo), `grupo` (id: los marcos del mismo grupo se confunden entre sí y se intercalan) y `pregunta` (`¿…?`: la que decide).
+- **Campos añadidos en T5 (prueba escrita antes, `tests/moldes-esquema.test.js`)**, opcionales en `validarFrame`: `tipos` (un tipo de error por cada distractor, mismo orden y largo; cada ítem conserva el tipo de error de cada distractor en `meta.tipos`), `grupo` (id: los marcos del mismo grupo se confunden entre sí y se intercalan) y `pregunta` (`¿…?`: la que decide).
 - `validarMolde(it)` = `validarFrame` + lo que exige el modo Moldes: `grupo` y `pregunta`, **serie de 8–12 huecos**, ≥ 2 distractores por hueco, con `tipos` y sin repetidos. `validarMoldes(lista)` además pide ids y plantillas únicos y **≥ 2 marcos por grupo**.
-- `content/moldes/` = `marcos.json` (`kind: frame`) + `ejercicios-donde.json` / `ejercicios-conectores.json` (`kind: items`, del módulo `praepositionen` / `konnektoren` del motor) + `feedback.json`, `decision.json` (una rutina por uso) y `leccion.json` (una lección por uso). Los genera `tools/gen-moldes.js` (`npm run gen-moldes`) desde `tools/moldes-datos.js`; hay una prueba de reproducibilidad. Cada hueco = un ejercicio con el mismo marco y 3 opciones; `meta.tipos[opción]` guía el diagnóstico (`src/moldes/diagnostico.js`).
+- `content/moldes/` = `marcos.json` (`kind: frame`) + `ejercicios-donde.json` / `ejercicios-conectores.json` (`kind: items`, del módulo `praepositionen` / `konnektoren` del motor) y `leccion.json` (una lección por uso). Los genera `tools/gen-moldes.js` (`npm run gen-moldes`) desde `tools/moldes-datos.js`; hay una prueba de reproducibilidad. Cada hueco = un ejercicio con el mismo marco y 3 opciones; `meta.tipos[opción]` guía el diagnóstico (`src/moldes/diagnostico.js`).
 
 ## `orden` — frase para clasificar y mover el inicio
 `{id, frase, tipo, inicios[], verbo_pos, nivel}`
@@ -42,19 +42,10 @@ content/<tema>/<archivo>.json      {kind, version, tema, origen?, items|datos}
 - `variantes` (sólo principales): `variantes[i]` es la misma frase empezando con `inicios[i]`; la primera es `frase`. En cada una: mismas palabras, misma puntuación final, el verbo conjugado justo tras el inicio, el sujeto (= primer inicio) pegado al verbo y algo después. Alimenta «Mover inicio».
 - `content/orden/` = `frases-principales|subordinadas|conectores.json` (fuente, `kind: orden`) → `tools/gen-orden.js` genera `ejercicios-clasificar.json` y `ejercicios-mover.json` (`kind: items`, módulo `satzbau` del motor). Lo publicado en el sitio son los ejercicios, no las frases fuente.
 
-## `decision` — rutina de decisión (DISENO P5)
-`{id, tema, pasos[2–3], ejemplos[{de, es}]}` — cada paso es una pregunta `¿…?`; ≥ 1 ejemplo con traducción.
-
 ## `leccion` — minilección (DISENO P7)
 `{id, tema, texto, ejemplos[{de, es}], contraste?, analogia_es?}`
 - `texto` ≤ 4 frases; `texto` + `analogia_es` ≤ 90 palabras (≈ 30 s). 1–4 ejemplos con traducción.
 - `contraste`, si existe, son **exactamente 2** ejemplos `{de, es}`. `analogia_es`, si existe, no puede estar vacía.
-
-## `feedback` — plantillas por tipo de error (DISENO P6)
-`{id, tipo, plantilla, parametros[]}`
-- La plantilla usa `{parametro}`; todo parámetro usado está declarado y todo declarado se usa.
-- Debe usar siempre `{elegida}` (qué elegiste), `{pregunta}` (la que decide) y `{correcta}` (la forma correcta); ≤ 3 líneas.
-- `renderFeedback(fb, valores)` rellena la plantilla y **lanza** si falta un parámetro (nunca llega un hueco `{x}` a la pantalla).
 
 ## `terminacion` — terminación fiable del género (T6)
 `{id, fin, articulo, genero, fiabilidad, grupo, regla, excepciones[{de, es}], ejemplos[{de, es}], nivel}`
@@ -72,14 +63,14 @@ content/<tema>/<archivo>.json      {kind, version, tema, origen?, items|datos}
 - `de` es siempre «habe/bin + participio» (persona ich), sin puntuación ni hueco. `aux` ∈ `haben|sein` y debe concordar con la **lista cerrada** `VERBOS_SEIN` (`src/contenido/esquemas.js`): sein sólo si el verbo está en ella; el resto lleva haben por defecto.
 - `forma` ∈ `regular` (ge-…-t), `fuerte` (ge-…-en), `mixto` (ge-…-t con cambio de vocal), `separable` (ge- entre el prefijo y la raíz; exige `prefijo`, que debe ser el comienzo del lema) o `inseparable` (sin ge-).
 - Códigos propios: `pieza-no-es-aux-participio`, `aux-contra-lista`, `ge-incorrecto`, `terminacion-incorrecta`.
-- `content/pasado/` se genera con `npm run gen-pasado` (`tools/pasado-datos.js` → `src/pasado/generar.js` → `tools/gen-pasado.js`); no se edita a mano. Archivos: `participios`, `marcos` (grupos `pasado-klammer` y `pasado-ge`), `moldes`, `ejercicios` (226) y `conjugar` (822) con `type:'cloze'` y `meta.tipos[opción] = {t, cual?}` para el diagnóstico por tipo de error, `feedback` (plantillas `fb-pas-*`), `decision` (`dec-pasado|conjugar|gerundio|moldes-pasado`), `leccion` y `datos.json` (`kind: datos-pasado`, los datos compactos).
-- **Lo que viaja en el sitio:** `datos.json`, `marcos`, `moldes`, `feedback`, `decision` y `leccion`. `ejercicios.json`, `conjugar.json` (≈1 MB) y `participios.json` NO se publican: el navegador genera ejercicios y conjugación desde `datos.json` con el mismo `generar()` (`src/ui/contenido.js`), y una prueba comprueba que lo escrito en `content/pasado/` es exactamente lo que genera.
+- `content/pasado/` se genera con `npm run gen-pasado` (`tools/pasado-datos.js` → `src/pasado/generar.js` → `tools/gen-pasado.js`); no se edita a mano. Archivos: `participios`, `marcos` (grupos `pasado-klammer` y `pasado-ge`), `moldes`, `ejercicios` (226) y `conjugar` (822) con `type:'cloze'` y `meta.tipos[opción] = {t, cual?}` para el diagnóstico por tipo de error, `leccion` y `datos.json` (`kind: datos-pasado`, los datos compactos).
+- **Lo que viaja en el sitio:** `datos.json`, `marcos`, `moldes` y `leccion`. `ejercicios.json`, `conjugar.json` (≈1 MB) y `participios.json` NO se publican: el navegador genera ejercicios y conjugación desde `datos.json` con el mismo `generar()` (`src/ui/contenido.js`), y una prueba comprueba que lo escrito en `content/pasado/` es exactamente lo que genera.
 
 ## Lo que estos esquemas NO comprueban
 Que el alemán sea correcto, que haya una sola respuesta válida o que la explicación sea clara: eso lo revisa `revisor-contenido` (un modelo, no un hablante nativo) y, al final, Jorge.
 
 ## `content/declinacion/` — Caso y adjetivos (T9)
-- Se genera con `npm run gen-declinacion` (`tools/declinacion-datos.js` → `src/declinacion/generar.js` → `tools/gen-declinacion.js`); no se edita a mano. Archivos: `ejercicios` (`kind: items`, módulo `deklination`; 92 de artículo y 72 de adjetivo), `feedback` (6 plantillas `fb-decl-*`), `decision` (`dec-decl-articulo`, `dec-decl-adjetivo`) y `leccion` (`lec-decl-articulo`, `lec-decl-adjetivo`). Todo viaja en el sitio.
+- Se genera con `npm run gen-declinacion` (`tools/declinacion-datos.js` → `src/declinacion/generar.js` → `tools/gen-declinacion.js`); no se edita a mano. Archivos: `ejercicios` (`kind: items`, módulo `deklination`; 92 de artículo y 72 de adjetivo) y `leccion` (`lec-decl-articulo`, `lec-decl-adjetivo`). Todo viaja en el sitio.
 - Cada ejercicio es un `cloze` con **una sola respuesta válida**; `meta` lleva `uso` (articulo|adjetivo), `bloque` (el caso, o el grupo weak|mixed|strong), `caso`, `genero`, `fun` + `via` (la función que decide el caso y el verbo o la preposición de las listas de T8b), `motivo` y `tipos[opción] = {t, cual}` con el tipo de error de cada distractor (`caso`, `genero`, `grupo` o `terminacion`).
 - En los adjetivos la respuesta y las opciones llevan guion («-en»); el hueco va pegado a la raíz («alt___»).
 - Las FORMAS (artículo por caso y género, terminación por grupo) viven en `src/declinacion/tablas.js` sólo para generar y comprobar: ninguna pantalla las muestra como tabla. `generar()` **falla** si una frase usa una forma, un género o un sustantivo que no calza.

@@ -45,15 +45,6 @@ export const PIEZAS = [
   E('schaden', 'schadet', 'Zu viel Zucker ___.', 'den Zähnen', 'die Zähne', 'dem Zähnen', 'braucht', 'Demasiado azúcar daña los dientes.', 'pl'),
 ];
 
-export const DECISION = {
-  id: 'dec-verbos-dativ', tema: 'verbos-dativ',
-  pasos: [
-    '¿El verbo está en la lista de Dativ (helfen, danken, gefallen, gehören, antworten, gratulieren, passen, schmecken, fehlen, stehen, folgen, glauben, begegnen, raten, schaden) o es de los de uso diario que llevan Akkusativ (besuchen, kaufen, sehen…)?',
-    '¿Calza «¿Wem?» (¿a quién?), que es Dativ, o «¿Wen?» / «¿Was?» (¿a quién? ¿qué?), que es Akkusativ?',
-    '¿Qué género tiene la persona o cosa: der, die, das o plural?',
-  ],
-  ejemplos: [{ de: 'Ich helfe meinem Bruder.', es: 'Ayudo a mi hermano.' }, { de: 'Ich besuche meinen Bruder.', es: 'Visito a mi hermano.' }],
-};
 export const LECCION = {
   id: 'lec-verbos-dativ', tema: 'verbos-dativ',
   texto: 'Estos verbos piden Dativ y se aprenden como lista: helfen, danken, gefallen, gehören, antworten, gratulieren, passen, schmecken, fehlen, stehen, folgen, glauben, begegnen, raten, schaden. Con los de uso diario que practicas aquí (besuchen, kaufen, sehen, brauchen…), la persona o cosa va en Akkusativ. Pregunta «¿Wem?» (¿a quién?) para el Dativ y «¿Wen?» o «¿Was?» (¿a quién? ¿qué?) para el Akkusativ.',
@@ -68,20 +59,6 @@ export const LECCION = {
   ],
   analogia_es: 'En español “ayudo a mi hermano” y “visito a mi hermano” llevan la misma “a”; en alemán decide el verbo, no la “a”.',
 };
-export const FEEDBACK = [
-  { id: 'fb-ver-caso', tipo: 'caso', parametros: ['elegida', 'lema', 'pregunta', 'correcta'],
-    plantilla: 'Elegiste «{elegida}», que lleva Akkusativ; «{lema}» es de los verbos con Dativ.\n{pregunta}\nCorrecto: «{correcta}».' },
-  { id: 'fb-ver-verbo', tipo: 'verbo', parametros: ['elegida', 'verbo_elegido', 'lema', 'pregunta', 'correcta'],
-    plantilla: 'Elegiste «{elegida}», pero «{verbo_elegido}» lleva Akkusativ y aquí la persona va en Dativ: hace falta «{lema}», de la lista.\n{pregunta}\nCorrecto: «{correcta}».' },
-  { id: 'fb-ver-forma', tipo: 'forma', parametros: ['elegida', 'lema', 'dat', 'pregunta', 'correcta'],
-    plantilla: '«{elegida}» no es la forma de Dativ: con «{lema}» la persona va en Dativ y eso es «{dat}».\n{pregunta}\nCorrecto: «{correcta}».' },
-  { id: 'fb-ver-akk-caso', tipo: 'caso', parametros: ['elegida', 'lema', 'pregunta', 'correcta'],
-    plantilla: 'Elegiste «{elegida}», que lleva Dativ; «{lema}» no está en la lista de Dativ, así que lleva Akkusativ.\n{pregunta}\nCorrecto: «{correcta}».' },
-  { id: 'fb-ver-akk-verbo', tipo: 'verbo', parametros: ['elegida', 'verbo_elegido', 'lema', 'pregunta', 'correcta'],
-    plantilla: 'Elegiste «{elegida}», pero «{verbo_elegido}» es un verbo con Dativ y aquí la persona va en Akkusativ: hace falta «{lema}».\n{pregunta}\nCorrecto: «{correcta}».' },
-  { id: 'fb-ver-akk-forma', tipo: 'forma', parametros: ['elegida', 'lema', 'objeto', 'pregunta', 'correcta'],
-    plantilla: '«{elegida}» no es la forma de Akkusativ: con «{lema}» la persona o la cosa va en Akkusativ y eso es «{objeto}».\n{pregunta}\nCorrecto: «{correcta}».' },
-];
 
 // ---------- T8b: verbos muy frecuentes con Akkusativ (lista abierta: «todo lo demás»). Mismas 2 piezas por verbo; la persona o cosa va en Akkusativ ----------
 export const AKK_VERBOS = [

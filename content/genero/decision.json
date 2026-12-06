@@ -1,3 +1,0 @@
-{"kind":"decision","version":1,"tema":"genero","origen":"v2:original","items":[
-{"id":"dec-genero","tema":"genero","pasos":["¿Cómo termina la palabra?","¿Esa terminación está en la lista (die: -ung, -heit, -keit, -schaft, -tion, -in · das: -chen, -lein, -ment, -um · der: -ismus, -ling, -ist, -er)?","¿Es una excepción conocida o no hay pista, y entonces recuerdo la pieza entera con su artículo?"],"ejemplos":[{"de":"die Wohnung","es":"El departamento: termina en -ung → die."},{"de":"der Bus","es":"El bus: no hay pista en el final → recuerda la pieza «der Bus»."}]}
-]}

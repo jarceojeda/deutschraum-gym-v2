@@ -1,3 +1,0 @@
-{"kind":"decision","version":1,"tema":"orden","origen":"v2:original","items":[
-{"id":"dec-orden","tema":"orden","pasos":["¿Hay una palabra como weil, dass, wenn u obwohl que abre esta parte?","¿Es una subordinada (verbo al final) o una principal (verbo en 2.ª posición)?","¿Qué va primero: un solo bloque, y justo después el verbo?"],"ejemplos":[{"de":"Ich bleibe zu Hause, weil ich müde bin.","es":"Me quedo en casa porque estoy cansado."},{"de":"Heute bleibe ich zu Hause.","es":"Hoy me quedo en casa."}]}
-]}

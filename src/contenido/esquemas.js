@@ -1,4 +1,4 @@
-// Validadores de los esquemas de contenido de DISENO §4 (chunk, frame, orden, decision, leccion, feedback).
+// Validadores de los esquemas de contenido de DISENO §4 (chunk, frame, orden, leccion y los de cada tema).
 // Cada validador recibe UN ítem y devuelve una lista de errores {code, id, campo?, msg}; vacía = válido.
 // `validarArchivo` valida la envoltura {kind, version, tema, items} y cada ítem. Detalle en docs/ESQUEMAS.md.
 
@@ -243,19 +243,6 @@ function validarVariantes(it, pal, errs) {
   });
 }
 
-// ---------- decision: {id, tema, pasos[2–3 preguntas], ejemplos[{de, es}]} ----------
-export function validarDecision(it) {
-  const errs = []; if (!comunes(it, errs)) return errs;
-  requerido(it, 'tema', 'texto', errs);
-  if (requerido(it, 'pasos', 'array', errs)) {
-    if (it.pasos.length < 2 || it.pasos.length > 3) errs.push(err('pasos-fuera-de-rango', it.id, 'una rutina de decisión tiene 2–3 preguntas', 'pasos'));
-    for (const p of it.pasos) if (!esTexto(p) || !p.trim().startsWith('¿') || !p.trim().endsWith('?')) errs.push(err('paso-no-es-pregunta', it.id, `«${p}» debe ser una pregunta ¿…?`, 'pasos'));
-    sinJerga(it, it.pasos, errs);
-  }
-  ejemplosDeEs(it, 'ejemplos', errs);
-  return errs;
-}
-
 // ---------- leccion: {id, tema, texto, ejemplos[{de, es}], contraste?, analogia_es?} ----------
 export function validarLeccion(it) {
   const errs = []; if (!comunes(it, errs)) return errs;
@@ -278,35 +265,6 @@ export function validarLeccion(it) {
   }
   sinJerga(it, [it.texto, it.analogia_es, ...(it.ejemplos || []).map((e) => e && e.es), ...((Array.isArray(it.contraste) ? it.contraste : []).map((e) => e && e.es))], errs);
   return errs;
-}
-
-// ---------- feedback: {id, tipo, plantilla, parametros[]} ----------
-const RE_PARAM = /\{(\w+)\}/g;
-export function validarFeedback(it) {
-  const errs = []; if (!comunes(it, errs)) return errs;
-  if (requerido(it, 'tipo', 'texto', errs) && !RE_ID.test(it.tipo)) errs.push(err('id-invalido', it.id, 'el «tipo» de error sólo admite a-z, 0-9, _ . : -', 'tipo'));
-  const okPl = requerido(it, 'plantilla', 'texto', errs), okPa = requerido(it, 'parametros', 'array', errs);
-  if (!okPl) return errs;
-  if (lineas(it.plantilla) > 3) errs.push(err('mas-de-3-lineas', it.id, 'el feedback ocupa más de 3 líneas', 'plantilla'));
-  sinJerga(it, [it.plantilla], errs);
-  const usados = new Set([...it.plantilla.matchAll(RE_PARAM)].map((m) => m[1]));
-  if (okPa) {
-    for (const u of usados) if (!it.parametros.includes(u)) errs.push(err('parametro-no-declarado', it.id, `{${u}} no está en «parametros»`, 'parametros'));
-    for (const d of it.parametros) if (!usados.has(d)) errs.push(err('parametro-sin-usar', it.id, `«${d}» se declara pero no se usa`, 'parametros'));
-  }
-  // DISENO P6: qué elegiste → la pregunta que decide → la forma correcta.
-  for (const [p, code] of [['elegida', 'falta-elegida'], ['pregunta', 'falta-pregunta'], ['correcta', 'falta-correcta']]) {
-    if (!usados.has(p)) errs.push(err(code, it.id, `la plantilla debe usar {${p}}`, 'plantilla'));
-  }
-  return errs;
-}
-
-/** Rellena una plantilla de feedback. Lanza si falta algún parámetro (así un hueco nunca llega a la pantalla). */
-export function renderFeedback(fb, valores) {
-  return fb.plantilla.replace(RE_PARAM, (_, p) => {
-    if (valores == null || valores[p] === undefined || valores[p] === null) throw new Error(`falta el parámetro «${p}» del feedback ${fb.id}`);
-    return String(valores[p]).normalize('NFC');
-  });
 }
 
 // ---------- terminacion (T6): {id, fin, articulo, genero, fiabilidad, grupo, regla, excepciones[{de, es}], ejemplos[{de, es}], nivel} ----------
@@ -397,7 +355,7 @@ export function validarParticipio(it) {
   return errs;
 }
 
-export const VALIDADORES = { chunk: validarChunk, frame: validarFrame, orden: validarOrden, decision: validarDecision, leccion: validarLeccion, feedback: validarFeedback, terminacion: validarTerminacion, sustantivo: validarSustantivo, participio: validarParticipio };
+export const VALIDADORES = { chunk: validarChunk, frame: validarFrame, orden: validarOrden, leccion: validarLeccion, terminacion: validarTerminacion, sustantivo: validarSustantivo, participio: validarParticipio };
 
 /** Valida un archivo de contenido nuevo: {kind, version, tema, items[]}. */
 export function validarArchivo(doc) {

@@ -22,7 +22,7 @@ test('≥ 150 frases originales: principales con 3–5 inicios, subordinadas y c
 });
 test('todos los archivos de orden validan con su esquema y el índice los lista', () => {
   for (const e of indice().filter((x) => x.tema === 'orden' && x.kind !== 'items')) assert.deepEqual(validarArchivo(leerDoc(e.archivo)), [], e.archivo);
-  const idx = indice().filter((e) => e.tema === 'orden'); assert.equal(idx.length, 8); assert.ok(idx.every((e) => e.propio));
+  const idx = indice().filter((e) => e.tema === 'orden'); assert.equal(idx.length, 6); assert.ok(idx.every((e) => e.propio));
 });
 test('los ejercicios del disco son exactamente lo que genera el generador (reproducible)', () => {
   const g = generar(frases);

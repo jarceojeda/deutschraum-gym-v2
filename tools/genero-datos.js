@@ -98,26 +98,4 @@ export const LECCION = {
   analogia_es: 'Ya lo haces en español: todo lo que acaba en «-dad» o «-ción» es femenino (la libertad, la información). En alemán son -heit y -tion.',
 };
 
-export const DECISION = {
-  id: 'dec-genero', tema: 'genero',
-  pasos: [
-    '¿Cómo termina la palabra?',
-    '¿Esa terminación está en la lista (die: -ung, -heit, -keit, -schaft, -tion, -in · das: -chen, -lein, -ment, -um · der: -ismus, -ling, -ist, -er)?',
-    '¿Es una excepción conocida o no hay pista, y entonces recuerdo la pieza entera con su artículo?',
-  ],
-  ejemplos: [
-    { de: 'die Wohnung', es: 'El departamento: termina en -ung → die.' },
-    { de: 'der Bus', es: 'El bus: no hay pista en el final → recuerda la pieza «der Bus».' },
-  ],
-};
 
-export const FEEDBACK = [
-  { id: 'fb-gen-terminacion', tipo: 'terminacion', parametros: ['elegida', 'sustantivo', 'fin', 'pregunta', 'correcta', 'es', 'pista'],
-    plantilla: 'Elegiste «{elegida}», pero «{sustantivo}» termina en «{fin}».\n{pregunta}\nCorrecto: «{correcta} {sustantivo}» ({es}). {pista}' },
-  { id: 'fb-gen-excepcion', tipo: 'excepcion', parametros: ['elegida', 'sustantivo', 'fin', 'pregunta', 'correcta', 'es'],
-    plantilla: 'Elegiste «{elegida}», lo normal con «{fin}»; pero «{sustantivo}» es una excepción.\n{pregunta}\nCorrecto: «{correcta} {sustantivo}» ({es}).' },
-  { id: 'fb-gen-excepcion-otro', tipo: 'excepcion-otro', parametros: ['elegida', 'sustantivo', 'fin', 'normal', 'pregunta', 'correcta', 'es'],
-    plantilla: 'Elegiste «{elegida}». «{sustantivo}» termina en «{fin}» (lo normal sería «{normal}»), pero es una excepción.\n{pregunta}\nCorrecto: «{correcta} {sustantivo}» ({es}).' },
-  { id: 'fb-gen-sin-pista', tipo: 'sin-pista', parametros: ['elegida', 'sustantivo', 'pregunta', 'correcta', 'es'],
-    plantilla: 'Elegiste «{elegida}». «{sustantivo}» no termina en ninguna de las terminaciones de la lista: el final no da pista.\n{pregunta}\nCorrecto: «{correcta} {sustantivo}» ({es}); apréndela entera, con su artículo.' },
-];

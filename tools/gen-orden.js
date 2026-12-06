@@ -22,7 +22,7 @@ export function generarOrden() {
   escribir('ejercicios-mover.json', { kind: 'items', version: 1, tema: TEMA, origen: 'v2:original', items: mover });
   const rutaIdx = path.join(RAIZ, 'content', 'index.json'), idx = JSON.parse(fs.readFileSync(rutaIdx, 'utf8'));
   const n = (f) => leer(f).items.length;
-  const mias = [...FRASES.map((f) => [f, 'orden']), ['ejercicios-clasificar.json', 'items'], ['ejercicios-mover.json', 'items'], ['feedback.json', 'feedback'], ['decision.json', 'decision'], ['leccion.json', 'leccion']]
+  const mias = [...FRASES.map((f) => [f, 'orden']), ['ejercicios-clasificar.json', 'items'], ['ejercicios-mover.json', 'items'], ['leccion.json', 'leccion']]
     .map(([a, kind]) => ({ archivo: `${TEMA}/${a}`, tema: TEMA, kind, n: n(a), nucleo: false, defecto: true, propio: true }));
   const pos = idx.archivos.findIndex((e) => e.tema === TEMA), resto = idx.archivos.filter((e) => e.tema !== TEMA);
   idx.archivos = pos < 0 ? [...resto, ...mias] : [...resto.slice(0, pos), ...mias, ...resto.slice(pos)];
