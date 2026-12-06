@@ -385,6 +385,60 @@
    "nucleo": false,
    "defecto": true,
    "propio": true
+  },
+  {
+   "archivo": "genero/terminaciones.json",
+   "tema": "genero",
+   "kind": "terminacion",
+   "n": 14,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "genero/sustantivos.json",
+   "tema": "genero",
+   "kind": "sustantivo",
+   "n": 194,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "genero/ejercicios.json",
+   "tema": "genero",
+   "kind": "items",
+   "n": 194,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "genero/feedback.json",
+   "tema": "genero",
+   "kind": "feedback",
+   "n": 4,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "genero/decision.json",
+   "tema": "genero",
+   "kind": "decision",
+   "n": 1,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "genero/leccion.json",
+   "tema": "genero",
+   "kind": "leccion",
+   "n": 1,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
   }
  ]
 }

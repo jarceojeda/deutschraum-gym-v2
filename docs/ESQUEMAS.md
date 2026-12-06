@@ -10,7 +10,7 @@ content/<tema>/<archivo>.json      {kind, version, tema, origen?, items|datos}
 - `index.json`: `archivos[{archivo, tema, kind, n, nucleo, defecto}]`. `nucleo: true` = el mazo que carga el motor por defecto (verben, artikel, deklination, praepositionen, konnektoren). `mas-alla-b1` es opcional y está apagado.
 - Cada archivo lleva `version` (entero ≥ 1; se sube si cambia el esquema de ese archivo) y está en **NFC**.
 - `kind: "items"` = ejercicios del motor (esquema de la v1, validado por `DG.items.validate`). `conceptos`, `lecciones-v1` y `referencia` = material de consulta de la v1 (envoltura `{kind, version, tema, datos}`).
-- Los `kind` nuevos (`chunk`, `frame`, `orden`, `decision`, `leccion`, `feedback`) usan `{kind, version, tema, items[]}` y los validan los validadores de abajo.
+- Los `kind` nuevos (`chunk`, `frame`, `orden`, `decision`, `leccion`, `feedback`, `terminacion`, `sustantivo`) usan `{kind, version, tema, items[]}` y los validan los validadores de abajo.
 
 ## Reglas comunes
 `id`: sólo `a-z 0-9 _ . : -`, único dentro del archivo. Todo texto en NFC (un texto en NFD es error `no-nfc`). `nivel`: `A1|A2|B1`. Los textos en español no pueden contener jerga heredada (`MEMORY`, `Satzklammer`, `trigger`; código `jerga`). Los errores son `{code, id, campo?, msg}`.
@@ -55,6 +55,17 @@ content/<tema>/<archivo>.json      {kind, version, tema, origen?, items|datos}
 - La plantilla usa `{parametro}`; todo parámetro usado está declarado y todo declarado se usa.
 - Debe usar siempre `{elegida}` (qué elegiste), `{pregunta}` (la que decide) y `{correcta}` (la forma correcta); ≤ 3 líneas.
 - `renderFeedback(fb, valores)` rellena la plantilla y **lanza** si falta un parámetro (nunca llega un hueco `{x}` a la pantalla).
+
+## `terminacion` — terminación fiable del género (T6)
+`{id, fin, articulo, genero, fiabilidad, grupo, regla, excepciones[{de, es}], ejemplos[{de, es}], nivel}`
+- `fin` lleva guion (`-ung`); `articulo` ∈ `der|die|das` y concuerda con `genero` ∈ `m|f|n`; `fiabilidad` ∈ `alta|media` (`media` = hay excepciones frecuentes, p. ej. `-er`).
+- `regla` ≤ 3 líneas, sin jerga. `excepciones` es obligatorio (puede ir vacío): cada una termina igual pero lleva **otro** artículo. ≥ 3 `ejemplos` con artículo que terminan en `fin`.
+
+## `sustantivo` — sustantivo con artículo (T6)
+`{id, de, articulo, sustantivo, genero, es, tipo, fin?, tags[], nivel}`
+- `de` = `articulo` + `sustantivo`. `tipo` ∈ `terminacion` (la terminación decide), `excepcion` (termina como una regla pero lleva otro artículo) o `sin-pista` (se aprende la pieza entera).
+- `fin` es obligatorio en `terminacion` y `excepcion` (y el sustantivo debe terminar así) y está **prohibido** en `sin-pista`.
+- `content/genero/` se genera con `npm run gen-genero` (`tools/genero-datos.js` → `tools/gen-genero.js`); no se edita a mano.
 
 ## Lo que estos esquemas NO comprueban
 Que el alemán sea correcto, que haya una sola respuesta válida o que la explicación sea clara: eso lo revisa `revisor-contenido` (un modelo, no un hablante nativo) y, al final, Jorge.

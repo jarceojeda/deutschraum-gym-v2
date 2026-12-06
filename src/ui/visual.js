@@ -8,6 +8,8 @@ const ICONOS = {
   moldes: '<path d="M4 8V5h16v3"/><path d="M4 19v-3h16v3"/><rect x="8" y="10" width="8" height="4" rx="1" stroke-dasharray="2 2"/>',
   orden: '<rect x="3" y="4" width="7" height="6" rx="1.5"/><path d="M14 7h7M3 17h7M14 17h7"/>',
   progreso: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+  genero: '<rect x="2.5" y="3" width="7" height="7" rx="1"/><circle cx="17" cy="6.5" r="3.5"/><path d="M12 21l4.5-8 4.5 8z"/>',
+  mazo: '<rect x="6" y="3" width="14" height="14" rx="2"/><path d="M3 8v11a2 2 0 002 2h11"/><path d="M10 8h6M10 12h4"/>',
 };
 export function icono(h, nombre) {
   const el = h('span', { class: 'icono', 'aria-hidden': 'true' });

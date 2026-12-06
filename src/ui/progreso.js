@@ -30,6 +30,8 @@ export function crearProgreso(app) {
     const calib = [{ id: 'piezas', nombre: 'Piezas', ...sugerirRapido(app.motor.state().items, app.datos.ejercicios.map((e) => e.id), { fastMs: app.motor.cfg.fastMs }) }];
     try { calib.push(...(await app.orden.calibracion())); } catch { /* sin contenido de Orden descargado: sólo Piezas */ }
     let moldesP = null; try { moldesP = await app.moldes.progreso(); } catch { /* sin contenido de Moldes descargado: se avisa abajo */ }
+    let generoP = null; try { generoP = await app.genero.progreso(); } catch { /* sin contenido de Género descargado: se avisa abajo */ }
+    const mazoR = app.mazo.resumen();
     mostrar('progreso', () => {
       const msg = h('p', { id: 'copia-estado', class: 'dato', role: 'status', 'aria-live': 'polite' });
       agregar(raiz,
@@ -61,6 +63,22 @@ export function crearProgreso(app) {
             h('dd', {}, m.mediaMs == null ? `sin datos aún · 0 de ${m.total} dominados` : `${segundos(m.mediaMs)} de media · ${m.rapidos} de ${m.conDatos} rápidos · ${m.dominados} de ${m.total} dominados`))))
             : h('p', { class: 'dato' }, 'Abre Moldes una vez con conexión para ver aquí tu progreso.'),
           h('p', { class: 'dato' }, 'En Moldes, «rápido» es menos de 4 s en dónde y adónde, y menos de 6 s en weil · denn · deshalb (hay que leer tres cláusulas).')),
+        h('section', { class: 'tarjeta', 'aria-labelledby': 'p-genero', id: 'genero-progreso' },
+          h('h2', { id: 'p-genero' }, 'Género'),
+          generoP ? h('dl', { class: 'cifras' }, generoP.map((m) => h('div', { 'data-modo-genero': m.id },
+            h('dt', {}, m.nombre),
+            h('dd', {}, m.mediaMs == null ? `sin datos aún · 0 de ${m.total} dominadas` : `${segundos(m.mediaMs)} de media · ${m.rapidos} de ${m.conDatos} rápidas · ${m.dominados} de ${m.total} dominadas`))))
+            : h('p', { class: 'dato' }, 'Abre Género una vez con conexión para ver aquí tu progreso.'),
+          h('p', { class: 'dato' }, `En Género, «dominada» = la palabra acertada a la primera, en menos de ${segundos(4000)}, en ${dias} días distintos. Sin esa evidencia no se marca.`)),
+        h('section', { class: 'tarjeta', 'aria-labelledby': 'p-mazo', id: 'mazo-progreso' },
+          h('h2', { id: 'p-mazo' }, 'Mi mazo personal'),
+          mazoR.total
+            ? h('dl', { class: 'cifras' },
+              h('div', { 'data-mazo': 'tarjetas' }, h('dt', {}, 'Tarjetas (lo que has fallado)'), h('dd', {}, `${mazoR.total} · ${mazoR.paraRepasar} para repasar ahora`)),
+              h('div', { 'data-mazo': 'tiempos' }, h('dt', {}, 'Tiempo medio'), h('dd', {}, mazoR.mediaMs == null ? 'sin datos aún' : `${segundos(mazoR.mediaMs)} de media · ${mazoR.rapidos} de ${mazoR.conDatos} rápidas`)),
+              h('div', { 'data-mazo': 'dominadas' }, h('dt', {}, 'Dominadas'), h('dd', {}, `${mazoR.dominadas} de ${mazoR.total}`)))
+            : h('p', { class: 'dato' }, 'Aún está vacío: lo que falles en Piezas, Género, Verbos con Dativ o Moldes aparece aquí solo.'),
+          h('p', { class: 'dato' }, `En el mazo, «dominada» = acertada a la primera, en menos de ${segundos(app.mazo.fastMs)}, en ${dias} días distintos.`)),
         lentas.length ? h('section', { class: 'tarjeta', 'aria-labelledby': 'p-lentas' },
           h('h2', { id: 'p-lentas' }, 'Las que más demoras'),
           h('ul', { class: 'ejemplos', id: 'lentas' }, lentas.map((l) => h('li', {}, h('span', { lang: 'de', class: 'de' }, l.pieza), h('span', { class: 'dato' }, ` — ${segundos(l.mediaMs)} (${l.n} veces)`))))) : null,

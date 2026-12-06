@@ -8,7 +8,7 @@
   --acento: #0f5a4d; --acento-texto: #ffffff; --enlace: #0f5a4d; --sombra: 0 1px 2px rgba(27, 41, 38, .12), 0 4px 12px rgba(27, 41, 38, .08);
   --ok-fondo: #d9efe3; --ok-texto: #0d3a25; --mal-fondo: #fbe0da; --mal-texto: #5c1a12; --aviso-fondo: #fff1c9; --aviso-texto: #4a3600;
   /* un color por tema (franja de tarjeta + ícono): texto blanco encima */
-  --t-piezas: #0f5a4d; --t-sprint: #a1470a; --t-progreso: #5b3a99; --t-orden: #1f4e9c; --t-moldes: #9b2457; --t-texto: #ffffff;
+  --t-piezas: #0f5a4d; --t-sprint: #a1470a; --t-progreso: #5b3a99; --t-orden: #1f4e9c; --t-moldes: #9b2457; --t-genero: #17607f; --t-mazo: #7a4b00; --t-texto: #ffffff;
   /* orden de la oración: palabra clave (amarillo + subrayado) y verbo (verde azulado + marco + texto «verbo») */
   --k-bg: #fff1c9; --k-fg: #4a3600; --v-bg: #d3efe8; --v-fg: #07453a;
   /* género: fondo suave + texto fuerte + FORMA */
@@ -22,7 +22,7 @@
     --fondo: #101816; --superficie: #1a2522; --superficie-2: #22302c; --texto: #e8efec; --suave: #b0c1bb; --borde: #7a908a; --borde-suave: #34453f;
     --acento: #7fd1bd; --acento-texto: #0b1412; --enlace: #9fe0cf; --sombra: 0 1px 2px rgba(0, 0, 0, .5), 0 4px 12px rgba(0, 0, 0, .35);
     --ok-fondo: #1b3a2a; --ok-texto: #d7f2e1; --mal-fondo: #4a2321; --mal-texto: #ffdad4; --aviso-fondo: #4a3a10; --aviso-texto: #ffeab0;
-    --t-piezas: #7fd1bd; --t-sprint: #f2b36b; --t-progreso: #c9b1f5; --t-orden: #9dbdff; --t-moldes: #f2a6c4; --t-texto: #0b1412;
+    --t-piezas: #7fd1bd; --t-sprint: #f2b36b; --t-progreso: #c9b1f5; --t-orden: #9dbdff; --t-moldes: #f2a6c4; --t-genero: #8fd3f0; --t-mazo: #f0c36a; --t-texto: #0b1412;
     --k-bg: #4a3a10; --k-fg: #ffeab0; --v-bg: #1b4a40; --v-fg: #c4f2e6;
     --g-m-bg: #1c3556; --g-m-fg: #bcd6ff; --g-f-bg: #531d2e; --g-f-fg: #ffc9d6; --g-n-bg: #17432f; --g-n-fg: #bdf0d3; --g-pl-bg: #3a2760; --g-pl-fg: #dccbff;
     --c-nom: #c9d6d2; --c-akk: #ffb48a; --c-dat: #7fdcf0; --c-gen: #f3cf7a;
@@ -116,6 +116,7 @@ button:disabled { opacity: .6; }
 .rutina ol { margin: 0; padding-left: 1.25rem; font-size: 1rem; }
 .panel .dato { color: inherit; }
 .barra { position: sticky; bottom: 0; background: var(--fondo); padding: .75rem 0 max(.75rem, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: .5rem; }
+.barra.libre { position: static; }   /* pantallas con lista larga de botones: la barra no flota sobre las filas */
 .opciones { display: grid; gap: .6rem; }
 button.opcion { background: var(--superficie); color: var(--texto); border-color: var(--borde); width: 100%; min-height: 56px; font-size: 1.25rem; box-shadow: 0 3px 0 var(--borde-suave); }
 .gran { font-size: 1.5rem; font-weight: 700; }
@@ -158,6 +159,29 @@ label { font-weight: 600; }
 [data-pantalla^="moldes-"], [data-pantalla^="verbos-"] { --tema: var(--t-moldes); }
 [data-pantalla="moldes-practica"] .practica-cab { justify-content: space-between; }
 [data-pantalla="resumen"] { --tema: var(--t-piezas); }
+[data-pantalla^="genero-"] { --tema: var(--t-genero); } [data-pantalla^="mazo"] { --tema: var(--t-mazo); }
+[data-pantalla="genero-practica"] .practica-cab, [data-pantalla="mazo-practica"] .practica-cab { justify-content: space-between; }
+.tarjeta.tema.genero { --tema: var(--t-genero); } .tarjeta.tema.mazo { --tema: var(--t-mazo); }
+
+/* género (T6): tres botones grandes, siempre en el mismo sitio, con color + forma + palabra */
+.opciones.tres { grid-template-columns: repeat(3, 1fr); }
+.opciones.tres button.opcion { min-height: 72px; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; gap: .4rem; padding: .5rem; }
+button.opcion .forma { font-size: 1rem; line-height: 1; }
+button.opcion.g-m { background: var(--g-m-bg); color: var(--g-m-fg); border-color: var(--g-m-fg); }
+button.opcion.g-f { background: var(--g-f-bg); color: var(--g-f-fg); border-color: var(--g-f-fg); }
+button.opcion.g-n { background: var(--g-n-bg); color: var(--g-n-fg); border-color: var(--g-n-fg); }
+.terminaciones { list-style: none; padding: 0; margin: 0 0 .75rem; display: flex; flex-direction: column; gap: .5rem; }
+.terminacion { background: var(--superficie); border: 1px solid var(--borde-suave); border-radius: .75rem; padding: .5rem .75rem; }
+.terminacion p { margin: .25rem 0; }
+.cab-term { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+
+/* mazo personal (T6) */
+.chip.tema-mazo { background: var(--superficie-2); color: var(--texto); border: 1px solid var(--borde); }
+.tarjetas-mazo li button { margin-top: .5rem; }
+.nota-propia { font-style: italic; margin: .25rem 0 0; }
+.nota-editor { display: flex; flex-direction: column; gap: .5rem; margin-top: .75rem; }
+.nota-area { width: 100%; min-height: 5rem; padding: .5rem .75rem; font: inherit; color: var(--texto); background: var(--superficie); border: 2px solid var(--borde); border-radius: .75rem; resize: vertical; }
+.nota-area:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
 
 /* movimiento: sólo si la persona no pidió reducirlo */
 @media (prefers-reduced-motion: no-preference) {

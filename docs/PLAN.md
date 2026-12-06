@@ -34,7 +34,7 @@ Marca `[x]` al cerrar. Cada tarea: una rama, un PR, pruebas en verde, `docs/ESTA
 - [ ] **F4 · Consulta única.** Una sola consulta de teoría en la misma voz que reemplace `content/lecciones-v1` (que queda sólo como material).
 
 ## Fase 3 · Género, pasado y voz
-- [ ] **T6 · Género y mazo personal.** Sustantivos con artículo en color y forma; **mazo personal** (lo que fallas + frase/imagen que Jorge escribe); terminaciones fiables (-ung, -heit, -chen…).
+- [x] **T6 · Género y mazo personal.** Sustantivos con artículo en color y forma; **mazo personal** (lo que fallas + frase/imagen que Jorge escribe); terminaciones fiables (-ung, -heit, -chen…).
 - [ ] **T7 · Perfekt para hablar.** Regla práctica: Perfekt al hablar; `war/hatte/konnte` en Präteritum; sin gerundio (`ich arbeite gerade`). Piezas y moldes de pasado; minilecciones.
 - [ ] **T8 · Hablar.** Oír el modelo (TTS), decirlo, autoevaluarse; usable con moldes y piezas.
 

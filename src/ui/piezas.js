@@ -12,19 +12,23 @@ import { icono, anatomia, anillo, confeti } from './visual.js';
 import { crearOrden } from './orden.js';
 import { crearMoldes } from './moldes.js';
 import { crearVerbos } from './verbos.js';
+import { crearGenero } from './genero.js';
+import { crearMazoUI } from './mazo.js';
+import { crearMazo } from '../mazo/mazo.js';
 import { mensajeResultado } from '../piezas/formato.js';
 
 export const TAM_SERIE = 10;
 const CLAVE_MOTOR = 'dg.piezas';
 const CLAVE_LECCION = 'piezas:leccion-vista';
 
-export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.now(), semilla, historial = true, descargar, recargar, cargarOrden, cargarMoldes, cargarVerbos }) {
+export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.now(), semilla, historial = true, descargar, recargar, cargarOrden, cargarMoldes, cargarVerbos, cargarGenero }) {
   const doc = raiz.ownerDocument, win = doc.defaultView, h = crearH(doc);
   const storage = await crearAlmacenMotor(almacen);
   const motor = createEngine({
     data: datos.ejercicios, storage, key: CLAVE_MOTOR, clock: { now: ahora },
     rng: semilla == null ? Rng.create() : Rng.create(semilla),
   });
+  const mazo = await crearMazo({ almacen, ahora, semilla });   // mazo personal (T6): lo que se falla en cualquier modo entra aquí
   const porId = new Map(datos.ejercicios.map((e) => [e.id, e]));
   const ctx = { feedback: datos.feedback, decision: datos.decision, usos: datos.usos };
   let sesion = null, modo = 'practica', racha = 0, esperando = false, leccionVista = !!(await almacen.get(CLAVE_LECCION));
@@ -44,6 +48,8 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
   if (historial) win.addEventListener('popstate', () => { if (api.pantalla !== 'inicio') inicio({ empujar: false }); });
 
   const boton = (texto, onclick, clase = '', attrs = {}) => h('button', { type: 'button', class: clase, onclick, ...attrs }, texto);
+
+  const resumenMazo = () => { const r = mazo.resumen(); return r.total ? `${r.total} ${r.total === 1 ? 'tarjeta' : 'tarjetas'}, ${r.paraRepasar} para repasar ahora.` : 'Aún está vacío: lo que falles aparecerá aquí solo.'; };
 
   // ---------- inicio ----------
   function inicio({ empujar = true } = {}) {
@@ -82,6 +88,21 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
           boton('Practicar verbos con Dativ', () => verbos.abrir(), 'primario', { id: 'verbos-dativ' }),
           boton('Ver la lección (30 s)', () => verbos.abrir({ soloLeccion: true }), 'secundario', { id: 'verbos-leccion-btn' }),
           h('p', { id: 'verbos-estado', class: 'dato', role: 'status' }),
+        ),
+        h('section', { class: 'tarjeta tema genero', 'aria-labelledby': 't-genero' },
+          h('h2', { id: 't-genero' }, icono(h, 'genero'), 'Género · der, die, das'),
+          h('p', {}, 'El género se lee en el final: ', h('span', { lang: 'de', class: 'de' }, '-ung → die'), ', ', h('span', { lang: 'de', class: 'de' }, '-chen → das'), ', ', h('span', { lang: 'de', class: 'de' }, '-ismus → der'), '.'),
+          boton('Terminaciones: -ung → die', () => genero.abrir('terminaciones'), 'primario', { id: 'genero-terminaciones' }),
+          boton('Sustantivos y excepciones', () => genero.abrir('sustantivos'), 'primario', { id: 'genero-sustantivos' }),
+          boton('Ver la lección (30 s)', () => genero.abrir('terminaciones', { soloLeccion: true }), 'secundario', { id: 'genero-leccion-btn' }),
+          boton('Lista de terminaciones', () => genero.abrir('terminaciones', { lista: true }), 'secundario', { id: 'genero-lista-btn' }),
+          h('p', { id: 'genero-estado', class: 'dato', role: 'status' }),
+        ),
+        h('section', { class: 'tarjeta tema mazo', 'aria-labelledby': 't-mazo' },
+          h('h2', { id: 't-mazo' }, icono(h, 'mazo'), 'Mi mazo personal'),
+          h('p', {}, 'Lo que fallas vuelve aquí con repaso espaciado, y puedes escribir tu propia frase o imagen para recordarlo.'),
+          h('p', { class: 'dato', id: 'mazo-estado', role: 'status' }, resumenMazo()),
+          boton('Abrir mi mazo', () => mazoUI.abrir(), 'primario', { id: 'abrir-mazo' }),
         ),
         h('section', { class: 'tarjeta tema sprint', 'aria-labelledby': 't-sprint' },
           h('h2', { id: 't-sprint' }, icono(h, 'sprint'), 'Sprint · velocidad'),
@@ -171,6 +192,7 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
   function responder(elegida, it, opciones, panel, hueco) {
     const correcta = elegida === it.answer;
     const r = sesion.answer(elegida); esperando = false;
+    if (!correcta) app.alFallar(it, 'piezas');
     if (modo === 'sprint') racha = correcta ? racha + 1 : 0;
     hueco.textContent = it.answer; hueco.classList.add(correcta ? 'ok' : 'mal'); hueco.setAttribute('lang', 'de'); hueco.removeAttribute('role'); hueco.removeAttribute('aria-label');
     const barra = raiz.querySelector('#barra');
@@ -230,9 +252,12 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
   const app = { h, raiz, doc, win, boton, mostrar, inicio, motor, datos, porId, almacen, storage, ahora, descargar, recargar, empezarSprint, progreso: () => progreso.pantalla() };
   Object.defineProperty(app, 'pantalla', { get: () => api.pantalla, set: (v) => { api.pantalla = v; } });
   app.cargarOrden = cargarOrden || (() => Promise.reject(new Error('sin cargador de orden'))); app.cargarMoldes = cargarMoldes || (() => Promise.reject(new Error('sin cargador de moldes'))); app.cargarVerbos = cargarVerbos || (() => Promise.reject(new Error('sin cargador de verbos'))); app.semilla = semilla; app.alMostrar = (f) => alMostrarFns.push(f);
-  const sprint = crearSprint(app), progreso = crearProgreso(app), orden = crearOrden(app), moldes = crearMoldes(app), verbos = crearVerbos(app); app.orden = orden; app.moldes = moldes; app.verbos = verbos;
+  app.cargarGenero = cargarGenero || (() => Promise.reject(new Error('sin cargador de género')));
+  app.mazo = mazo; app.alFallar = (it, tema) => { mazo.agregar(it, tema).catch(() => { /* un fallo al guardar el mazo no interrumpe la práctica */ }); };
+  const sprint = crearSprint(app), progreso = crearProgreso(app), orden = crearOrden(app), moldes = crearMoldes(app), verbos = crearVerbos(app), genero = crearGenero(app); app.orden = orden; app.moldes = moldes; app.verbos = verbos; app.genero = genero;
+  const mazoUI = crearMazoUI(app); app.mazoUI = mazoUI;
 
   Object.defineProperty(api, 'ultimoOrden', { get: () => app.ultimoOrden }); Object.defineProperty(api, 'ultimoMolde', { get: () => app.ultimoMolde });
   inicio({ empujar: false });
-  return Object.assign(api, { inicio, leccion, practica, empezarSprint, storage, orden, moldes, verbos });
+  return Object.assign(api, { inicio, leccion, practica, empezarSprint, storage, orden, moldes, verbos, genero, mazo, mazoUI });
 }

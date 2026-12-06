@@ -112,6 +112,7 @@ export function crearMoldes(app) {
 
   function responder(elegida, it, panel, hueco) {
     const correcta = elegida === it.answer, r = sesion.answer(elegida); esperando = false;
+    if (!correcta && app.alFallar) app.alFallar(it, 'moldes');
     const ultima = sesion.done() && etapa === etapas.length - 1;
     hueco.textContent = it.answer; hueco.classList.add(correcta ? 'ok' : 'mal'); hueco.setAttribute('lang', 'de'); hueco.removeAttribute('role'); hueco.removeAttribute('aria-label');
     raiz.querySelector('#barra').replaceChildren(boton(ultima ? 'Ver resultado' : sesion.done() ? 'Siguiente molde' : 'Siguiente', pintar, 'primario', { id: 'siguiente' }));

@@ -155,7 +155,7 @@ test('archivo: cada kind se valida con su esquema', () => {
   assert.deepEqual(validarArchivo(doc('decision', [DECISION])), []);
   assert.deepEqual(validarArchivo(doc('leccion', [LECCION])), []);
   assert.deepEqual(validarArchivo(doc('feedback', [FEEDBACK])), []);
-  assert.deepEqual(Object.keys(VALIDADORES).sort(), ['chunk', 'decision', 'feedback', 'frame', 'leccion', 'orden']);
+  assert.deepEqual(Object.keys(VALIDADORES).sort(), ['chunk', 'decision', 'feedback', 'frame', 'leccion', 'orden', 'sustantivo', 'terminacion']);
 });
 test('archivo: errores de envoltura', () => {
   assert.deepEqual(codigos(validarArchivo(sin(doc('chunk', [CHUNK]), 'version'))), ['version-invalida']);

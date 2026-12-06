@@ -91,6 +91,7 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
     await p.evaluate(() => document.getElementById('siguiente').click());
   };
   await mirar('inicio');
+  await p.click('#abrir-mazo'); await p.waitForSelector('#mazo-vacio'); await mirar('mazo-vacio'); await p.click('#inicio'); await p.waitForSelector('#practicar');
   await p.click('#practicar'); await p.waitForSelector('#a-practicar'); await mirar('leccion');
   await p.click('#a-practicar'); await p.waitForSelector('button.opcion'); await mirar('practica-pregunta');
   // fallo: se pulsa cualquier opción; si fue la correcta, se pulsa otra en el siguiente ejercicio hasta ver el panel de fallo
@@ -187,6 +188,40 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
   }
   await p.waitForSelector('#resultado'); await mirar('verbos-resumen');
   if (!vFallo) { console.log('  ✖ no se pudo provocar un fallo en Verbos con Dativ'); total++; }
+  // T6: Género (lección, lista, pregunta, fallo con la rutina, mezcla, resumen, sustantivos) y Mi mazo (vacío, lista, tarjeta con editor, repaso, resumen)
+  await p.goto(p.url()); await p.waitForSelector('#genero-terminaciones'); await mirar('inicio-con-genero');
+  await p.click('#genero-leccion-btn'); await p.waitForSelector('#a-practicar-genero'); await mirar('genero-leccion');
+  await p.click('#ver-lista'); await p.waitForSelector('#lista-terminaciones'); await mirar('genero-lista');
+  await p.goto(p.url()); await p.waitForSelector('#genero-terminaciones'); await p.click('#genero-terminaciones');
+  await p.waitForSelector('#a-practicar-genero, button.opcion'); if (await p.$('#a-practicar-genero')) await p.click('#a-practicar-genero');
+  await p.waitForSelector('button.opcion'); await mirar('genero-pregunta');
+  let gFallo = false, gMezcla = false;
+  for (let i = 0; i < 80 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'genero-practica'; i++) {
+    await p.waitForSelector('button.opcion'); const bs = await p.$$eval('button.opcion', (x) => x.map((y) => y.dataset.opcion));
+    if (!gMezcla && i >= 60) { gMezcla = true; await mirar('genero-mezcla'); }
+    await p.click(`[data-opcion="${bs[(i + (gFallo ? 0 : 1)) % bs.length]}"]`); await p.waitForSelector('#siguiente');
+    if (await p.$('.panel.fallo') && !gFallo) { gFallo = true; await mirar('genero-fallo'); }
+    await siguiente('genero');
+  }
+  await p.waitForSelector('#resultado'); await mirar('genero-resumen');
+  if (!gFallo) { console.log('  ✖ no se pudo provocar un fallo en Género'); total++; }
+  await p.goto(p.url()); await p.waitForSelector('#genero-sustantivos'); await p.click('#genero-sustantivos'); await p.waitForSelector('button.opcion'); await mirar('genero-sustantivos-pregunta');
+  for (let i = 0; i < 40 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'genero-practica'; i++) {
+    await p.waitForSelector('button.opcion'); const bs = await p.$$eval('button.opcion', (x) => x.map((y) => y.dataset.opcion));
+    await p.click(`[data-opcion="${bs[i % bs.length]}"]`); await p.waitForSelector('#siguiente'); await siguiente('genero-sustantivos');
+  }
+  await p.waitForSelector('#resultado');
+  await p.goto(p.url()); await p.waitForSelector('#abrir-mazo'); await p.click('#abrir-mazo'); await p.waitForSelector('#lista-mazo'); await mirar('mazo-lista');
+  await p.click('[data-abrir]'); await p.waitForSelector('#nota-texto'); await mirar('mazo-tarjeta');
+  await p.fill('#nota-texto', 'Die Wohnung ist klein, aber schön.'); await p.click('#guardar-nota'); await p.waitForFunction(() => document.getElementById('nota-estado').textContent.length > 0); await mirar('mazo-tarjeta-guardada');
+  await p.click('#quitar'); await p.waitForSelector('#confirmar-quitar'); await mirar('mazo-quitar-confirmar'); await p.click('#cancelar-quitar');
+  await p.click('#volver-mazo'); await p.waitForSelector('#lista-mazo'); await p.click('#repasar-mazo, #repasar-igual'); await p.waitForSelector('button.opcion'); await mirar('mazo-repaso');
+  for (let i = 0; i < 40 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'mazo-practica'; i++) {
+    await p.waitForSelector('button.opcion'); const bs = await p.$$eval('button.opcion', (x) => x.map((y) => y.dataset.opcion));
+    await p.click(`[data-opcion="${bs[i % bs.length]}"]`); await p.waitForSelector('#siguiente'); await siguiente('mazo');
+  }
+  await p.waitForSelector('#resultado'); await mirar('mazo-resumen');
+  await p.goto(p.url()); await p.waitForSelector('#progreso-btn'); await p.click('#progreso-btn'); await p.waitForSelector('#genero-progreso'); await mirar('progreso-genero-y-mazo');
   // T5b: Sprint de Orden (listo, pregunta de cada tramo, fallo y resumen con comparación)
   await p.goto(p.url()); await p.waitForSelector('#sprint-orden'); await p.click('#sprint-orden'); await p.waitForSelector('#empezar-sprint-orden'); await mirar('sprint-orden-listo');
   await p.click('#empezar-sprint-orden'); await p.waitForSelector('button.opcion'); await mirar('sprint-orden-clasificar');

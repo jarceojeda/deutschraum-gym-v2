@@ -87,6 +87,7 @@ export function crearVerbos(app) {
 
   function responder(elegida, it, panel, hueco) {
     const correcta = elegida === it.answer, r = sesion.answer(elegida); esperando = false;
+    if (!correcta && app.alFallar) app.alFallar(it, 'verbos');
     hueco.textContent = it.answer; hueco.classList.add(correcta ? 'ok' : 'mal'); hueco.setAttribute('lang', 'de'); hueco.removeAttribute('role'); hueco.removeAttribute('aria-label');
     raiz.querySelector('#barra').replaceChildren(boton(sesion.done() ? 'Ver resultado' : 'Siguiente', pintar, 'primario', { id: 'siguiente' }));
     panel.replaceChildren(); panel.classList.add(correcta ? 'acierto' : 'fallo');
