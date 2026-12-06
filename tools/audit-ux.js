@@ -144,6 +144,30 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
     await p.click('#siguiente');
   }
   await p.waitForSelector('#resultado'); await mirar('orden-mover-resumen');
+  // T5: Moldes — lección, pregunta (bloque), acierto, fallo, mezcla y resumen de «dónde y adónde»; y un fallo de conectores
+  await p.click('#inicio'); await p.waitForSelector('#moldes-donde'); await mirar('inicio-con-moldes');
+  await p.click('#moldes-donde'); await p.waitForSelector('#a-practicar-moldes'); await mirar('moldes-leccion');
+  await p.click('#a-practicar-moldes'); await p.waitForSelector('button.opcion'); await mirar('moldes-pregunta');
+  let moFallo = false, moAcierto = false, moMezcla = false;
+  for (let i = 0; i < 250 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'moldes-practica'; i++) {
+    const botones = await p.$$eval('button.opcion', (bs) => bs.map((x) => x.dataset.opcion)); if (!botones.length) break;
+    await p.click(`[data-opcion="${botones[i % 3]}"]`); await p.waitForSelector('#siguiente');
+    const fallo = await p.$('.panel.fallo');
+    if (fallo && !moFallo) { moFallo = true; await mirar('moldes-fallo'); } else if (!fallo && !moAcierto) { moAcierto = true; await mirar('moldes-acierto'); }
+    if (!moMezcla && /mezclados/.test(await p.textContent('#avance'))) { moMezcla = true; await mirar('moldes-mezcla'); }
+    await p.click('#siguiente');
+  }
+  await p.waitForSelector('#resultado'); await mirar('moldes-resumen');
+  await p.click('#inicio'); await p.waitForSelector('#moldes-conectores'); await p.click('#moldes-conectores'); await p.waitForSelector('#a-practicar-moldes'); await mirar('moldes-leccion-conectores');
+  await p.click('#a-practicar-moldes'); await p.waitForSelector('button.opcion');
+  let cFallo = false;
+  for (let i = 0; i < 40 && !cFallo; i++) {
+    const botones = await p.$$eval('button.opcion', (bs) => bs.map((x) => x.dataset.opcion)); if (!botones.length) break;
+    await p.click(`[data-opcion="${botones[i % 3]}"]`); await p.waitForSelector('#siguiente');
+    if (await p.$('.panel.fallo')) { cFallo = true; await mirar('moldes-conectores-fallo'); }
+    else await p.click('#siguiente');
+  }
+  if (!moFallo || !cFallo || !moMezcla) { console.log('  ✖ no se pudo ver un fallo/mezcla en Moldes'); total++; }
   if (!oFallo || !mFallo) { console.log('  ✖ no se pudo provocar un fallo en Orden'); total++; }
   if (!sFallo) { console.log('  ✖ no se pudo provocar un fallo en el Sprint'); total++; }
   if (!vistoFallo) { console.log('  ✖ no se pudo provocar un fallo para auditar el feedback'); total++; }

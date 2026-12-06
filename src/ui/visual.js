@@ -5,6 +5,7 @@ import { generoDe, casoDe, articuloDe, CASO } from '../piezas/formato.js';
 const ICONOS = {
   piezas: '<rect x="3" y="3" width="8" height="8" rx="1.5"/><circle cx="17" cy="7" r="4"/><path d="M3 21l4-8 4 8z"/><path d="M14 17l3-3 3 3-3 3z"/>',
   sprint: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  moldes: '<path d="M4 8V5h16v3"/><path d="M4 19v-3h16v3"/><rect x="8" y="10" width="8" height="4" rx="1" stroke-dasharray="2 2"/>',
   orden: '<rect x="3" y="4" width="7" height="6" rx="1.5"/><path d="M14 7h7M3 17h7M14 17h7"/>',
   progreso: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
 };

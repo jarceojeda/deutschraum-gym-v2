@@ -24,12 +24,12 @@ Marca `[x]` al cerrar. Cada tarea: una rama, un PR, pruebas en verde, `docs/ESTA
 
 ## Fase 2 · Orden de la oración
 - [x] **T4 · Orden: Clasificar y Mover inicio.** Contenido `content/orden/` (≥ 150 frases originales con tipo principal/subordinada y 3–5 inicios válidos); modo **Clasificar** (¿verbo 2.º o al final?, con la palabra clave resaltada) y **Mover inicio** (verbo resaltado); minilección; feedback diagnóstico.
-- [ ] **T5 · Moldes.** Modo **Moldes** genérico (marco fijo + huecos, series de 8–12 y luego intercalado) usado para preposiciones (wo/wohin) y conectores (weil/denn/deshalb). 🧪 **Jorge prueba.**
+- [x] **T5 · Moldes.** Modo **Moldes** genérico (marco fijo + huecos, series de 8–12 y luego intercalado) usado para preposiciones (wo/wohin) y conectores (weil/denn/deshalb). 🧪 **Jorge prueba.**
 
 ## Fase F · Fusión de fuentes y relato (se entrelaza con las demás; lo decide Jorge tras ver `docs/PILOTO-VOZ.md`)
 - [x] **F0 · Mapa de fuentes.** `tools/mapa-fuentes.js` → `fuentes/mapa/` (45 capítulos, 105 temas de teoría, 85 competencias, 1.904 voces) + pruebas; `docs/VOZ-Y-RELATO.md` y `docs/PILOTO-VOZ.md`.
-- [ ] **F1 · Aprobar voz e historia.** Jorge responde las preguntas de `PILOTO-VOZ.md` (reparto, escena de una línea, tono). Sin esto no se reescribe nada en masa.
-- [ ] **F2 · Preposiciones y Orden en la nueva voz.** Reescribir lecciones, feedback y frases de ejercicios de `content/preposiciones/` y `content/orden/` con la voz, la escena y las voces del capítulo correspondiente; `revisor-contenido` con el punto 6.
+- [ ] **F1 · Aprobar voz e historia.** Jorge responde las preguntas de `PILOTO-VOZ.md` (¿suena a un solo texto?, ¿personajes sí o no?, tono). La síntesis de las fuentes es lo importante; historia y reparto son opcionales. Sin esto no se reescribe nada en masa.
+- [ ] **F2 · Preposiciones y Orden en la nueva voz.** Reescribir lecciones, feedback y frases de ejercicios de `content/preposiciones/` y `content/orden/` con la voz única y las voces del capítulo correspondiente (escena y personajes sólo si salen naturales); `revisor-contenido` con el punto 6.
 - [ ] **F3 · Competencias del mapa a ejercicios.** Para cada competencia (empezando por GA-12/13, GA-15–24, GA-26–30, GA-44–46): lección + práctica + feedback desde su `patron`/`evidencia` y las voces de su capítulo. Un subagente por bloque temático independiente.
 - [ ] **F4 · Consulta única.** Una sola consulta de teoría en la misma voz que reemplace `content/lecciones-v1` (que queda sólo como material).
 

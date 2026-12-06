@@ -25,6 +25,7 @@ export function crearProgreso(app) {
     const lim = segundos(app.motor.cfg.fastMs), dias = app.motor.cfg.masteryDays;
     const todas = temas[0];
     let ordenP = null; try { ordenP = await app.orden.progreso(); } catch { /* sin contenido de Orden descargado: se avisa abajo */ }
+    let moldesP = null; try { moldesP = await app.moldes.progreso(); } catch { /* sin contenido de Moldes descargado: se avisa abajo */ }
     mostrar('progreso', () => {
       const msg = h('p', { id: 'copia-estado', class: 'dato', role: 'status', 'aria-live': 'polite' });
       agregar(raiz,
@@ -49,6 +50,13 @@ export function crearProgreso(app) {
             h('dd', {}, m.mediaMs == null ? `sin datos aún · 0 de ${m.total} dominadas` : `${segundos(m.mediaMs)} de media · ${m.rapidos} de ${m.conDatos} rápidas · ${m.dominados} de ${m.total} dominadas`))))
             : h('p', { class: 'dato' }, 'Abre Orden una vez con conexión para ver aquí tu progreso.'),
           h('p', { class: 'dato' }, 'En Orden, «rápida» es menos de 4 s en Clasificar y menos de 8 s en Mover inicio (hay que leer tres frases).')),
+        h('section', { class: 'tarjeta', 'aria-labelledby': 'p-moldes', id: 'moldes-progreso' },
+          h('h2', { id: 'p-moldes' }, 'Moldes'),
+          moldesP ? h('dl', { class: 'cifras' }, moldesP.map((m) => h('div', { 'data-modo-moldes': m.id },
+            h('dt', {}, m.nombre),
+            h('dd', {}, m.mediaMs == null ? `sin datos aún · 0 de ${m.total} dominados` : `${segundos(m.mediaMs)} de media · ${m.rapidos} de ${m.conDatos} rápidos · ${m.dominados} de ${m.total} dominados`))))
+            : h('p', { class: 'dato' }, 'Abre Moldes una vez con conexión para ver aquí tu progreso.'),
+          h('p', { class: 'dato' }, 'En Moldes, «rápido» es menos de 4 s en dónde y adónde, y menos de 6 s en weil · denn · deshalb (hay que leer tres cláusulas).')),
         lentas.length ? h('section', { class: 'tarjeta', 'aria-labelledby': 'p-lentas' },
           h('h2', { id: 'p-lentas' }, 'Las que más demoras'),
           h('ul', { class: 'ejemplos', id: 'lentas' }, lentas.map((l) => h('li', {}, h('span', { lang: 'de', class: 'de' }, l.pieza), h('span', { class: 'dato' }, ` — ${segundos(l.mediaMs)} (${l.n} veces)`))))) : null,

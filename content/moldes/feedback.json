@@ -1,0 +1,5 @@
+{"kind":"feedback","version":1,"tema":"moldes","origen":"v2:original","items":[
+{"id":"fb-mol-caso","tipo":"caso","parametros":["elegida","caso_elegido","situacion","caso_correcto","pregunta","correcta"],"plantilla":"Elegiste «{elegida}», que lleva {caso_elegido}; aquí el verbo {situacion} y eso pide {caso_correcto}.\n{pregunta}\nCorrecto: «{correcta}»."},
+{"id":"fb-mol-forma","tipo":"forma","parametros":["elegida","sustantivo","genero_txt","caso_txt","articulo","extra","pregunta","correcta"],"plantilla":"«{elegida}» no cabe aquí: «{sustantivo}» es {genero_txt} y en {caso_txt} lleva «{articulo}»{extra}.\n{pregunta}\nCorrecto: «{correcta}»."},
+{"id":"fb-mol-orden","tipo":"orden","parametros":["elegida","error_txt","pregunta","correcta","conector","efecto"],"plantilla":"Elegiste «{elegida}»: {error_txt}.\n{pregunta}\nCorrecto: «{correcta}», porque «{conector}» {efecto}."}
+]}

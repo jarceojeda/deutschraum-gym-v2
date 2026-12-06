@@ -10,13 +10,14 @@ import { crearSprint } from './sprint.js';
 import { crearProgreso } from './progreso.js';
 import { icono, anatomia, anillo, confeti } from './visual.js';
 import { crearOrden } from './orden.js';
+import { crearMoldes } from './moldes.js';
 import { mensajeResultado } from '../piezas/formato.js';
 
 export const TAM_SERIE = 10;
 const CLAVE_MOTOR = 'dg.piezas';
 const CLAVE_LECCION = 'piezas:leccion-vista';
 
-export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.now(), semilla, historial = true, descargar, recargar, cargarOrden }) {
+export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.now(), semilla, historial = true, descargar, recargar, cargarOrden, cargarMoldes }) {
   const doc = raiz.ownerDocument, win = doc.defaultView, h = crearH(doc);
   const storage = await crearAlmacenMotor(almacen);
   const motor = createEngine({
@@ -63,6 +64,15 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
           boton('Mover inicio: la misma frase', () => orden.abrir('mover'), 'primario', { id: 'orden-mover' }),
           boton('Ver la lección (30 s)', () => orden.abrir('clasificar', { soloLeccion: true }), 'secundario', { id: 'orden-leccion' }),
           h('p', { id: 'orden-estado', class: 'dato', role: 'status' }),
+        ),
+        h('section', { class: 'tarjeta tema moldes', 'aria-labelledby': 't-moldes' },
+          h('h2', { id: 't-moldes' }, icono(h, 'moldes'), 'Moldes · el marco no cambia'),
+          h('p', {}, 'Un marco fijo y un hueco que varía: ', h('span', { lang: 'de', class: 'de' }, 'Ich gehe in ___'), ', ', h('span', { lang: 'de', class: 'de' }, 'weil ___'), '. Primero series del mismo marco, luego mezclados.'),
+          boton('Dónde y adónde (in · auf · an)', () => moldes.abrir('donde'), 'primario', { id: 'moldes-donde' }),
+          boton('weil · denn · deshalb', () => moldes.abrir('conectores'), 'primario', { id: 'moldes-conectores' }),
+          boton('Lección: dónde y adónde (30 s)', () => moldes.abrir('donde', { soloLeccion: true }), 'secundario', { id: 'moldes-leccion-donde' }),
+          boton('Lección: weil · denn · deshalb (30 s)', () => moldes.abrir('conectores', { soloLeccion: true }), 'secundario', { id: 'moldes-leccion-conectores' }),
+          h('p', { id: 'moldes-estado', class: 'dato', role: 'status' }),
         ),
         h('section', { class: 'tarjeta tema sprint', 'aria-labelledby': 't-sprint' },
           h('h2', { id: 't-sprint' }, icono(h, 'sprint'), 'Sprint · velocidad'),
@@ -210,10 +220,10 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
   // Contexto compartido con las pantallas de Sprint y Progreso (cada una en su archivo).
   const app = { h, raiz, doc, win, boton, mostrar, inicio, motor, datos, porId, almacen, storage, ahora, descargar, recargar, empezarSprint, progreso: () => progreso.pantalla() };
   Object.defineProperty(app, 'pantalla', { get: () => api.pantalla, set: (v) => { api.pantalla = v; } });
-  app.cargarOrden = cargarOrden || (() => Promise.reject(new Error('sin cargador de orden'))); app.semilla = semilla; app.alMostrar = (f) => alMostrarFns.push(f);
-  const sprint = crearSprint(app), progreso = crearProgreso(app), orden = crearOrden(app); app.orden = orden;
+  app.cargarOrden = cargarOrden || (() => Promise.reject(new Error('sin cargador de orden'))); app.cargarMoldes = cargarMoldes || (() => Promise.reject(new Error('sin cargador de moldes'))); app.semilla = semilla; app.alMostrar = (f) => alMostrarFns.push(f);
+  const sprint = crearSprint(app), progreso = crearProgreso(app), orden = crearOrden(app), moldes = crearMoldes(app); app.orden = orden; app.moldes = moldes;
 
-  Object.defineProperty(api, 'ultimoOrden', { get: () => app.ultimoOrden });
+  Object.defineProperty(api, 'ultimoOrden', { get: () => app.ultimoOrden }); Object.defineProperty(api, 'ultimoMolde', { get: () => app.ultimoMolde });
   inicio({ empujar: false });
-  return Object.assign(api, { inicio, leccion, practica, empezarSprint, storage, orden });
+  return Object.assign(api, { inicio, leccion, practica, empezarSprint, storage, orden, moldes });
 }

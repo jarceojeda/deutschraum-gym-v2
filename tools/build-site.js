@@ -8,7 +8,7 @@ const raíz = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const PUBLICO = ['index.html', 'manifest.webmanifest', 'icons', 'src'];
 // Temas de content/ que viajan en el sitio (la app los pide por tema con fetch; el service worker los precachea).
 // El resto de content/ (13.575 ejercicios de la v1, ≈ 8 MB) aún no lo usa ninguna pantalla: se añade cuando toque su modo.
-export const TEMAS_PUBLICOS = ['preposiciones', 'orden'];
+export const TEMAS_PUBLICOS = ['preposiciones', 'orden', 'moldes'];
 
 export function construir(destino = join(raíz, '_site')) {
   rmSync(destino, { recursive: true, force: true });

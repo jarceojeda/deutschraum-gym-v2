@@ -63,6 +63,14 @@ for (const prefijo of ['/', '/deutschraum-gym-v2/']) {
   await p.waitForSelector('#resultado'); ok(/a la primera/.test(await p.textContent('#resultado')), 'SIN RED: una serie de Mover inicio (3 frases) termina');
   const ord = await p.evaluate(() => new Promise(r => { const q = indexedDB.open('deutschraum-gym'); q.onsuccess = () => { const tx = q.result.transaction('kv'), t = tx.objectStore('kv'), a = t.get('motor:dg.orden-clasificar'), b = t.get('motor:dg.orden-mover'); tx.oncomplete = () => r([a.result, b.result].map((x) => { const j = JSON.parse(x); return { n: j.stats.answered, conTiempo: Object.values(j.items).filter((i) => i.lt && i.lt.n > 0).length }; })); }; }));
   ok(ord[0].n >= 10 && ord[0].conTiempo > 0 && ord[1].n >= 6 && ord[1].conTiempo > 0, 'los tiempos de Orden quedaron en IndexedDB (Chromium real): ' + JSON.stringify(ord));
+  // T5: Moldes SIN RED: el tema está en el precache, una ruta de «dónde y adónde» termina y los tiempos quedan en IndexedDB
+  ok(['marcos', 'ejercicios-donde', 'ejercicios-conectores', 'feedback', 'decision', 'leccion'].every(f => cache.urls.some(u => u.endsWith(`/content/moldes/${f}.json`))), 'el tema «moldes» está en el precache');
+  await p.goto(base); await p.waitForSelector('body[data-listo="1"]');
+  await p.click('#moldes-donde'); await p.click('#a-practicar-moldes');
+  for (let i = 0; i < 250; i++) { await p.waitForSelector('button.opcion, #resultado'); if (await p.$('#resultado')) break; await p.click('button.opcion'); await p.waitForSelector('#siguiente'); await p.click('#siguiente'); }
+  await p.waitForSelector('#resultado'); ok(/de 28 a la primera/.test(await p.textContent('#resultado')), 'SIN RED: una ruta de Moldes (28 preguntas) termina: ' + await p.textContent('#resultado'));
+  const mol = await p.evaluate(() => new Promise(r => { const q = indexedDB.open('deutschraum-gym'); q.onsuccess = () => { const g = q.result.transaction('kv').objectStore('kv').get('motor:dg.moldes-donde'); g.onsuccess = () => { const j = JSON.parse(g.result); r({ n: j.stats.answered, conTiempo: Object.values(j.items).filter((i) => i.lt && i.lt.n > 0).length }); }; }; }));
+  ok(mol.n >= 28 && mol.conTiempo > 0, 'los tiempos de Moldes quedaron en IndexedDB (Chromium real): ' + JSON.stringify(mol));
   ok(errs.length === 0, 'sin errores de página' + (errs.length ? ': ' + errs[0] : ''));
   await ctx.close(); srv.close();
 }
