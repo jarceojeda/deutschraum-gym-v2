@@ -28,10 +28,10 @@ Marca `[x]` al cerrar. Cada tarea: una rama, un PR, pruebas en verde, `docs/ESTA
 
 ## Fase F · Fusión de fuentes y relato (se entrelaza con las demás; lo decide Jorge tras ver `docs/PILOTO-VOZ.md`)
 - [x] **F0 · Mapa de fuentes.** `tools/mapa-fuentes.js` → `fuentes/mapa/` (45 capítulos, 105 temas de teoría, 85 competencias, 1.904 voces) + pruebas; `docs/VOZ-Y-RELATO.md` y `docs/PILOTO-VOZ.md`.
-- [ ] **F1 · Aprobar voz e historia.** Jorge responde las preguntas de `PILOTO-VOZ.md` (¿suena a un solo texto?, ¿personajes sí o no?, tono). La síntesis de las fuentes es lo importante; historia y reparto son opcionales. Sin esto no se reescribe nada en masa.
-- [ ] **F2 · Preposiciones y Orden en la nueva voz.** Reescribir lecciones, feedback y frases de ejercicios de `content/preposiciones/` y `content/orden/` con la voz única y las voces del capítulo correspondiente (escena y personajes sólo si salen naturales); `revisor-contenido` con el punto 6.
-- [ ] **F3 · Competencias del mapa a ejercicios.** Para cada competencia (empezando por GA-12/13, GA-15–24, GA-26–30, GA-44–46): lección + práctica + feedback desde su `patron`/`evidencia` y las voces de su capítulo. Un subagente por bloque temático independiente.
-- [ ] **F4 · Consulta única.** Una sola consulta de teoría en la misma voz que reemplace `content/lecciones-v1` (que queda sólo como material).
+- [ ] **F1 · Aprobar voz e historia.** Jorge responde las preguntas de `PILOTO-VOZ.md` (¿suena a un solo texto?, ¿personajes sí o no?, tono). La síntesis de las fuentes es lo importante; historia y reparto son opcionales. Sin esto no se reescribe nada en masa. *(Se hace dentro de T10.)*
+- [ ] **F2 · Preposiciones y Orden en la nueva voz.** Reescribir lecciones, feedback y frases de ejercicios de `content/preposiciones/` y `content/orden/` con la voz única y las voces del capítulo correspondiente (escena y personajes sólo si salen naturales); `revisor-contenido` con el punto 6. *(Se hace dentro de T10.)*
+- [ ] **F3 · Competencias del mapa a ejercicios.** Para cada competencia (empezando por GA-12/13, GA-15–24, GA-26–30, GA-44–46): lección + práctica + feedback desde su `patron`/`evidencia` y las voces de su capítulo. Un subagente por bloque temático independiente. *(Se hace dentro de T10.)*
+- [ ] **F4 · Consulta única.** Una sola consulta de teoría en la misma voz que reemplace `content/lecciones-v1` (que queda sólo como material). *(Se hace dentro de T10.)*
 
 ## Fase 3 · Género, pasado y voz
 - [x] **T6 · Género y mazo personal.** Sustantivos con artículo en color y forma; **mazo personal** (lo que fallas + frase/imagen que Jorge escribe); terminaciones fiables (-ung, -heit, -chen…).
@@ -42,7 +42,7 @@ Marca `[x]` al cerrar. Cada tarea: una rama, un PR, pruebas en verde, `docs/ESTA
 
 ## Fase 4 · Caso, explicaciones y cierre
 - [x] **T9 · Caso y adjetivos con rutina de decisión** (reutiliza `deklination` de la v1; tabla que se retira; feedback diagnóstico). *(Hecho: tarjeta «Caso y adjetivos» en el grupo «Preposiciones y casos»; 92 frases de artículo (der/den/dem…) y 72 de adjetivo (-e/-en/-er/-es/-em), con rutina de 3 preguntas, feedback por tipo de error, series por bloques, Sprint de 20, mazo y «Mi progreso»; ver `docs/ESTADO.md`. Fuera de T9: dativ-plural, n-deklination, Genitiv, relativpronomen, Steigerung y declinación completa de sustantivos.)*
-- [ ] **T10 · Lecciones y consulta.** Reescribir las lecciones restantes con la plantilla de `DISENO.md` §P7 (usar subagentes por tema si son independientes) y una consulta clara.
+- [ ] **T10 · Lecciones, consulta, inicio simple y voz fusionada** (absorbe F1–F4). Aclaraciones de Jorge: «voz» NO es audio, es que todo el contenido (lecciones, explicaciones, feedback, frases, consulta) se lea como UN SOLO TEXTO fusionado de las 4 fuentes, sin etiquetas de origen ni estilos mezclados; «Un año en Leipzig» sigue opcional y discreta. Partes por prioridad (si algo no alcanza, se corta desde el final y se anota en ESTADO): **A** inicio simplificado (un solo camino «Siguiente recomendado», pocas entradas visibles, el resto a un toque, sin perder funciones; 390×844); **B** consulta única sin red (F4; reemplaza `lecciones-v1`, que queda sólo como material); **C** lecciones que faltan con la plantilla de `DISENO.md` §P7; **D** F2: Preposiciones y Orden en la voz fusionada; **E** F3: competencias del mapa (GA-12/13, GA-15–24, GA-26–30, GA-44–46) a lección + práctica + feedback. No se crean tareas nuevas: lo pendiente va a ESTADO. `revisor-contenido` obligatorio (incluye «se lee como un solo texto»).
 - [ ] **T11 · Auditoría v2.** Portar y ejecutar `audit-contenido`, `audit-ux`, `check-pwa`; informe `docs/AUDITORIA.md`.
 
 ## Reglas de ejecución
