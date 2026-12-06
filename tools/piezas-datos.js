@@ -47,7 +47,7 @@ aus|Dat|f|Küche|de la cocina|Es duftet ___.|Huele bien: viene de la cocina.|dur
 aus|Dat|f|Flasche|de la botella|Er trinkt das Wasser direkt ___.|Él bebe el agua directamente de la botella.|mit|um|A1
 aus|Dat|n|Glas|del vaso|Sie trinkt Saft ___.|Ella bebe jugo del vaso.|gegen|für|A1
 aus|Dat|f|Stadt|de la ciudad|Mein Freund kommt ___.|Mi amigo es de la ciudad.|bei|durch|A1
-außer|Dat|m|Chef|excepto el jefe|Alle sind schon da, ___.|Todos están ya aquí, excepto el jefe.|mit|seit|B1
+außer|Dat|m|Chef|excepto el jefe|Alle sind schon da, ___.|Ya llegaron todos, excepto el jefe.|mit|seit|B1
 außer|Dat|m:mein|Bruder|excepto mi hermano|Meine ganze Familie wohnt hier, ___.|Toda mi familia vive aquí, excepto mi hermano.|gegen|bei|B1
 außer|Dat|f|Nachbarin|excepto la vecina|Alle sind gekommen, ___.|Todos vinieron, excepto la vecina.|mit|seit|B1
 außer|Dat|pl|Kindern|excepto los niños|Alle essen Fisch, ___.|Todos comen pescado, excepto los niños.|für|durch|B1
@@ -116,7 +116,7 @@ zu|Dat|m|Friseur|a la peluquería|Ich muss morgen ___.|Mañana tengo que ir a la
 zu|Dat|f|Apotheke|a la farmacia|Er geht schnell ___.|Él va rápido a la farmacia.|bei|aus|A1
 gegenüber|Dat|m|Bahnhof|enfrente de la estación|Das Hotel liegt ___.|El hotel está enfrente de la estación.|in:Dat|aus|B1
 gegenüber|Dat|f|Schule|enfrente del colegio|Es gibt einen Supermarkt ___.|Hay un supermercado enfrente del colegio.|in:Dat|aus|B1
-gegenüber|Dat|n|Rathaus|enfrente del municipalidad|Das Café ist ___.|El café está enfrente del municipalidad.|in:Dat|aus|B1
+gegenüber|Dat|n|Rathaus|enfrente de la municipalidad|Das Café ist ___.|El café está enfrente del municipalidad.|in:Dat|aus|B1
 durch|Akk|m|Park|por el parque|Wir gehen ___ nach Hause.|Volvemos a casa por el parque.|um|ohne|A2
 durch|Akk|f|Stadt|por la ciudad|Der Bus fährt ___.|La micro recorre la ciudad.|mit|aus|A2
 durch|Akk|n|Fenster|por la ventana|Die Sonne scheint ___.|El sol entra por la ventana.|gegen|ohne|A2
