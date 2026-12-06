@@ -286,6 +286,60 @@
    "nucleo": false,
    "defecto": true,
    "propio": true
+  },
+  {
+   "archivo": "moldes/marcos.json",
+   "tema": "moldes",
+   "kind": "frame",
+   "n": 12,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "moldes/ejercicios-donde.json",
+   "tema": "moldes",
+   "kind": "items",
+   "n": 60,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "moldes/ejercicios-conectores.json",
+   "tema": "moldes",
+   "kind": "items",
+   "n": 60,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "moldes/feedback.json",
+   "tema": "moldes",
+   "kind": "feedback",
+   "n": 3,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "moldes/decision.json",
+   "tema": "moldes",
+   "kind": "decision",
+   "n": 2,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "moldes/leccion.json",
+   "tema": "moldes",
+   "kind": "leccion",
+   "n": 2,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
   }
  ]
 }

@@ -14,6 +14,7 @@
     "check-pwa": "node tools/check-pwa.js",
     "gen-piezas": "node tools/gen-piezas.js",
     "gen-orden": "node tools/gen-orden.js",
+    "gen-moldes": "node tools/gen-moldes.js",
     "audit-ux": "node tools/audit-ux.js",
     "mapa": "node tools/mapa-fuentes.js"
   },

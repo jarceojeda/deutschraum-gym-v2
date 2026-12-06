@@ -22,9 +22,12 @@ content/<tema>/<archivo>.json      {kind, version, tema, origen?, items|datos}
 - `genero` opcional: `m|f|n|pl`. `tags`: lista de textos sin repetir.
 
 ## `frame` — el molde
-`{id, plantilla, huecos[{respuesta, es, distractores?}], caso, nota, nivel}`
-- `plantilla` con **un solo** `___`. `huecos` ≥ 2 (la serie de 8–12 se exige en el modo Moldes, T5); sin respuestas repetidas; un distractor nunca repite su respuesta.
+`{id, plantilla, huecos[{respuesta, es, distractores?, tipos?}], caso, nota, nivel, grupo?, pregunta?}`
+- `plantilla` con **un solo** `___`. `huecos` ≥ 2; sin respuestas repetidas; un distractor nunca repite su respuesta.
 - `caso`: `Nom|Akk|Dat|Gen|mixto`. `nota`: ≤ 3 líneas.
+- **Campos añadidos en T5 (prueba escrita antes, `tests/moldes-esquema.test.js`)**, opcionales en `validarFrame`: `tipos` (un tipo de error por cada distractor, mismo orden y largo; el feedback se elige por tipo), `grupo` (id: los marcos del mismo grupo se confunden entre sí y se intercalan) y `pregunta` (`¿…?`: la que decide).
+- `validarMolde(it)` = `validarFrame` + lo que exige el modo Moldes: `grupo` y `pregunta`, **serie de 8–12 huecos**, ≥ 2 distractores por hueco, con `tipos` y sin repetidos. `validarMoldes(lista)` además pide ids y plantillas únicos y **≥ 2 marcos por grupo**.
+- `content/moldes/` = `marcos.json` (`kind: frame`) + `ejercicios-donde.json` / `ejercicios-conectores.json` (`kind: items`, del módulo `praepositionen` / `konnektoren` del motor) + `feedback.json`, `decision.json` (una rutina por uso) y `leccion.json` (una lección por uso). Los genera `tools/gen-moldes.js` (`npm run gen-moldes`) desde `tools/moldes-datos.js`; hay una prueba de reproducibilidad. Cada hueco = un ejercicio con el mismo marco y 3 opciones; `meta.tipos[opción]` guía el diagnóstico (`src/moldes/diagnostico.js`).
 
 ## `orden` — frase para clasificar y mover el inicio
 `{id, frase, tipo, inicios[], verbo_pos, nivel}`

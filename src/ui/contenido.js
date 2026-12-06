@@ -15,3 +15,11 @@ export async function cargarOrden({ cargar, base = 'content/orden/' } = {}) {
   const [clasificar, mover, feedback, decision, leccion] = await Promise.all(ARCHIVOS_ORDEN.map((a) => pedir(`${base}${a}.json`)));
   return { clasificar: clasificar.items, mover: mover.items, feedback: feedback.items, decision: decision.items[0], leccion: leccion.items[0] };
 }
+
+// Moldes (T5): sólo se pide cuando la persona abre un molde.
+const ARCHIVOS_MOLDES = ['marcos', 'ejercicios-donde', 'ejercicios-conectores', 'feedback', 'decision', 'leccion'];
+export async function cargarMoldes({ cargar, base = 'content/moldes/' } = {}) {
+  const pedir = cargar || (async (ruta) => { const r = await fetch(new URL(ruta, document.baseURI)); if (!r.ok) throw new Error(`${ruta}: ${r.status}`); return r.json(); });
+  const [marcos, donde, conectores, feedback, decision, leccion] = await Promise.all(ARCHIVOS_MOLDES.map((a) => pedir(`${base}${a}.json`)));
+  return { marcos: marcos.items, donde: donde.items, conectores: conectores.items, feedback: feedback.items, decision: decision.items, leccion: leccion.items };
+}

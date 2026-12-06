@@ -18,6 +18,10 @@ export const CONJUNCIONES_AMBIGUAS = ['als', 'bis', 'seit', 'während'];
 export const SUJETOS = ['ich', 'du', 'er', 'sie', 'es', 'wir', 'ihr', 'man'];
 // Conectores que unen dos frases principales: no mandan el verbo al final ni cuentan como primera posición.
 export const COORDINANTES = ['und', 'aber', 'denn', 'oder', 'sondern'];
+// Modo Moldes (T5): una serie son 8–12 huecos con el mismo marco; cada hueco lleva ≥ 2 distractores con su tipo de error.
+export const MOLDE_MIN_HUECOS = 8;
+export const MOLDE_MAX_HUECOS = 12;
+export const MOLDE_MIN_DISTRACTORES = 2;
 
 const RE_ID = /^[a-z0-9][a-z0-9_.:-]*$/;
 const err = (code, id, msg, campo) => ({ code, id: id ?? null, ...(campo ? { campo } : {}), msg });
@@ -108,8 +112,52 @@ export function validarFrame(it) {
       if (vistos.has(h.respuesta)) errs.push(err('hueco-repetido', it.id, `hueco repetido: «${h.respuesta}»`, 'huecos')); vistos.add(h.respuesta);
       if (h.distractores !== undefined && (!Array.isArray(h.distractores) || h.distractores.some((d) => !esTexto(d)))) errs.push(err('tipo-invalido', it.id, '«distractores» debe ser una lista de textos', 'huecos'));
       else if ((h.distractores || []).includes(h.respuesta)) errs.push(err('distractor-es-respuesta', it.id, `el distractor repite la respuesta «${h.respuesta}»`, 'huecos'));
+      // T5: `tipos[i]` dice qué clase de error es `distractores[i]` (el feedback se elige por tipo, no por ejercicio).
+      if (h.tipos !== undefined) {
+        if (!Array.isArray(h.tipos) || !Array.isArray(h.distractores) || h.tipos.length !== h.distractores.length) errs.push(err('tipos-desalineados', it.id, '«tipos» debe tener un tipo por cada distractor, en el mismo orden', 'huecos'));
+        else for (const t of h.tipos) if (!esTexto(t) || !RE_ID.test(t)) { errs.push(err('id-invalido', it.id, `tipo de error inválido: «${t}»`, 'huecos')); break; }
+      }
     }
   }
+  // T5: `grupo` reúne los marcos que se confunden entre sí (se intercalan); `pregunta` es la que decide.
+  if (it.grupo !== undefined && (!esTexto(it.grupo) || !RE_ID.test(it.grupo))) errs.push(err('id-invalido', it.id, '«grupo» sólo admite a-z, 0-9, _ . : -', 'grupo'));
+  if (it.pregunta !== undefined) {
+    if (!esTexto(it.pregunta) || !it.pregunta.trim().startsWith('¿') || !it.pregunta.trim().endsWith('?')) errs.push(err('paso-no-es-pregunta', it.id, '«pregunta» debe ser una pregunta ¿…?', 'pregunta'));
+    else sinJerga(it, [it.pregunta], errs);
+  }
+  return errs;
+}
+
+// ---------- molde: un frame listo para el modo Moldes (serie de 8–12 con el mismo marco) ----------
+export function validarMolde(it) {
+  const errs = validarFrame(it);
+  if (!it || typeof it !== 'object' || Array.isArray(it)) return errs;
+  if (it.grupo === undefined) errs.push(err('molde-sin-grupo', it.id, 'un molde necesita «grupo» (los marcos que se confunden)', 'grupo'));
+  if (it.pregunta === undefined) errs.push(err('molde-sin-pregunta', it.id, 'un molde necesita «pregunta» (la que decide)', 'pregunta'));
+  if (Array.isArray(it.huecos)) {
+    const n = it.huecos.length;
+    if (n < MOLDE_MIN_HUECOS || n > MOLDE_MAX_HUECOS) errs.push(err('molde-serie-fuera-de-rango', it.id, `una serie lleva entre ${MOLDE_MIN_HUECOS} y ${MOLDE_MAX_HUECOS} huecos (hay ${n})`, 'huecos'));
+    for (const h of it.huecos) {
+      if (!h || typeof h !== 'object') continue;
+      const d = Array.isArray(h.distractores) ? h.distractores : [];
+      if (d.length < MOLDE_MIN_DISTRACTORES) errs.push(err('molde-pocos-distractores', it.id, `cada hueco necesita al menos ${MOLDE_MIN_DISTRACTORES} distractores («${h.respuesta}»)`, 'huecos'));
+      if (new Set(d).size !== d.length) errs.push(err('distractores-repetidos', it.id, `distractores repetidos en «${h.respuesta}»`, 'huecos'));
+      if (h.tipos === undefined && d.length) errs.push(err('tipos-desalineados', it.id, `falta «tipos» en «${h.respuesta}»`, 'huecos'));
+    }
+  }
+  return errs;
+}
+
+/** Valida una lista de moldes juntos: ids y plantillas únicos, y cada grupo con ≥ 2 marcos (si no, no hay nada que intercalar). */
+export function validarMoldes(items) {
+  const errs = [], ids = new Set(), plantillas = new Set(), grupos = new Map();
+  for (const it of items) {
+    errs.push(...validarMolde(it));
+    if (ids.has(it.id)) errs.push(err('id-repetido', it.id, 'id repetido')); ids.add(it.id);
+    if (plantillas.has(it.plantilla)) errs.push(err('plantilla-repetida', it.id, `la plantilla «${it.plantilla}» ya existe`, 'plantilla')); plantillas.add(it.plantilla);
+    if (it.grupo) grupos.set(it.grupo, (grupos.get(it.grupo) || 0) + 1);
+  }
+  for (const [g, n] of grupos) if (n < 2) errs.push(err('grupo-con-un-solo-marco', null, `el grupo «${g}» tiene un solo marco: no hay con qué intercalarlo`, 'grupo'));
   return errs;
 }
 

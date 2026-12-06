@@ -55,13 +55,14 @@ test('sitio completo: todo lo referenciado por index.html y el manifest está pr
   assert.ok(existsSync(join(r.destino, 'sw.js')));
 });
 
-test('T2/T4: los temas «preposiciones» y «orden» viajan en el sitio y en el precache; el resto de content/ no (ni las frases fuente de Orden)', () => {
+test('T2/T4/T5: los temas «preposiciones», «orden» y «moldes» viajan en el sitio y en el precache; el resto de content/ no (ni las frases fuente de Orden)', () => {
   const r = construir(join(temp(), 'site2'));
   for (const f of ['piezas', 'ejercicios', 'feedback', 'decision', 'leccion', 'usos']) assert.ok(r.assets.includes(`./content/preposiciones/${f}.json`), f);
   for (const f of ['ejercicios-clasificar', 'ejercicios-mover', 'feedback', 'decision', 'leccion']) assert.ok(r.assets.includes(`./content/orden/${f}.json`), f);
+  for (const f of ['marcos', 'ejercicios-donde', 'ejercicios-conectores', 'feedback', 'decision', 'leccion']) assert.ok(r.assets.includes(`./content/moldes/${f}.json`), f);
   assert.ok(!r.assets.some(a => /frases-/.test(a)), 'las frases fuente no se publican');
-  assert.ok(!r.assets.some(a => a.startsWith('./content/') && !a.startsWith('./content/preposiciones/') && !a.startsWith('./content/orden/')), 'sólo los temas públicos');
-  for (const f of ['./src/orden/generar.js', './src/orden/diagnostico.js', './src/ui/orden.js']) assert.ok(r.assets.includes(f), f);
+  assert.ok(!r.assets.some(a => a.startsWith('./content/') && !a.startsWith('./content/preposiciones/') && !a.startsWith('./content/orden/') && !a.startsWith('./content/moldes/')), 'sólo los temas públicos');
+  for (const f of ['./src/orden/generar.js', './src/orden/diagnostico.js', './src/ui/orden.js', './src/moldes/ruta.js', './src/moldes/diagnostico.js', './src/ui/moldes.js']) assert.ok(r.assets.includes(f), f);
   for (const f of ['./src/piezas/diagnostico.js', './src/contenido/esquemas.js', './src/engine/engine.js', './src/storage/motor.js']) assert.ok(r.assets.includes(f), f);
   const bytes = r.assets.filter(a => a !== './').reduce((s, a) => s + readFileSync(join(r.destino, a)).length, 0);
   assert.ok(bytes < 1.5e6, 'el sitio sigue siendo pequeño: ' + bytes);
