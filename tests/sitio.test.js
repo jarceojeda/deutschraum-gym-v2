@@ -55,16 +55,18 @@ test('sitio completo: todo lo referenciado por index.html y el manifest está pr
   assert.ok(existsSync(join(r.destino, 'sw.js')));
 });
 
-test('T2/T4/T5: los temas «preposiciones», «orden», «moldes», «verbos-dativ» y «genero» viajan en el sitio y en el precache; el resto de content/ no (ni las frases fuente de Orden)', () => {
+test('T2/T4/T5: los temas «preposiciones», «orden», «moldes», «verbos-dativ», «genero» y «pasado» viajan en el sitio y en el precache; el resto de content/ no (ni las frases fuente de Orden)', () => {
   const r = construir(join(temp(), 'site2'));
   for (const f of ['piezas', 'ejercicios', 'feedback', 'decision', 'leccion', 'usos']) assert.ok(r.assets.includes(`./content/preposiciones/${f}.json`), f);
   for (const f of ['ejercicios-clasificar', 'ejercicios-mover', 'feedback', 'decision', 'leccion']) assert.ok(r.assets.includes(`./content/orden/${f}.json`), f);
   for (const f of ['marcos', 'ejercicios-donde', 'ejercicios-conectores', 'feedback', 'decision', 'leccion']) assert.ok(r.assets.includes(`./content/moldes/${f}.json`), f);
   for (const f of ['ejercicios', 'feedback', 'decision', 'leccion']) assert.ok(r.assets.includes(`./content/verbos-dativ/${f}.json`), f);
   for (const f of ['ejercicios', 'terminaciones', 'feedback', 'decision', 'leccion']) assert.ok(r.assets.includes(`./content/genero/${f}.json`), `genero/${f}`);   // T6
+  for (const f of ['datos', 'marcos', 'moldes', 'feedback', 'decision', 'leccion']) assert.ok(r.assets.includes(`./content/pasado/${f}.json`), `pasado/${f}`);   // T7
+  for (const f of ['ejercicios', 'conjugar', 'participios']) assert.ok(!r.assets.includes(`./content/pasado/${f}.json`), `pasado/${f} se genera en el navegador, no viaja`);
   assert.ok(!r.assets.some(a => /frases-/.test(a)), 'las frases fuente no se publican');
-  assert.ok(!r.assets.some(a => a.startsWith('./content/') && !a.startsWith('./content/preposiciones/') && !a.startsWith('./content/orden/') && !a.startsWith('./content/moldes/') && !a.startsWith('./content/verbos-dativ/') && !a.startsWith('./content/genero/')), 'sólo los temas públicos');
-  for (const f of ['./src/orden/generar.js', './src/orden/diagnostico.js', './src/ui/orden.js', './src/moldes/ruta.js', './src/moldes/diagnostico.js', './src/ui/moldes.js', './src/ui/verbos.js', './src/verbos/diagnostico.js', './src/ui/genero.js', './src/genero/diagnostico.js', './src/ui/mazo.js', './src/mazo/mazo.js']) assert.ok(r.assets.includes(f), f);
+  assert.ok(!r.assets.some(a => a.startsWith('./content/') && !a.startsWith('./content/preposiciones/') && !a.startsWith('./content/orden/') && !a.startsWith('./content/moldes/') && !a.startsWith('./content/verbos-dativ/') && !a.startsWith('./content/genero/') && !a.startsWith('./content/pasado/')), 'sólo los temas públicos');
+  for (const f of ['./src/orden/generar.js', './src/orden/diagnostico.js', './src/ui/orden.js', './src/moldes/ruta.js', './src/moldes/diagnostico.js', './src/ui/moldes.js', './src/ui/verbos.js', './src/verbos/diagnostico.js', './src/ui/genero.js', './src/genero/diagnostico.js', './src/ui/mazo.js', './src/mazo/mazo.js', './src/ui/pasado.js', './src/pasado/generar.js', './src/pasado/diagnostico.js', './src/pasado/ruta.js']) assert.ok(r.assets.includes(f), f);
   for (const f of ['./src/piezas/diagnostico.js', './src/contenido/esquemas.js', './src/engine/engine.js', './src/storage/motor.js']) assert.ok(r.assets.includes(f), f);
   const bytes = r.assets.filter(a => a !== './').reduce((s, a) => s + readFileSync(join(r.destino, a)).length, 0);
   assert.ok(bytes < 1.5e6, 'el sitio sigue siendo pequeño: ' + bytes);

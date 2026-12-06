@@ -121,7 +121,7 @@ export function generar(D) {
       conjugar.push(ejercicio({
         id: `pas-conj-pres-${id}-${i + 1}`, nivel: v.nivel, skill: 'pasado-conjugar-presente', prompt: `${P.pron} ___`, answer: ok, options: [ok, ...d.keys()], hint: `Pista: «${v.es}» · ahora`, translation: `${v.es} — ${P.es}, ahora`,
         explanation: `«${P.pron} ${ok}» = ${v.es} — ${P.es}, ahora.${pr.irr ? ` Con du y er cambia: ${cambio}.` : ''}`, tag: `pasado:conj:${v.lema}`,
-        meta: { clase: 'conj-pres', rutina: 'conjugar', lema: v.lema, sujeto: P.pron, explica: 'la terminación cambia', cambio, tipos: Object.fromEntries([...d].map(([f, t]) => [f, t])) },
+        meta: { clase: 'conj-pres', rutina: 'conjugar', lema: v.lema, glosa: v.es, grupo: v.aux, nivel: v.nivel, sujeto: P.pron, explica: 'la terminación cambia', cambio, tipos: Object.fromEntries([...d].map(([f, t]) => [f, t])) },
       }));
       // Perfekt: auxiliar concordado + participio que no cambia
       const pieza = `${auxes[i]} ${v.part}`, otroAux = `${P.aux[sein ? 0 : 1]} ${v.part}`;
@@ -131,7 +131,7 @@ export function generar(D) {
         id: `pas-conj-perf-${id}-${i + 1}`, nivel: v.nivel, skill: 'pasado-conjugar-perfekt', prompt: `${P.pron} ___`, answer: pieza, options: [pieza, persona, otroAux, malPart], hint: `Pista: «${v.es}» · pasado`, translation: `${v.es} — ${P.es}, pasado`,
         explanation: `«${P.pron} ${pieza}» = ${v.es} — ${P.es}, pasado. Cambia el auxiliar; el participio queda igual: ${regla}.`, tag: `pasado:conj:${v.lema}`,
         meta: {
-          clase: 'conj-perfekt', rutina: 'conjugar', lema: v.lema, sujeto: P.pron, aux: v.aux, aux_correcto: auxes[i], motivo: MOTIVO[v.aux], explica: 'cambia el auxiliar (el participio queda igual)', regla_part: regla,
+          clase: 'conj-perfekt', rutina: 'conjugar', lema: v.lema, glosa: v.es, grupo: v.aux, nivel: v.nivel, sujeto: P.pron, aux: v.aux, aux_correcto: auxes[i], motivo: MOTIVO[v.aux], explica: 'cambia el auxiliar (el participio queda igual)', regla_part: regla,
           tipos: { [persona]: { t: 'persona' }, [otroAux]: { t: 'auxiliar' }, [malPart]: tipoMal(v) },
         },
       }));
@@ -145,7 +145,7 @@ export function generar(D) {
       conjugar.push(ejercicio({
         id: `pas-conj-pret-${ascii(s.lema)}-${i + 1}`, nivel: s.nivel, skill: 'pasado-conjugar-preteritum', prompt: `${P.pron} ___`, answer: ok, options: [ok, ...d.keys()], hint: `Pista: «${s.es}» · pasado, sin habe/bin`, translation: `${s.es} — ${P.es}, pasado`,
         explanation: `«${P.pron} ${ok}» = ${s.es} — ${P.es}, pasado. «${s.lema}» es de los 7 verbos cortos: al hablar va solo en Präteritum.`, tag: `pasado:conj:${s.lema}`,
-        meta: { clase: 'conj-pret', rutina: 'conjugar', lema: s.lema, sujeto: P.pron, explica: 'la terminación cambia', tipos: Object.fromEntries(d) },
+        meta: { clase: 'conj-pret', rutina: 'conjugar', lema: s.lema, glosa: s.es, grupo: 'siete', nivel: s.nivel, sujeto: P.pron, explica: 'la terminación cambia', tipos: Object.fromEntries(d) },
       }));
     });
   }

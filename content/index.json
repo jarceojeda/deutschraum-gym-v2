@@ -486,6 +486,14 @@
    "propio": true
   },
   {
+   "archivo": "pasado/datos.json",
+   "tema": "pasado",
+   "kind": "datos-pasado",
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
    "archivo": "pasado/feedback.json",
    "tema": "pasado",
    "kind": "feedback",

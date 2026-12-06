@@ -13,6 +13,7 @@ import { unirResumenes } from './orden.js';
 
 export const USOS = {
   donde: { clave: 'dg.moldes-donde', modulo: 'praepositionen', fastMs: 4000, nombre: 'Dónde y adónde', titulo: '¿Dónde? ¿Adónde?', leccion: 'lec-moldes-donde', decision: 'dec-moldes-donde' },
+  pasado: { clave: 'dg.moldes-pasado', modulo: 'verben', fastMs: 6000, nombre: 'Pasado: habe/bin … participio', titulo: 'El participio va al final', leccion: 'lec-moldes-pasado', decision: 'dec-moldes-pasado' },   // el hueco lleva complemento + participio: hay que leer 4 opciones largas
   conectores: { clave: 'dg.moldes-conectores', modulo: 'konnektoren', fastMs: 6000, nombre: 'weil · denn · deshalb', titulo: 'El conector manda el verbo', leccion: 'lec-moldes-conectores', decision: 'dec-moldes-conectores' },   // hay que leer 3 cláusulas: más tiempo para «rápido»
 };
 const CLAVE_LECCION = (uso) => `moldes:leccion-vista:${uso}`;
@@ -27,19 +28,19 @@ export function crearMoldes(app) {
     const d = await app.cargarMoldes();
     storage = await crearAlmacenMotor(almacen);
     for (const u of Object.keys(USOS)) vistas[u] = !!(await almacen.get(CLAVE_LECCION(u)));
-    porId = new Map([...d.donde, ...d.conectores].map((e) => [e.id, e])); datos = d;
+    porId = new Map([...d.donde, ...d.conectores, ...d.pasado].map((e) => [e.id, e])); datos = d;
   }
   const motorDe = (u) => motores[u] || (motores[u] = createEngine({
     data: datos[u], storage, key: USOS[u].clave, clock: { now: ahora }, config: { fastMs: USOS[u].fastMs },
     rng: app.semilla == null ? Rng.create() : Rng.create(app.semilla),
   }));
-  const marcosDe = (u) => datos.marcos.filter((m) => m.grupo.startsWith(u === 'donde' ? 'donde-' : 'conectores-'));
+  const marcosDe = (u) => datos.marcos.filter((m) => m.grupo.startsWith(`${u}-`));
   const idsPorMarco = (u) => { const por = new Map(); for (const e of datos[u]) { if (!por.has(e.meta.marco)) por.set(e.meta.marco, []); por.get(e.meta.marco).push(e.id); } return por; };
   const gruposDe = (u) => { const g = new Map(); for (const m of marcosDe(u)) { if (!g.has(m.grupo)) g.set(m.grupo, { grupo: m.grupo, marcos: [] }); g.get(m.grupo).marcos.push(m.id); } return [...g.values()]; };
 
   async function abrir(u, { soloLeccion = false } = {}) {
     uso = u;
-    try { await preparar(); } catch { const e = raiz.querySelector('#moldes-estado'); if (e) e.textContent = 'No pude cargar los moldes. Conéctate una vez para descargarlos.'; return; }
+    try { await preparar(); } catch { const e = raiz.querySelector(uso === 'pasado' ? '#pasado-estado' : '#moldes-estado'); if (e) e.textContent = 'No pude cargar los moldes. Conéctate una vez para descargarlos.'; return; }
     if (soloLeccion || !vistas[uso]) leccion({ primera: !soloLeccion }); else empezar();
   }
   const salir = () => { if (sesion) { sesion.finish(); sesion = null; } app.inicio(); };
@@ -120,7 +121,7 @@ export function crearMoldes(app) {
     const decision = datos.decision.find((d) => d.id === USOS[uso].decision);
     if (correcta) agregar(panel, h('p', { class: 'veredicto' }, '✓ Richtig'), h('p', {}, conAleman(h, it.explanation)));
     else {
-      const decisivo = PASO_DECISIVO[diagnosticar(it, elegida).tipo];
+      const dg = diagnosticar(it, elegida), decisivo = dg.paso !== undefined ? dg.paso : PASO_DECISIVO[dg.tipo];
       agregar(panel,
         h('p', { class: 'veredicto' }, '✗ No es esa'),
         h('div', { class: 'feedback' }, textoFeedback(it, elegida, { feedback: datos.feedback, decision }).split('\n').map((l) => h('p', {}, conAleman(h, l)))),
