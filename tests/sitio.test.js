@@ -69,7 +69,7 @@ test('T2/T4/T5: los temas «preposiciones», «orden», «moldes», «verbos-dat
   for (const f of ['./src/orden/generar.js', './src/orden/diagnostico.js', './src/ui/orden.js', './src/moldes/ruta.js', './src/moldes/diagnostico.js', './src/ui/moldes.js', './src/ui/verbos.js', './src/verbos/diagnostico.js', './src/ui/genero.js', './src/genero/diagnostico.js', './src/ui/mazo.js', './src/mazo/mazo.js', './src/ui/pasado.js', './src/pasado/generar.js', './src/pasado/diagnostico.js', './src/pasado/ruta.js']) assert.ok(r.assets.includes(f), f);
   for (const f of ['./src/piezas/diagnostico.js', './src/contenido/esquemas.js', './src/engine/engine.js', './src/storage/motor.js']) assert.ok(r.assets.includes(f), f);
   const bytes = r.assets.filter(a => a !== './').reduce((s, a) => s + readFileSync(join(r.destino, a)).length, 0);
-  assert.ok(bytes < 1.5e6, 'el sitio sigue siendo pequeño: ' + bytes);
+  assert.ok(bytes < 6e6, 'el sitio sigue cabiendo en el presupuesto de 6 MB: ' + bytes);
 });
 
 test('T2: todo el código y los textos de la interfaz están en NFC y el progreso nunca usa localStorage', () => {

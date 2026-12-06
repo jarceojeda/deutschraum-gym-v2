@@ -114,6 +114,33 @@ for (const prefijo of ['/', '/deutschraum-gym-v2/']) {
   await p.click('#volver-mazo'); await p.waitForSelector('#repasar-mazo, #repasar-igual'); await p.click('#repasar-mazo, #repasar-igual');
   for (let i = 0; i < 40; i++) { await p.waitForSelector('button.opcion, #resultado'); if (await p.$('#resultado')) break; await p.click('button.opcion'); await p.waitForSelector('#siguiente'); await p.click('#siguiente'); }
   await p.waitForSelector('#resultado'); ok(/de \d+ a la primera/.test(await p.textContent('#resultado')), 'SIN RED: un repaso del mazo termina');
+  // T7: Pasado SIN RED: sólo viajan datos.json y los textos (los ejercicios se generan en el navegador); una serie y un verbo conjugado terminan,
+  // la ficha sale, lo fallado entra al mazo y todo queda en IndexedDB (nada en localStorage)
+  ok(['datos', 'marcos', 'moldes', 'feedback', 'decision', 'leccion'].every(f => cache.urls.some(u => u.endsWith(`/content/pasado/${f}.json`))), 'el tema «pasado» está en el precache');
+  ok(!cache.urls.some(u => /\/content\/pasado\/(ejercicios|conjugar)\.json$/.test(u)), 'los ejercicios de Pasado no viajan: se generan en el navegador desde datos.json');
+  await p.goto(base); await p.waitForSelector('body[data-listo="1"]');
+  await p.click('#pasado-practicar'); await p.waitForSelector('#a-practicar-pasado, button.opcion');
+  if (await p.$('#a-practicar-pasado')) await p.click('#a-practicar-pasado');
+  let falloP = false;
+  for (let i = 0; i < 60; i++) {
+    await p.waitForSelector('button.opcion, #resultado'); if (await p.$('#resultado')) break;
+    const ops = await p.$$eval('button.opcion', bs => bs.map(b => b.dataset.opcion));
+    await p.click(`[data-opcion="${ops[i === 0 ? 1 : 0]}"]`); await p.waitForSelector('#siguiente');
+    if (await p.$('.panel.fallo')) { falloP = true; ok(/\S/.test(await p.textContent('.feedback')), 'SIN RED: el fallo de Pasado muestra su diagnóstico'); }
+    await p.click('#siguiente');
+  }
+  await p.waitForSelector('#resultado'); ok(/de \d+ a la primera/.test(await p.textContent('#resultado')), 'SIN RED: una serie de Pasado termina: ' + await p.textContent('#resultado'));
+  await p.goto(base); await p.waitForSelector('body[data-listo="1"]'); await p.click('#pasado-conjugar');
+  await p.waitForSelector('#a-practicar-pasado, #conjugar-sugerido'); if (await p.$('#a-practicar-pasado')) await p.click('#a-practicar-pasado');
+  await p.waitForSelector('[data-verbo="fahren"]'); await p.click('[data-verbo="fahren"]');
+  for (let i = 0; i < 80; i++) { await p.waitForSelector('button.opcion, #resultado'); if (await p.$('#resultado')) break; await p.click('button.opcion'); await p.waitForSelector('#siguiente'); await p.click('#siguiente'); }
+  await p.waitForSelector('#ficha-verbo'); ok(await p.$$eval('#ficha-verbo tbody tr', t => t.length) === 6, 'SIN RED: conjugar un verbo termina con su ficha de 6 personas');
+  await p.waitForTimeout(300);
+  const pas = await p.evaluate(() => new Promise(r => { const q = indexedDB.open('deutschraum-gym'); q.onsuccess = () => { const t = q.result.transaction('kv').objectStore('kv'), a = t.get('motor:dg.pasado'), c = t.get('motor:dg.pasado-conjugar'); c.onsuccess = () => { a.onsuccess; r([a.result ? JSON.parse(a.result).stats.answered : 0, c.result ? JSON.parse(c.result).stats.answered : 0]); }; }; }));
+  ok(falloP && pas[0] >= 10 && pas[1] >= 12, 'el progreso de Pasado (piezas y conjugar) quedó en IndexedDB (Chromium real): ' + pas.join(' y '));
+  ok(await p.evaluate(() => !Object.keys(localStorage).some(k => /pasado|dg\./i.test(k))), 'nada del progreso de Pasado va a localStorage');
+  await p.goto(base); await p.waitForSelector('#abrir-mazo'); await p.click('#abrir-mazo'); await p.waitForSelector('#lista-mazo');
+  ok(await p.$$eval('#lista-mazo li', l => l.some(x => /Pasado/.test(x.textContent))), 'SIN RED: lo que falló en Pasado está en «Mi mazo»');
   ok(errs.length === 0, 'sin errores de página' + (errs.length ? ': ' + errs[0] : ''));
   await ctx.close(); srv.close();
 }

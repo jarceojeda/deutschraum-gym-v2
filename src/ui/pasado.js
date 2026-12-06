@@ -82,7 +82,7 @@ export function crearPasado(app) {
           h('p', {}, 'Presente y pasado de las 6 personas (ich, du, er, wir, ihr, sie), con el auxiliar y el participio. Una serie son 12 toques.'),
           boton(`Siguiente: ${sugerido.lema}`, () => empezarConjugar(sugerido), 'primario', { id: 'conjugar-sugerido', 'aria-label': `Conjugar ${sugerido.lema}, el verbo menos practicado` }),
           h('p', { class: 'dato' }, 'Es el verbo que menos has practicado. O elige otro:')),
-        Object.entries(GRUPOS).map(([g, titulo]) => h('section', { class: 'tarjeta', 'aria-labelledby': `g-${g}` },
+        ...Object.entries(GRUPOS).map(([g, titulo]) => h('section', { class: 'tarjeta', 'aria-labelledby': `g-${g}` },
           h('h2', { id: `g-${g}` }, titulo),
           h('div', { class: 'opciones', role: 'group', 'aria-label': titulo }, lista.filter((v) => v.grupo === g).map((v) =>
             boton([h('span', { lang: 'de', class: 'de' }, v.lema), h('span', { class: 'dato' }, ` · ${v.glosa}`)], () => empezarConjugar(v), 'secundario', { 'data-verbo': v.lema }))))),
@@ -191,10 +191,10 @@ export function crearPasado(app) {
         h('p', { class: 'gran', id: 'resultado' }, `${sm.correct} de ${sm.answered} a la primera (${porcentaje} %)`),
         h('p', { class: 'mensaje' }, mensajeResultado(p).texto),
         r.mediaMs != null ? h('p', { class: 'dato', id: 'pasado-media' }, `Tiempo medio: ${segundos(r.mediaMs)}`) : null,
-        falladas.length ? h('div', {}, h('h2', {}, 'Para repasar'), h('ul', { class: 'ejemplos' }, falladas.map((e) => h('li', {}, h('span', { lang: 'de', class: 'de' }, e.prompt.replace('___', e.answer)), ' — ', h('span', { class: 'es' }, e.translation))))) : h('p', {}, 'Ningún hueco fallado en esta práctica.'),
+        falladas.length ? h('div', {}, h('h2', {}, 'Para repasar'), h('ul', { class: 'ejemplos' }, falladas.map((e) => h('li', {}, h('span', { lang: 'de', class: 'de' }, e.prompt.replace('___', e.answer)), ' — ', h('span', { class: 'es' }, e.translation)))), h('p', { class: 'dato' }, 'Estos huecos ya están en tu mazo personal, con repaso espaciado.')) : h('p', {}, 'Ningún hueco fallado en esta práctica.'),
         sm.saveError ? h('p', { class: 'aviso', role: 'alert' }, 'No pude guardar tu progreso en este dispositivo.') : null),
-      ficha ? tablaFicha(ficha) : null,
-      h('div', { class: 'barra' }, boton(modo === 'conjugar' ? 'Otro verbo' : 'Otra práctica', () => (modo === 'conjugar' ? elegirVerboPantalla() : empezarSerie()), 'primario', { id: 'otra' }), boton('Inicio', () => app.inicio(), 'secundario', { id: 'inicio' })),
+      ...(ficha ? [tablaFicha(ficha)] : []),   // (raiz.append convierte null en el texto «null»)
+      h('div', { class: 'barra' }, boton(modo === 'conjugar' ? 'Otro verbo' : 'Otra práctica', () => (modo === 'conjugar' ? elegirVerboPantalla() : empezarSerie()), 'primario', { id: 'otra' }), falladas.length ? boton('Ir a mi mazo', () => app.mazoUI.abrir(), 'secundario', { id: 'ir-mazo' }) : null, boton('Inicio', () => app.inicio(), 'secundario', { id: 'inicio' })),
     );
     const t = raiz.querySelector('h1'); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true });
   }
