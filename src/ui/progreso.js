@@ -97,7 +97,7 @@ export function crearProgreso(app) {
               h('div', { 'data-mazo': 'tarjetas' }, h('dt', {}, 'Tarjetas (lo que has fallado)'), h('dd', {}, `${mazoR.total} · ${mazoR.paraRepasar} para repasar ahora`)),
               h('div', { 'data-mazo': 'tiempos' }, h('dt', {}, 'Tiempo medio'), h('dd', {}, mazoR.mediaMs == null ? 'sin datos aún' : `${segundos(mazoR.mediaMs)} de media · ${mazoR.rapidos} de ${mazoR.conDatos} rápidas`)),
               h('div', { 'data-mazo': 'dominadas' }, h('dt', {}, 'Dominadas'), h('dd', {}, `${mazoR.dominadas} de ${mazoR.total}`)))
-            : h('p', { class: 'dato' }, 'Aún está vacío: lo que falles en Piezas, Género, Verbos con Dativ, Pasado o Moldes aparece aquí solo.'),
+            : h('p', { class: 'dato' }, 'Aún está vacío: lo que falles en Piezas, Género, Verbos, Pasado, Moldes o Hablar aparece aquí solo.'),
           h('p', { class: 'dato' }, `En el mazo, «dominada» = acertada a la primera, en menos de ${segundos(app.mazo.fastMs)}, en ${dias} días distintos.`)),
         lentas.length ? h('section', { class: 'tarjeta', 'aria-labelledby': 'p-lentas' },
           h('h2', { id: 'p-lentas' }, 'Las que más demoras'),

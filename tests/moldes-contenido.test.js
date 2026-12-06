@@ -14,10 +14,10 @@ const todos = [...donde, ...conectores];
 
 test('los marcos validan como moldes: serie de 8–12, ≥ 2 distractores con tipo y grupos con ≥ 2 marcos', () => {
   assert.deepEqual(validarMoldes(marcos), []);
-  assert.equal(marcos.length, 12);
+  assert.equal(marcos.length, 22);   // 16 de dónde/adónde (8 grupos de dos vías, T8b) + 6 de conectores
   for (const m of marcos) assert.ok(m.huecos.length >= MOLDE_MIN_HUECOS && m.huecos.length <= MOLDE_MAX_HUECOS, m.id);
   const grupos = Object.groupBy(marcos, (m) => m.grupo);
-  assert.equal(Object.keys(grupos).length, 5);   // 3 de dónde/adónde (in, auf, an) + 2 de conectores
+  assert.equal(Object.keys(grupos).length, 10);   // 8 de dónde/adónde (in, auf, an, neben, hinter, vor, über, unter) + 2 de conectores
   for (const [g, ms] of Object.entries(grupos)) assert.ok(ms.length === (g.startsWith('donde') ? 2 : 3), g);
 });
 
@@ -59,7 +59,7 @@ test('el motor acepta los ejercicios: 0 errores de validación y cada pool llega
 });
 
 test('dónde/adónde: cada marco cubre los 4 géneros, la verbo del marco corresponde a wo o a wohin y las formas son las que manda la gramática', () => {
-  const wo = new Set(['bin', 'liegt', 'hängt']), wohin = new Set(['gehe', 'lege', 'hänge']);
+  const wo = new Set(['bin', 'liegt', 'hängt', 'steht']), wohin = new Set(['gehe', 'lege', 'hänge', 'stelle', 'werfe', 'schiebe']);
   for (const m of marcos.filter((x) => x.grupo.startsWith('donde'))) {
     const es = donde.filter((e) => e.meta.marco === m.id), esWo = m.id.endsWith('-wo');
     assert.deepEqual([...new Set(es.map((e) => e.meta.genero))].sort(), ['f', 'm', 'n', 'pl'], m.id);

@@ -14,6 +14,7 @@ for (const prefijo of ['/', '/deutschraum-gym-v2/']) {
   const { srv, port } = await servir(prefijo), base = `http://127.0.0.1:${port}${prefijo}`;
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow' });
   await ctx.addInitScript(vozSimulada);   // T8: voz del sistema simulada (con voz alemana; «#sin-aleman» y «#sin-soporte» sin ella)
+  await ctx.addInitScript(() => { window.__gruposAbiertos = true; });   // T8c: el inicio trae los grupos plegados; aquí se abren para pulsar los botones
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.goto(base); await p.waitForSelector('body[data-sw]');
   ok(await p.textContent('h1') === 'Deutschraum Gym', 'muestra el inicio de la app');
@@ -81,6 +82,14 @@ for (const prefijo of ['/', '/deutschraum-gym-v2/']) {
   await p.waitForTimeout(300);
   const ver = await p.evaluate(() => new Promise(r => { const q = indexedDB.open('deutschraum-gym'); q.onsuccess = () => { const g = q.result.transaction('kv').objectStore('kv').get('motor:dg.verbos-dativ'); g.onsuccess = () => r(g.result ? JSON.parse(g.result).stats.answered : 0); }; }));
   ok(ver >= 10, 'el progreso de Verbos con Dativ quedó en IndexedDB (Chromium real): ' + ver);
+  // T8b: Caso SIN RED (lección, 10 piezas de preposiciones con Dativ, resumen) y mezcla
+  await p.goto(base); await p.waitForSelector('body[data-listo="1"]');
+  await p.click('#caso-dativ'); await p.click('#a-practicar-caso');
+  for (let i = 0; i < 80; i++) { await p.waitForSelector('button.opcion, #resultado'); if (await p.$('#resultado')) break; await p.click('button.opcion'); await p.waitForSelector('#siguiente'); await p.click('#siguiente'); }
+  await p.waitForSelector('#resultado'); ok(/de \d+ a la primera/.test(await p.textContent('#resultado')), 'SIN RED: una serie de Caso (Dativ) termina: ' + await p.textContent('#resultado'));
+  await p.click('#inicio'); await p.click('#caso-mezcla'); await p.waitForSelector('button.opcion'); ok(/1 \/ 12/.test(await p.textContent('#avance')), 'SIN RED: la mezcla trae 12 huecos');
+  ok(await p.evaluate(() => !!document.querySelector('#caso-rotulo')), 'Caso muestra su rótulo');
+  await p.goto(base); await p.waitForSelector('body[data-listo="1"]'); ok(await p.evaluate(() => !!document.querySelector('#siguiente-recomendado') && document.querySelectorAll('details.grupo').length === 6), 'el inicio trae «Siguiente recomendado» y 6 grupos');
   // T5b: Sprint de Orden SIN RED: 20 elecciones (10 + 10) con tiempos y su historial propio en IndexedDB
   await p.goto(base); await p.waitForSelector('body[data-listo="1"]');
   await p.click('#sprint-orden'); await p.click('#empezar-sprint-orden');
@@ -144,6 +153,7 @@ for (const prefijo of ['/', '/deutschraum-gym-v2/']) {
   ok(await p.$$eval('#lista-mazo li', l => l.some(x => /Pasado/.test(x.textContent))), 'SIN RED: lo que falló en Pasado está en «Mi mazo»');
   // T8: Hablar SIN RED: la lección y el código están en el precache; Piezas, Moldes y Pasado se juegan con la voz simulada; el registro y lo fallado quedan en IndexedDB;
   // y sin voz alemana / sin soporte de voz la serie se hace igual (con aviso). Nada de esto toca localStorage.
+  ok(cache.urls.some(u => u.endsWith('/content/caso/leccion.json')) && ['src/caso/ruta.js', 'src/ui/caso.js', 'src/inicio/recomendar.js'].every(f => cache.urls.some(u => u.endsWith('/' + f))), 'Caso e inicio ordenado (lección y código) están en el precache');
   ok(cache.urls.some(u => u.endsWith('/content/hablar/leccion.json')) && ['voz', 'ruta', 'registro'].every(f => cache.urls.some(u => u.endsWith(`/src/hablar/${f}.js`))) && cache.urls.some(u => u.endsWith('/src/ui/hablar.js')), 'Hablar (lección y código) está en el precache');
   const serieHablar = async (nivel, tope = 14) => { for (let i = 0; i < tope && !(await p.$('#resultado')); i++) { await p.waitForSelector('#nivel-solo, #nivel-repeti, #resultado'); if (await p.$('#resultado')) break; await p.click(i === 1 && nivel === '#nivel-solo' ? '#nivel-no' : nivel); if (await p.$('#siguiente')) await p.click('#siguiente'); } await p.waitForSelector('#resultado'); };
   for (const [id, nombre] of [['#hablar-piezas', 'Piezas'], ['#hablar-moldes', 'Moldes'], ['#hablar-pasado', 'Pasado']]) {

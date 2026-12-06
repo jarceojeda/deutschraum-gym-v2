@@ -43,11 +43,10 @@ async function jugar(raiz, nivel = () => 'solo', tope = 40) {
   return vistos;
 }
 
-test('las tres tarjetas de inicio tienen «Hablar» y no nace una tarjeta nueva (el inicio se reordena en T8c)', async () => {
+test('el inicio (T8c) tiene un grupo «Hablar» con los tres accesos: piezas, moldes y pasado', async () => {
   const { raiz } = await arrancar();
-  for (const id of ['#hablar-piezas', '#hablar-moldes', '#hablar-pasado']) assert.ok(q(raiz, id), id);
-  assert.ok(!q(raiz, '.tarjeta.tema.hablar') && !q(raiz, '#t-hablar'), 'sin tarjeta propia');
-  for (const [id, t] of [['hablar-piezas', 'piezas'], ['hablar-moldes', 'moldes'], ['hablar-pasado', 'pasado']]) assert.ok(q(raiz, `.tarjeta.tema.${t} #${id}`), `${id} dentro de la tarjeta ${t}`);
+  for (const id of ['#hablar-piezas', '#hablar-moldes', '#hablar-pasado']) assert.ok(q(raiz, `details#g-hablar ${id}`), id);
+  for (const id of ['hablar-estado-piezas', 'hablar-estado-moldes', 'hablar-estado-pasado']) assert.ok(q(raiz, `#${id}[role="status"]`), id);
 });
 
 test('Piezas: lección la 1.ª vez → serie de 8 con voz; «Oír» dice la frase COMPLETA en alemán, normal y despacio; ninguna pregunta lleva tiempo', async () => {

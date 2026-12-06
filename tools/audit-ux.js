@@ -16,7 +16,7 @@ construirSitio();
 // Se ejecuta DENTRO de la página: devuelve la lista de hallazgos de la pantalla actual.
 function auditarPantalla({ reducido }) {
   const hallazgos = [];
-  const visible = (el) => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+  const visible = (el) => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && !el.closest('details:not([open]) > :not(summary)') && (typeof el.checkVisibility !== 'function' || el.checkVisibility({ checkVisibilityCSS: true })); };   // T8c: lo que está dentro de un grupo cerrado no se ve ni se toca
   const id = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : '') + ' «' + (el.textContent || '').trim().slice(0, 30) + '»';
   const num = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p[3] === undefined ? 1 : p[3] }; };
   const mezcla = (f, b) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
@@ -91,7 +91,13 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
     if (!r.ok) { console.log(`      · [${nombreCtx}] ${donde}: «Siguiente» tapado por ${r.tapa} (${JSON.stringify(r)})`); total++; }
     await p.evaluate(() => document.getElementById('siguiente').click());
   };
-  await mirar('inicio');
+  await mirar('inicio-plegado');   // T8c: como lo ve Jorge al abrir: «Siguiente recomendado» + grupos cerrados
+  { const r = await p.evaluate(() => ({ sug: !!document.querySelector('#siguiente-recomendado'), grupos: [...document.querySelectorAll('details.grupo')].map((d) => [d.open, d.querySelector('summary').getBoundingClientRect().height, d.querySelector('summary').getBoundingClientRect().bottom]), alto: innerHeight }));
+    if (!r.sug || r.grupos.length !== 6 || r.grupos.some(([abierto, alto]) => abierto || alto < 48)) { console.log(`      · [${nombreCtx}] inicio plegado: ${JSON.stringify(r)}`); total++; }
+    if (!r.grupos.slice(0, 3).every(([, , fondo]) => fondo <= r.alto)) { console.log(`      · [${nombreCtx}] inicio plegado: los primeros 3 grupos no caben en 390×844 sin desplazar`); total++; } }
+  await p.click('#g-orden > summary'); await p.waitForFunction(() => document.querySelector('#g-orden').open); await mirar('inicio-un-grupo-abierto');
+  await ctx.addInitScript(() => { window.__gruposAbiertos = true; });   // el resto del recorrido necesita los botones a la vista
+  await p.goto(p.url()); await p.waitForSelector('body[data-listo="1"]'); await mirar('inicio');
   await p.click('#abrir-mazo'); await p.waitForSelector('#mazo-vacio'); await mirar('mazo-vacio'); await p.click('#inicio'); await p.waitForSelector('#practicar');
   await p.click('#practicar'); await p.waitForSelector('#a-practicar'); await mirar('leccion');
   await p.click('#a-practicar'); await p.waitForSelector('button.opcion'); await mirar('practica-pregunta');
@@ -192,6 +198,21 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
   }
   await p.waitForSelector('#resultado'); await mirar('verbos-resumen');
   if (!vFallo) { console.log('  ✖ no se pudo provocar un fallo en Verbos con Dativ'); total++; }
+  // T8b: Caso — preposiciones con Dativ / Akkusativ (lección, pregunta, fallo con la rutina, resumen) y mezcla
+  await p.goto(p.url()); await p.waitForSelector('#caso-dativ'); await mirar('inicio-con-caso');
+  await p.click('#caso-dativ'); await p.waitForSelector('#a-practicar-caso'); await mirar('caso-leccion');
+  await p.click('#a-practicar-caso'); await p.waitForSelector('button.opcion'); await mirar('caso-pregunta');
+  let csFallo = false;
+  for (let i = 0; i < 80 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'caso-practica'; i++) {
+    await p.waitForSelector('button.opcion'); const bs = await p.$$eval('button.opcion', (x) => x.map((y) => y.dataset.opcion));
+    await p.click(`[data-opcion="${bs[(i + (csFallo ? 0 : 1)) % bs.length]}"]`); await p.waitForSelector('#siguiente');
+    if (await p.$('.panel.fallo') && !csFallo) { csFallo = true; await mirar('caso-fallo'); }
+    await siguiente('caso');
+  }
+  await p.waitForSelector('#resultado'); await mirar('caso-resumen');
+  if (!csFallo) { console.log('  ✖ no se pudo provocar un fallo en Caso'); total++; }
+  await p.click('#inicio'); await p.waitForSelector('#caso-mezcla'); await p.click('#caso-mezcla'); await p.waitForSelector('button.opcion'); await mirar('caso-mezcla-pregunta');
+  await p.click('[aria-label="Salir de la serie"]'); await p.waitForSelector('#caso-dos-vias'); await p.click('#caso-dos-vias'); await p.waitForSelector('#a-practicar-moldes, button.opcion'); await mirar('caso-dos-vias-moldes');
   // T6: Género (lección, lista, pregunta, fallo con la rutina, mezcla, resumen, sustantivos) y Mi mazo (vacío, lista, tarjeta con editor, repaso, resumen)
   await p.goto(p.url()); await p.waitForSelector('#genero-terminaciones'); await mirar('inicio-con-genero');
   await p.click('#genero-leccion-btn'); await p.waitForSelector('#a-practicar-genero'); await mirar('genero-leccion');

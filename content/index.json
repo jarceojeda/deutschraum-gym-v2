@@ -291,7 +291,7 @@
    "archivo": "moldes/marcos.json",
    "tema": "moldes",
    "kind": "frame",
-   "n": 12,
+   "n": 22,
    "nucleo": false,
    "defecto": true,
    "propio": true
@@ -300,7 +300,7 @@
    "archivo": "moldes/ejercicios-donde.json",
    "tema": "moldes",
    "kind": "items",
-   "n": 60,
+   "n": 160,
    "nucleo": false,
    "defecto": true,
    "propio": true
@@ -345,7 +345,7 @@
    "archivo": "verbos-dativ/piezas.json",
    "tema": "verbos-dativ",
    "kind": "chunk",
-   "n": 30,
+   "n": 60,
    "nucleo": false,
    "defecto": true,
    "propio": true
@@ -354,7 +354,7 @@
    "archivo": "verbos-dativ/ejercicios.json",
    "tema": "verbos-dativ",
    "kind": "items",
-   "n": 30,
+   "n": 60,
    "nucleo": false,
    "defecto": true,
    "propio": true
@@ -363,7 +363,7 @@
    "archivo": "verbos-dativ/feedback.json",
    "tema": "verbos-dativ",
    "kind": "feedback",
-   "n": 3,
+   "n": 6,
    "nucleo": false,
    "defecto": true,
    "propio": true
@@ -523,6 +523,15 @@
   {
    "archivo": "hablar/leccion.json",
    "tema": "hablar",
+   "kind": "leccion",
+   "n": 1,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "caso/leccion.json",
+   "tema": "caso",
    "kind": "leccion",
    "n": 1,
    "nucleo": false,
