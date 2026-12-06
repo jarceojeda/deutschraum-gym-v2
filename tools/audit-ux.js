@@ -133,15 +133,18 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
   await p.click('#orden-clasificar'); await p.waitForSelector('#a-practicar-orden'); await mirar('orden-leccion');
   await p.click('#a-practicar-orden'); await p.waitForSelector('button.opcion'); await mirar('orden-clasificar-pregunta');
   let oFallo = false, oAcierto = false;
-  for (let i = 0; i < 40 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'orden-clasificar'; i++) {
-    // fallo y acierto alternados: 1.º un fallo (siempre «Al final» o «2.ª» al revés de lo que toca, probando ambos botones), luego aciertos
-    const botones = await p.$$eval('button.opcion', (bs) => bs.map((x) => x.dataset.opcion)); if (!botones.length) break;
-    await p.click(`[data-opcion="${botones[(i >> 1) % botones.length]}"]`); await p.waitForSelector('#siguiente');   // 0,0,1,1,…: no puede coincidir siempre con un orden que alterne las respuestas correctas
-    const fallo = await p.$('.panel.fallo');
-    if (fallo && !oFallo) { oFallo = true; await mirar('orden-clasificar-fallo'); } else if (!fallo && !oAcierto) { oAcierto = true; await mirar('orden-clasificar-acierto'); }
-    await p.click('#siguiente');
+  // Si una serie sale perfecta (en CI pasa a veces), se repite con otra fase de botones hasta ver un fallo: lo que se audita es la pantalla de fallo, no la suerte
+  for (let ronda = 0; ronda < 4 && !oFallo; ronda++) {
+    if (ronda) { await p.click('#otra'); await p.waitForSelector('button.opcion'); }
+    for (let i = 0; i < 40 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'orden-clasificar'; i++) {
+      const botones = await p.$$eval('button.opcion', (bs) => bs.map((x) => x.dataset.opcion)); if (!botones.length) break;
+      await p.click(`[data-opcion="${botones[((i >> 1) + ronda) % botones.length]}"]`); await p.waitForSelector('#siguiente');
+      const fallo = await p.$('.panel.fallo');
+      if (fallo && !oFallo) { oFallo = true; await mirar('orden-clasificar-fallo'); } else if (!fallo && !oAcierto) { oAcierto = true; await mirar('orden-clasificar-acierto'); }
+      await p.click('#siguiente');
+    }
+    await p.waitForSelector('#resultado'); if (!ronda) await mirar('orden-resumen');
   }
-  await p.waitForSelector('#resultado'); await mirar('orden-resumen');
   await p.click('#inicio'); await p.waitForSelector('#orden-mover'); await p.click('#orden-mover'); await p.waitForSelector('button.opcion'); await mirar('orden-mover-pregunta');
   let mFallo = false, mAcierto = false;
   for (let i = 0; i < 40 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'orden-mover'; i++) {
