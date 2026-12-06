@@ -96,7 +96,7 @@ for (const prefijo of ['/', '/deutschraum-gym-v2/']) {
   await p.waitForSelector('#resultado'); ok(/de \d+ a la primera/.test(await p.textContent('#resultado')), 'SIN RED: una serie de Caso (Dativ) termina: ' + await p.textContent('#resultado'));
   await p.click('#inicio'); await p.click('#caso-mezcla'); await p.waitForSelector('button.opcion'); ok(/1 \/ 12/.test(await p.textContent('#avance')), 'SIN RED: la mezcla trae 12 huecos');
   ok(await p.evaluate(() => !!document.querySelector('#caso-rotulo')), 'Caso muestra su rótulo');
-  await p.goto(base); await p.waitForSelector('body[data-listo="1"]'); ok(await p.evaluate(() => !!document.querySelector('#siguiente-recomendado') && document.querySelectorAll('details.grupo').length === 6), 'el inicio trae «Siguiente recomendado» y 6 grupos');
+  await p.goto(base); await p.waitForSelector('body[data-listo="1"]'); ok(await p.evaluate(() => !!document.querySelector('#siguiente-recomendado') && document.querySelectorAll('#g-practicar details.grupo').length === 6 && !!document.querySelector('#consulta-btn')), 'el inicio trae «Siguiente recomendado», «Consulta» y 6 grupos dentro de «Practicar por tema»');
   // T5b: Sprint de Orden SIN RED: 20 elecciones (10 + 10) con tiempos y su historial propio en IndexedDB
   await p.goto(base); await p.waitForSelector('body[data-listo="1"]');
   await p.click('#sprint-orden'); await p.click('#empezar-sprint-orden');
