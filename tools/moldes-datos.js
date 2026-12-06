@@ -58,7 +58,7 @@ export const DONDE = [
   {
     grupo: 'donde-hinter', nivel: 'A2',
     wo: { id: 'mol-hinter-wo', plantilla: 'Der Ball liegt hinter ___.', es: (np) => `La pelota está detrás ${deEl(np)}.`, nota: '«liegt» dice dónde está la pelota: ¿wo? → Dativ.' },
-    wohin: { id: 'mol-hinter-wohin', plantilla: 'Ich werfe den Ball hinter ___.', es: (np) => `Tiro la pelota detrás ${deEl(np)}.`, nota: '«werfe» la manda a un lugar nuevo: ¿wohin? → Akkusativ.' },
+    wohin: { id: 'mol-hinter-wohin', plantilla: 'Ich lege den Ball hinter ___.', es: (np) => `Pongo la pelota detrás ${deEl(np)}.`, nota: '«lege» la manda a un lugar nuevo: ¿wohin? → Akkusativ.' },
     sustantivos: [
       N('Haus', 'n', 'la casa'), N('Schrank', 'm', 'el armario'), N('Tür', 'f', 'la puerta'), N('Baum', 'm', 'el árbol'), N('Garage', 'f', 'el garaje'),
       N('Sofa', 'n', 'el sofá'), N('Vorhang', 'm', 'la cortina'), N('Mauer', 'f', 'el muro'), N('Auto', 'n', 'el auto'), N('Büsche', 'pl', 'los arbustos', 'Büschen'),
@@ -203,7 +203,7 @@ export const DECISION_CONECTORES = {
 
 export const LECCION_DONDE = {
   id: 'lec-moldes-donde', tema: 'moldes-donde',
-  texto: 'Con las de dos vías («in», «auf», «an», «vor», «über»…) el verbo te dice el caso: si cuenta dónde está algo (¿wo?), va Dativ; si lo lleva a un lugar nuevo (¿wohin?), va Akkusativ. El molde no cambia: sólo el hueco. Cambian el masculino («den/dem»), el neutro («das/dem») y el femenino («die/der»).',
+  texto: 'Con las preposiciones de dos vías («in», «auf», «an», «vor», «über»…) el verbo te dice el caso: si cuenta dónde está algo (¿wo?), va Dativ; si lo lleva a un lugar nuevo (¿wohin?), va Akkusativ. El molde no cambia. Cambian el masculino («den/dem»), el neutro («das/dem») y el femenino («die/der»).',
   ejemplos: [
     { de: 'Ich bin in der Küche.', es: 'Estoy en la cocina (¿wo? → Dativ).' },
     { de: 'Ich gehe in die Küche.', es: 'Voy a la cocina (¿wohin? → Akkusativ).' },

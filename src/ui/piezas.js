@@ -94,7 +94,7 @@ export async function montarPiezas({ raiz, datos, almacen, ahora = () => Date.no
         ),
         h('section', { class: 'tarjeta tema verbos caso', 'aria-labelledby': 't-verbos' },
           h('h2', { id: 't-verbos' }, icono(h, 'moldes'), 'Caso · Dativ o Akkusativ'),
-          h('p', {}, '¿Wem? → Dativ. ¿Wen? / ¿Was? → Akkusativ. Verbos y preposiciones con lista cerrada: ', h('span', { lang: 'de', class: 'de' }, 'helfen + mir'), ', ', h('span', { lang: 'de', class: 'de' }, 'mit + dem'), ', ', h('span', { lang: 'de', class: 'de' }, 'für + den'), '.'),
+          h('p', {}, '¿Wem? (¿a quién?) → Dativ. ¿Wen? / ¿Was? (¿a quién? ¿qué?) → Akkusativ. Verbos y preposiciones que se aprenden como lista: ', h('span', { lang: 'de', class: 'de' }, 'helfen + mir'), ', ', h('span', { lang: 'de', class: 'de' }, 'mit + dem'), ', ', h('span', { lang: 'de', class: 'de' }, 'für + den'), '.'),
           boton('Verbos: Dativ o Akkusativ', () => verbos.abrir(), 'primario', { id: 'verbos-dativ' }),
           boton('Preposiciones con Dativ', () => caso.abrir('dativ'), 'primario', { id: 'caso-dativ' }),
           boton('Preposiciones con Akkusativ', () => caso.abrir('akkusativ'), 'primario', { id: 'caso-akkusativ' }),

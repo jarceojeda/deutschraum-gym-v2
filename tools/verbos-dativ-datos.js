@@ -48,7 +48,7 @@ export const PIEZAS = [
 export const DECISION = {
   id: 'dec-verbos-dativ', tema: 'verbos-dativ',
   pasos: [
-    '¿El verbo está en la lista de Dativ (helfen, danken, gefallen, gehören, antworten, gratulieren, passen, schmecken, fehlen…) o es de los demás, que llevan Akkusativ?',
+    '¿El verbo está en la lista de Dativ (helfen, danken, gefallen, gehören, antworten, gratulieren, passen, schmecken, fehlen, stehen, folgen, glauben, begegnen, raten, schaden) o es de los de uso diario que llevan Akkusativ (besuchen, kaufen, sehen…)?',
     '¿Calza «¿Wem?» (¿a quién?), que es Dativ, o «¿Wen?» / «¿Was?» (¿a quién? ¿qué?), que es Akkusativ?',
     '¿Qué género tiene la persona o cosa: der, die, das o plural?',
   ],
@@ -56,7 +56,7 @@ export const DECISION = {
 };
 export const LECCION = {
   id: 'lec-verbos-dativ', tema: 'verbos-dativ',
-  texto: 'Unos pocos verbos piden Dativ y se aprenden como lista: helfen, danken, gefallen, gehören, antworten, gratulieren, passen, schmecken, fehlen. Todos los demás, con una persona o una cosa, llevan Akkusativ (besuchen, kaufen, sehen, brauchen…). Pregunta «¿Wem?» (¿a quién?) para el Dativ y «¿Wen?» o «¿Was?» (¿a quién? ¿qué?) para el Akkusativ.',
+  texto: 'Estos verbos piden Dativ y se aprenden como lista: helfen, danken, gefallen, gehören, antworten, gratulieren, passen, schmecken, fehlen, stehen, folgen, glauben, begegnen, raten, schaden. Con los de uso diario que practicas aquí (besuchen, kaufen, sehen, brauchen…), la persona o cosa va en Akkusativ. Pregunta «¿Wem?» (¿a quién?) para el Dativ y «¿Wen?» o «¿Was?» (¿a quién? ¿qué?) para el Akkusativ.',
   ejemplos: [
     { de: 'Ich helfe meinem Bruder.', es: 'Ayudo a mi hermano (¿wem? → Dativ).' },
     { de: 'Ich besuche meinen Bruder.', es: 'Visito a mi hermano (¿wen? → Akkusativ).' },
