@@ -364,7 +364,40 @@ export function validarSustantivo(it) {
 }
 
 // ---------- archivos ----------
-export const VALIDADORES = { chunk: validarChunk, frame: validarFrame, orden: validarOrden, decision: validarDecision, leccion: validarLeccion, feedback: validarFeedback, terminacion: validarTerminacion, sustantivo: validarSustantivo };
+// ---------- participio (T7): {id, de, es, lema, aux, participio, forma, prefijo?, nivel, tags[]} ----------
+// La pieza de pasado: auxiliar + participio («habe gekauft», «bin gefahren»), en persona ich. `chunk` no sirve (exige caso y empieza por preposición o verbo con Dativ).
+// El auxiliar sale de una LISTA CERRADA: los verbos de movimiento o de cambio de estado llevan sein; todos los demás, haben por defecto (DISENO P3).
+export const VERBOS_SEIN = [
+  'fahren', 'gehen', 'kommen', 'fliegen', 'bleiben', 'werden', 'sein', 'passieren', 'laufen', 'aufstehen', 'einsteigen', 'aussteigen',
+  'ankommen', 'abfahren', 'umziehen', 'reisen', 'aufwachen', 'einschlafen', 'fallen', 'wandern', 'zurückkommen',
+];
+export const FORMAS_PARTICIPIO = ['regular', 'fuerte', 'mixto', 'separable', 'inseparable'];
+const AUX_ICH = { haben: 'habe', sein: 'bin' };
+
+export function validarParticipio(it) {
+  const errs = []; if (!comunes(it, errs)) return errs;
+  const okDe = requerido(it, 'de', 'texto', errs), okEs = requerido(it, 'es', 'texto', errs);
+  const okLema = requerido(it, 'lema', 'texto', errs), okPart = requerido(it, 'participio', 'texto', errs);
+  enumerado(it, 'aux', ['haben', 'sein'], errs); enumerado(it, 'forma', FORMAS_PARTICIPIO, errs); enumerado(it, 'nivel', NIVELES, errs);
+  tagsOk(it, errs); void okEs;
+  const auxOk = AUX_ICH[it.aux] !== undefined;
+  if (okDe && okPart && (!auxOk || nfc(it.de) !== `${AUX_ICH[it.aux]} ${nfc(it.participio)}`)) errs.push(err('pieza-no-es-aux-participio', it.id, `la pieza debe ser «${auxOk ? AUX_ICH[it.aux] : 'habe/bin'} + participio», sin hueco ni puntuación`, 'de'));
+  if (okLema && auxOk && (it.aux === 'sein') !== VERBOS_SEIN.includes(nfc(it.lema))) errs.push(err('aux-contra-lista', it.id, `«${it.lema}» ${it.aux === 'sein' ? 'no está' : 'está'} en la lista cerrada de verbos con sein`, 'aux'));
+  if (okLema && okPart && FORMAS_PARTICIPIO.includes(it.forma)) {
+    const l = nfc(it.lema), p = nfc(it.participio);
+    if (it.forma === 'separable') {
+      if (!requerido(it, 'prefijo', 'texto', errs)) { /* ya avisado */ }
+      else if (!l.startsWith(nfc(it.prefijo)) || !p.startsWith(`${nfc(it.prefijo)}ge`)) errs.push(err('ge-incorrecto', it.id, 'un separable lleva ge- entre el prefijo y la raíz (ein·ge·kauft)', 'participio'));
+    } else if (it.forma === 'inseparable') {
+      if (p.startsWith('ge') && !l.startsWith('ge')) errs.push(err('ge-incorrecto', it.id, 'un inseparable no lleva ge-', 'participio'));
+    } else if (!p.startsWith('ge')) errs.push(err('ge-incorrecto', it.id, 'regulares, fuertes y mixtos llevan ge- al principio', 'participio'));
+    if (['regular', 'mixto'].includes(it.forma) && !p.endsWith('t')) errs.push(err('terminacion-incorrecta', it.id, 'regulares y mixtos terminan en -t', 'participio'));
+    if (it.forma === 'fuerte' && !p.endsWith('en')) errs.push(err('terminacion-incorrecta', it.id, 'los fuertes terminan en -en', 'participio'));
+  }
+  return errs;
+}
+
+export const VALIDADORES = { chunk: validarChunk, frame: validarFrame, orden: validarOrden, decision: validarDecision, leccion: validarLeccion, feedback: validarFeedback, terminacion: validarTerminacion, sustantivo: validarSustantivo, participio: validarParticipio };
 
 /** Valida un archivo de contenido nuevo: {kind, version, tema, items[]}. */
 export function validarArchivo(doc) {

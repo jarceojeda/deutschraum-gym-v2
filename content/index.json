@@ -439,6 +439,78 @@
    "nucleo": false,
    "defecto": true,
    "propio": true
+  },
+  {
+   "archivo": "pasado/participios.json",
+   "tema": "pasado",
+   "kind": "participio",
+   "n": 67,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "pasado/marcos.json",
+   "tema": "pasado",
+   "kind": "frame",
+   "n": 4,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "pasado/ejercicios.json",
+   "tema": "pasado",
+   "kind": "items",
+   "n": 226,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "pasado/conjugar.json",
+   "tema": "pasado",
+   "kind": "items",
+   "n": 822,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "pasado/moldes.json",
+   "tema": "pasado",
+   "kind": "items",
+   "n": 39,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "pasado/feedback.json",
+   "tema": "pasado",
+   "kind": "feedback",
+   "n": 10,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "pasado/decision.json",
+   "tema": "pasado",
+   "kind": "decision",
+   "n": 4,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "pasado/leccion.json",
+   "tema": "pasado",
+   "kind": "leccion",
+   "n": 3,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
   }
  ]
 }
