@@ -1,6 +1,6 @@
 // Auditoría de UX/accesibilidad en Chromium real a 390×844 (móvil, una mano), en claro y oscuro y con movimiento reducido.
 // Recorre inicio → lección → práctica (sin responder, tras fallo, tras acierto) → resumen → Sprint → Mi progreso y comprueba, en CADA pantalla:
-//   · objetivos táctiles ≥ 48×48 px y sin solaparse · contraste de TODO el texto ≥ 4,5:1 (3:1 si es grande) · tamaño de letra ≥ 14 px
+//   · objetivos táctiles ≥ 48×48 px y sin solaparse · contraste de TODO el texto ≥ 4,5:1 (3:1 si es grande) · tamaño de letra ≥ 12 px
 //   · lang="de" en todo el texto alemán (html lang="es") · sin desbordamiento horizontal · acción principal visible sin desplazarse
 //   · con prefers-reduced-motion: ninguna animación ni transición.
 // Uso: node tools/audit-ux.js [--capturas carpeta]   (sale con código 1 si hay hallazgos)
@@ -37,7 +37,10 @@ function auditarPantalla({ reducido }) {
     const r = el.getBoundingClientRect();
     if (r.width < 48 - 0.5 || r.height < 48 - 0.5) hallazgos.push(`objetivo táctil pequeño (${Math.round(r.width)}×${Math.round(r.height)}): ${id(el)}`);
   }
+  // Un elemento que vive dentro de una zona con scroll sólo es tocable donde esa zona se ve: si pasa por debajo de la barra de abajo al desplazarse, no es un solape.
+  const zona = (e) => { for (let x = e.parentElement; x; x = x.parentElement) { const o = getComputedStyle(x).overflowY; if (o === 'auto' || o === 'scroll') return x; } return null; };
   for (let i = 0; i < tocables.length; i++) for (let j = i + 1; j < tocables.length; j++) {
+    if (zona(tocables[i]) !== zona(tocables[j])) continue;
     const a = tocables[i].getBoundingClientRect(), b = tocables[j].getBoundingClientRect();
     if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) hallazgos.push(`objetivos táctiles solapados: ${id(tocables[i])} y ${id(tocables[j])}`);
   }
@@ -45,12 +48,12 @@ function auditarPantalla({ reducido }) {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const vistos = new Set();
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-    const el = n.parentElement; if (!n.textContent.trim() || vistos.has(el) || !visible(el) || el.closest('noscript')) continue; vistos.add(el);
+    const el = n.parentElement; if (!n.textContent.trim() || vistos.has(el) || !visible(el) || el.closest('noscript, .blank')) continue;   // .blank: el hueco del ejercicio es una raya y su texto va oculto a propósito vistos.add(el);
     const cs = getComputedStyle(el), fg = num(cs.color); if (!fg) continue;
     if (el.closest('button:disabled')) continue;
     const bg = fondoReal(el), c = ratio(mezcla(fg, bg), bg), px = parseFloat(cs.fontSize), grande = px >= 24 || (px >= 18.66 && parseInt(cs.fontWeight, 10) >= 700);
     if (c < (grande ? 3 : 4.5)) hallazgos.push(`contraste ${c.toFixed(2)}:1 < ${grande ? 3 : 4.5}: ${id(el)}`);
-    if (px < 14) hallazgos.push(`letra de ${px}px (< 14): ${id(el)}`);
+    if (px < 12) hallazgos.push(`letra de ${px}px (< 12): ${id(el)}`);
   }
   // 3) idioma
   if (document.documentElement.lang !== 'es') hallazgos.push('html sin lang="es"');

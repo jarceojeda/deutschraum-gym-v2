@@ -20,6 +20,8 @@ function ejercicio({ id, nivel, skill, prompt, answer, options, hint = '', trans
   return {
     id, module: 'verben', level: nivel, type: 'cloze', skill, pool: 'pasado', prompt, answer, accept: [answer], options, hint, translation, needs_translation: true,
     explanation, conceptIds: [], errorTag: tag, source: 'v2:pasado', meta,
+    // conjugar: el motor agrupa por verbo y tiempo (`lemma`): una unidad con 6 personas, como Verben en la v1
+    ...(meta.clase && meta.clase.startsWith('conj-') ? { lemma: meta.lema } : {}),
   };
 }
 

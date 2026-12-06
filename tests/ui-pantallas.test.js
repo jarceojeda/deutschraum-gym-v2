@@ -860,15 +860,19 @@ test('Tablas · se retiran con el uso: de tabla completa a media y a ninguna seg
 
 /* ---------- Escalera de ayuda y «solo la terminación» ---------- */
 function setTagsFor(u, mod, st) { u.eng.store.all.filter(i => i.module === mod).forEach(i => { u.eng.state().tags[i.errorTag] = Object.assign({}, st); }); }
-function kindsOfVerbs(u, st, n) {
-  setTagsFor(u, 'verben', st); u.chooseModule('verben', 30); u.start(); const kinds = {};
-  for (let i = 0; i < (n || 30) && u.S().screen === 'session'; i++) { const it = u.S().cur.item; if (it.person && /praesens|praeteritum/.test(it.skill)) { const k = u.S().cur.spec.kind; kinds[k] = (kinds[k] || 0) + 1; } u.answer(true); u.next(); }
+function kindsOfVerbs(u, st, n, rondas) {
+  setTagsFor(u, 'verben', st); const kinds = {};
+  for (let r = 0; r < (rondas || 1); r++) {   // Verben reparte cada sesión entre muchas habilidades: a veces hacen falta dos para ver suficientes conjugaciones
+    u.chooseModule('verben', 30); u.start();
+    for (let i = 0; i < (n || 30) && u.S().screen === 'session'; i++) { const it = u.S().cur.item; if (it.person && /praesens|praeteritum/.test(it.skill)) { const k = u.S().cur.spec.kind; kinds[k] = (kinds[k] || 0) + 1; } u.answer(true); u.next(); }
+    if (u.S().screen !== 'home') u.click(u.q('.dock .btn.secondary'));
+  }
   return kinds;
 }
 
 test('Escalera · tema nuevo: nunca letras sueltas; dominado: nunca opciones de formas; en medio, terminaciones y bloques', () => {
-  const nuevo = kindsOfVerbs(boot(150), { n: 0, f: 0 }, 30),   // 30 respuestas repartidas entre varias habilidades: aún lejos de los 20 intentos por tema que piden «dominado»
-     dom = kindsOfVerbs(boot(151), { n: 30, f: 0 }), medio = kindsOfVerbs(boot(152), { n: 8, f: 1 });
+  const nuevo = kindsOfVerbs(boot(150), { n: 0, f: 0 }, 30),   // 30 respuestas: aún lejos de los 20 intentos por tema que piden «dominado»
+     dom = kindsOfVerbs(boot(151), { n: 30, f: 0 }, 30, 2), medio = kindsOfVerbs(boot(152), { n: 8, f: 1 }, 30, 2);
   assert.equal(nuevo.letters || 0, 0, JSON.stringify(nuevo)); assert.ok((nuevo.choice || 0) > 0, JSON.stringify(nuevo));
   assert.equal(dom.choice || 0, 0, JSON.stringify(dom)); assert.ok((dom.letters || 0) > 0, JSON.stringify(dom));
   assert.ok((medio.ending || 0) + (medio.blocks || 0) > (medio.choice || 0), JSON.stringify(medio));

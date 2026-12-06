@@ -160,3 +160,14 @@ test('el generador es reproducible: lo escrito en content/pasado/ es exactamente
   assert.deepEqual(a, b);
   for (const [f, t] of Object.entries(a)) assert.equal(fs.readFileSync(path.join(CONTENIDO, 'pasado', f), 'utf8'), t, f);
 });
+
+test('conjugar: cada verbo y tiempo es UNA unidad del motor con sus 6 personas (como Verben en la v1), así las personas salen parejo', async () => {
+  const { DG } = await import('./helpers.js');
+  const store = DG.items.createStore(conj);
+  const unidades = Object.values(store.unitInfo);
+  assert.equal(unidades.length, 65 * 2 + 7, '65 verbos × (presente, Perfekt) + 7 en Präteritum');
+  for (const u of unidades) {
+    assert.equal(u.items.length, 6, `${u.unit}: seis personas por unidad`);
+    assert.equal(new Set(u.items.map((e) => e.prompt.split(' ')[0])).size, 6, `${u.unit}: una persona distinta por ejercicio`);
+  }
+});
