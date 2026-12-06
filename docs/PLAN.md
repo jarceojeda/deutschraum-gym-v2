@@ -24,7 +24,7 @@ Marca `[x]` al cerrar. Cada tarea: una rama, un PR, pruebas en verde, `docs/ESTA
 
 ## Fase 2 · Orden de la oración
 - [x] **T4 · Orden: Clasificar y Mover inicio.** Contenido `content/orden/` (≥ 150 frases originales con tipo principal/subordinada y 3–5 inicios válidos); modo **Clasificar** (¿verbo 2.º o al final?, con la palabra clave resaltada) y **Mover inicio** (verbo resaltado); minilección; feedback diagnóstico.
-- [ ] **T5 · Moldes.** Modo **Moldes** genérico (marco fijo + huecos, series de 8–12 y luego intercalado) usado para preposiciones (wo/wohin) y conectores (weil/denn/deshalb). 🧪 **Jorge prueba.**
+- [x] **T5 · Moldes.** Modo **Moldes** genérico (marco fijo + huecos, series de 8–12 y luego intercalado) usado para preposiciones (wo/wohin) y conectores (weil/denn/deshalb). 🧪 **Jorge prueba.**
 
 ## Fase F · Fusión de fuentes y relato (se entrelaza con las demás; lo decide Jorge tras ver `docs/PILOTO-VOZ.md`)
 - [x] **F0 · Mapa de fuentes.** `tools/mapa-fuentes.js` → `fuentes/mapa/` (45 capítulos, 105 temas de teoría, 85 competencias, 1.904 voces) + pruebas; `docs/VOZ-Y-RELATO.md` y `docs/PILOTO-VOZ.md`.

@@ -6,7 +6,7 @@ const CASO = { Dat: 'Dativ', Akk: 'Akkusativ' };
 const GENERO = { m: 'masculino', f: 'femenino', n: 'neutro', pl: 'plural' };
 const SITUACION = { wo: 'dice dónde está algo (¿wo?)', wohin: 'lleva algo a un lugar nuevo (¿wohin?)' };
 const ERROR_ORDEN = {
-  'verbo-segundo': 'dejaste el verbo en segundo lugar',
+  'verbo-segundo': 'dejaste el verbo en segundo lugar (se oye en la calle, pero aquí vale la forma escrita)',
   'verbo-final': 'mandaste el verbo al final',
   inversion: 'pusiste el verbo antes del sujeto',
   'sin-inversion': 'pusiste el sujeto antes del verbo',
@@ -28,7 +28,8 @@ export function textoFeedback(item, elegida, ctx) {
   const { tipo, clase, caso: casoElegido } = diagnosticar(item, elegida), m = item.meta;
   const fb = ctx.feedback.find((f) => f.id === PLANTILLA[clase]);
   if (!fb) throw new Error(`sin plantilla de feedback para «${clase}»`);
-  const pregunta = ctx.decision.pasos[PASO_DECISIVO[tipo]], comunes = { elegida, correcta: item.answer, pregunta };
+  // en conectores la pregunta es la del marco (sobre ESE conector); en dónde/adónde, el paso de la rutina que decide
+  const pregunta = clase === 'orden' ? m.pregunta : ctx.decision.pasos[PASO_DECISIVO[tipo]], comunes = { elegida, correcta: item.answer, pregunta };
   const valores = ({
     caso: () => ({ ...comunes, caso_elegido: CASO[casoElegido], situacion: SITUACION[m.situacion], caso_correcto: CASO[m.caso] }),
     forma: () => ({ ...comunes, sustantivo: m.sustantivo, genero_txt: GENERO[m.genero], caso_txt: CASO[m.caso], articulo: m.articulo, extra: m.extra }),

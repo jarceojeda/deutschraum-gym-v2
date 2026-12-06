@@ -6,7 +6,7 @@
 
 // ---------- 1) Dónde / adónde: el marco lleva verbo + preposición y el hueco es «artículo + sustantivo» ----------
 // g = género (m f n pl). pl: `de` es el plural y `dat` el plural en Dativ (siempre con -n final).
-const N = (de, g, es, dat) => ({ clave: de.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue'), de, g, es, ...(dat ? { dat } : {}) });
+const N = (de, g, es, dat) => ({ clave: de.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/é/g, 'e'), de, g, es, ...(dat ? { dat } : {}) });
 
 const aEl = (np) => (np.startsWith('el ') ? 'al ' + np.slice(3) : 'a ' + np);   // «a el parque» → «al parque»
 
@@ -27,10 +27,10 @@ export const DONDE = [
     wo: { id: 'mol-auf-wo', plantilla: 'Das Buch liegt auf ___.', es: (np) => `El libro está sobre ${np}.`, nota: '«liegt» dice dónde está el libro: ¿wo? → Dativ.' },
     wohin: { id: 'mol-auf-wohin', plantilla: 'Ich lege das Buch auf ___.', es: (np) => `Pongo el libro sobre ${np}.`, nota: '«lege» lleva el libro a un lugar nuevo: ¿wohin? → Akkusativ.' },
     sustantivos: [
-      N('Tisch', 'm', 'la mesa'), N('Schreibtisch', 'm', 'el escritorio'), N('Boden', 'm', 'el suelo'),
-      N('Bett', 'n', 'la cama'), N('Sofa', 'n', 'el sofá'), N('Regal', 'n', 'el estante'),
-      N('Kommode', 'f', 'la cómoda'), N('Fensterbank', 'f', 'el alféizar'), N('Treppe', 'f', 'la escalera'),
-      N('Stühle', 'pl', 'las sillas', 'Stühlen'),
+      N('Tisch', 'm', 'la mesa'), N('Boden', 'm', 'el suelo'), N('Teppich', 'm', 'la alfombra'),
+      N('Bett', 'n', 'la cama'), N('Sofa', 'n', 'el sofá'), N('Fensterbrett', 'n', 'el alféizar'),
+      N('Kommode', 'f', 'la cómoda'), N('Waschmaschine', 'f', 'la lavadora'), N('Bank', 'f', 'el banco'),
+      N('Regale', 'pl', 'los estantes', 'Regalen'),
     ],
   },
   {
@@ -39,9 +39,9 @@ export const DONDE = [
     wohin: { id: 'mol-an-wohin', plantilla: 'Ich hänge die Lichterkette an ___.', es: (np) => `Cuelgo la guirnalda de luces en ${np}.`, nota: '«hänge … an» la lleva a un lugar nuevo: ¿wohin? → Akkusativ.' },
     sustantivos: [
       N('Wand', 'f', 'la pared'), N('Decke', 'f', 'el techo'), N('Tür', 'f', 'la puerta'),
-      N('Fenster', 'n', 'la ventana'), N('Geländer', 'n', 'la baranda'),
-      N('Balkon', 'm', 'el balcón'), N('Haken', 'm', 'el gancho'), N('Zaun', 'm', 'la cerca'), N('Schrank', 'm', 'el armario'),
-      N('Bäume', 'pl', 'los árboles', 'Bäumen'),
+      N('Fenster', 'n', 'la ventana'), N('Geländer', 'n', 'la baranda'), N('Bett', 'n', 'la cama'),
+      N('Haken', 'm', 'el gancho'), N('Zaun', 'm', 'la cerca'), N('Spiegel', 'm', 'el espejo'),
+      N('Balkone', 'pl', 'los balcones', 'Balkonen'),
     ],
   },
 ];
@@ -65,7 +65,7 @@ export const CONECTORES = [
       C('ich', 'bin', 'krank', 'estoy enfermo'),
       C('ich', 'muss', 'arbeiten', 'tengo que trabajar'),
       C('ich', 'habe', 'keine Zeit', 'no tengo tiempo'),
-      C('mein Bus', 'fährt', 'nicht', 'mi micro no pasa'),
+      C('mein Bus', 'fährt', 'nicht', 'mi bus no pasa'),
       C('ich', 'bin', 'müde', 'estoy cansado'),
       C('ich', 'muss', 'morgen früh aufstehen', 'mañana tengo que levantarme temprano'),
       C('ich', 'habe', 'kein Geld', 'no tengo plata'),
@@ -95,12 +95,12 @@ export const CONECTORES = [
     esMarco: { weil: 'Tomo el bus porque ', denn: 'Tomo el bus, porque ', deshalb: 'Llueve mucho. Por eso ' },
     causas: [
       C('es', 'regnet', 'heute so stark', 'hoy llueve muchísimo'),
-      C('mein Fahrrad', 'ist', 'kaputt', 'mi bicicleta está mala'),
+      C('mein Fahrrad', 'ist', 'kaputt', 'mi bicicleta está rota'),
       C('ich', 'bin', 'spät dran', 'voy atrasado'),
       C('der Weg', 'ist', 'so weit', 'el camino es muy largo'),
       C('ich', 'habe', 'viel Gepäck', 'llevo mucho equipaje'),
       C('es', 'ist', 'draußen sehr kalt', 'afuera hace mucho frío'),
-      C('ich', 'kann', 'meine Tasche nicht tragen', 'no puedo cargar mi bolso'),
+      C('ich', 'bin', 'müde', 'estoy cansado'),
       C('der Zug', 'hat', 'Verspätung', 'el tren viene atrasado'),
       C('ich', 'mag', 'die U-Bahn nicht', 'no me gusta el metro'),
       C('ich', 'will', 'nicht laufen', 'no quiero caminar'),
@@ -120,17 +120,17 @@ export const CONECTORES = [
   },
 ];
 export const NOTAS_CONECTORES = {
-  weil: '«weil» manda el verbo al final de su parte. En la calle a veces se oye «weil ich bin…», pero por escrito y en exámenes el verbo va al final.',
+  weil: '«weil» manda el verbo al final de su frase. En el habla coloquial se oye «weil ich bin…»; aquí se practica la regla estándar: verbo al final.',
   denn: '«denn» une dos frases completas y no cambia nada: sujeto + verbo, como siempre. Lleva coma delante.',
   deshalb: '«deshalb» (por eso) ocupa el primer lugar de la frase: el verbo va justo después y el sujeto detrás.',
 };
 export const PREGUNTAS_CONECTORES = {
-  weil: '¿Qué hace «weil» con el verbo de su parte?',
-  denn: '¿Qué hace «denn» con el verbo de su parte?',
+  weil: '¿Qué hace «weil» con el verbo de su frase?',
+  denn: '¿Qué hace «denn» con el verbo de su frase?',
   deshalb: '¿Quién ocupa el primer lugar, el sujeto o «deshalb»?',
 };
 export const EFECTOS = {
-  weil: 'manda el verbo al final de su parte',
+  weil: 'manda el verbo al final de su frase',
   denn: 'no cambia nada: sujeto + verbo, como en una frase suelta',
   deshalb: 'ocupa el primer lugar, así que el verbo va justo después y el sujeto detrás',
 };
@@ -166,7 +166,7 @@ export const LECCION_DONDE = {
     { de: 'Das Buch liegt auf dem Tisch.', es: 'El libro está sobre la mesa.' },
     { de: 'Ich lege das Buch auf den Tisch.', es: 'Pongo el libro sobre la mesa.' },
   ],
-  analogia_es: 'En español “en la cocina” sirve para las dos cosas; el alemán marca la diferencia en el artículo.',
+  analogia_es: 'En español “estoy en la cocina” y “entro en la cocina” usan la misma palabra; el alemán lo marca en el artículo. En la calle dirías «im Park»; aquí practicas la forma completa, «in dem Park».',
 };
 export const LECCION_CONECTORES = {
   id: 'lec-moldes-conectores', tema: 'moldes-conectores',

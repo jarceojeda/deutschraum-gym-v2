@@ -24,7 +24,7 @@ test('error de forma: nombra el género del sustantivo y el artículo que le toc
 
 test('error de orden (conectores): dice qué hiciste mal y qué hace el conector con el verbo', () => {
   assert.equal(textoFeedback(el('mol-weil-fiesta-01'), 'ich bin krank', ctxDe(el('mol-weil-fiesta-01'))),
-    'Elegiste «ich bin krank»: dejaste el verbo en segundo lugar.\n¿Dónde queda el verbo: al final (weil), en su sitio (denn) o justo detrás de deshalb?\nCorrecto: «ich krank bin», porque «weil» manda el verbo al final de su parte.');
+    'Elegiste «ich bin krank»: dejaste el verbo en segundo lugar (se oye en la calle, pero aquí vale la forma escrita).\n¿Qué hace «weil» con el verbo de su frase?\nCorrecto: «ich krank bin», porque «weil» manda el verbo al final de su frase.');
   assert.match(textoFeedback(el('mol-denn-fiesta-01'), 'ich krank bin', ctxDe(el('mol-denn-fiesta-01'))), /mandaste el verbo al final/);
   assert.match(textoFeedback(el('mol-denn-fiesta-01'), 'bin ich krank', ctxDe(el('mol-denn-fiesta-01'))), /pusiste el verbo antes del sujeto/);
   assert.match(textoFeedback(el('mol-deshalb-fiesta-01'), 'ich bleibe zu Hause', ctxDe(el('mol-deshalb-fiesta-01'))), /pusiste el sujeto antes del verbo.*«deshalb» ocupa el primer lugar/s);
@@ -37,7 +37,7 @@ test('TODA opción equivocada de TODO ejercicio produce un feedback de ≤ 3 lí
     assert.ok(t.split('\n').length <= 3, e.id); assert.ok(!/[{}]|undefined|null/.test(t), `${e.id}: ${t}`);
     assert.ok(t.includes(`«${o}»`) && t.includes(`«${e.answer}»`), `${e.id}: ${t}`);
     const { tipo } = diagnosticar(e, o); assert.ok(tipo in PASO_DECISIVO, tipo);
-    assert.ok(t.includes(ctxDe(e).decision.pasos[PASO_DECISIVO[tipo]]), e.id);
+    assert.ok(t.includes(e.meta.uso === 'donde' ? ctxDe(e).decision.pasos[PASO_DECISIVO[tipo]] : e.meta.pregunta), e.id);
   }
   assert.equal(n, 240);
 });

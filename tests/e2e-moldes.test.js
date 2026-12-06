@@ -100,7 +100,8 @@ test('conectores: el feedback de cada tipo de error aparece con el conector y su
   const it = actual(raiz), mala = it.options.find((o) => o !== it.answer);
   q(raiz, `[data-opcion="${mala}"]`).click();
   const t = q(raiz, '.feedback').textContent; assert.ok(t.includes(`«${it.meta.conector}»`) && t.includes(it.answer), t);
-  assert.equal(q(raiz, '.rutina li.decisivo').textContent.startsWith('¿Dónde queda el verbo'), true);
+  assert.ok(q(raiz, '.rutina li.decisivo').textContent.startsWith('¿Dónde queda el verbo'));
+  assert.ok(t.includes(it.meta.pregunta));
 });
 
 test('tiempos y progreso quedan guardados en IndexedDB aparte (dg.moldes-donde) y no tocan Piezas ni Orden', async () => {

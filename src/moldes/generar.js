@@ -65,7 +65,7 @@ export function generar({ DONDE, CONECTORES, PREGUNTAS_DONDE, NOTAS_CONECTORES, 
           id: `${m.id}-${dos(i)}`, module: 'konnektoren', level: g.nivel, type: 'cloze', skill: 'molde', pool: 'moldes-conectores',
           prompt: m.plantilla, answer: respuesta, accept: [respuesta], options: [respuesta, ...distractores],
           hint: '', translation: es, needs_translation: true, explanation: nota, conceptIds: [], errorTag: `molde:${m.id}`, source: 'v2:moldes',
-          meta: { uso: 'conectores', marco: m.id, grupo: g.grupo, conector, efecto: EFECTOS[conector], tipos: Object.fromEntries(distractores.map((d, k) => [d, { t: tipos[k] }])) },
+          meta: { uso: 'conectores', marco: m.id, pregunta: PREGUNTAS_CONECTORES[conector], grupo: g.grupo, conector, efecto: EFECTOS[conector], tipos: Object.fromEntries(distractores.map((d, k) => [d, { t: tipos[k] }])) },
         });
       });
       marcos.push({ id: m.id, plantilla: m.plantilla, huecos, caso: 'mixto', nota, nivel: g.nivel, grupo: g.grupo, pregunta: PREGUNTAS_CONECTORES[conector] });
