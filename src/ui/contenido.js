@@ -70,3 +70,10 @@ export async function cargarCaso({ cargar, base = 'content/caso/' } = {}) {
   const leccion = await pedir(`${base}leccion.json`);
   return { leccion: leccion.items };
 }
+
+// Caso y adjetivos (T9): ejercicios, feedback, rutinas y lecciones de content/declinacion/ (≈ 160 ejercicios: viajan tal cual).
+export async function cargarDeclinacion({ cargar, base = 'content/declinacion/' } = {}) {
+  const pedir = cargar || (async (ruta) => { const r = await fetch(new URL(ruta, document.baseURI)); if (!r.ok) throw new Error(`${ruta}: ${r.status}`); return r.json(); });
+  const [ejercicios, feedback, decision, leccion] = await Promise.all(['ejercicios', 'feedback', 'decision', 'leccion'].map((a) => pedir(`${base}${a}.json`)));
+  return { ejercicios: ejercicios.items, feedback: feedback.items, decision: decision.items, leccion: leccion.items };
+}

@@ -283,6 +283,32 @@ for (const esquema of ['light', 'dark']) for (const reducido of [false, true]) {
   }
   await p.waitForSelector('#sprint-media'); await mirar('sprint-pasado-resumen');
   await p.goto(p.url()); await p.waitForSelector('#progreso-btn'); await p.click('#progreso-btn'); await p.waitForSelector('#pasado-progreso'); await mirar('progreso-pasado');
+  // T9: Caso y adjetivos (lección, pregunta, fallo con diagnóstico y rutina, resumen, adjetivos, mezcla, Sprint, progreso). Las respuestas se leen del propio contenido para provocar un fallo seguro.
+  const respD = await p.evaluate(async () => Object.fromEntries((await (await fetch('content/declinacion/ejercicios.json')).json()).items.map(e => [e.id, e.answer])));
+  let dFallo = false;
+  const jugarD = async (donde, { fallarEn = 1, foto } = {}) => {
+    let fotoHecha = false;
+    for (let i = 0; i < 30 && (await p.evaluate(() => document.getElementById('app').dataset.pantalla)) === 'declinacion-practica'; i++) {
+      await p.waitForSelector('button.opcion, #resultado, #sprint-media'); if (await p.$('#resultado, #sprint-media')) break;   // el resumen del Sprint espera al historial
+      const { id, ops } = await p.evaluate(() => ({ id: document.getElementById('app').dataset.item, ops: [...document.querySelectorAll('button.opcion')].map((b) => b.dataset.opcion) }));
+      await p.click(`[data-opcion="${i === fallarEn ? ops.find((o) => o !== respD[id]) : respD[id]}"]`); await p.waitForSelector('#siguiente');
+      if (await p.$('.panel.fallo')) { if (foto && !fotoHecha) { fotoHecha = true; await mirar(foto); } dFallo = true; }
+      await siguiente(donde);
+    }
+  };
+  await p.goto(p.url()); await p.waitForSelector('#decl-articulo'); await mirar('inicio-con-declinacion');
+  await p.click('#decl-leccion-adjetivo'); await p.waitForSelector('#a-practicar-declinacion'); await mirar('declinacion-leccion-adjetivo');
+  await p.goto(p.url()); await p.waitForSelector('#decl-articulo'); await p.click('#decl-leccion-articulo'); await p.waitForSelector('#a-practicar-declinacion'); await mirar('declinacion-leccion-articulo'); await p.click('#a-practicar-declinacion');
+  await p.waitForSelector('button.opcion'); await mirar('declinacion-pregunta-articulo');
+  await jugarD('declinacion', { foto: 'declinacion-fallo-articulo' }); await p.waitForSelector('#resultado'); await mirar('declinacion-resumen');
+  await p.goto(p.url()); await p.waitForSelector('#decl-adjetivo'); await p.click('#decl-adjetivo'); await p.waitForSelector('#a-practicar-declinacion, button.opcion'); if (await p.$('#a-practicar-declinacion')) await p.click('#a-practicar-declinacion');
+  await p.waitForSelector('button.opcion'); await mirar('declinacion-pregunta-adjetivo'); await jugarD('declinacion-adjetivo', { foto: 'declinacion-fallo-adjetivo' }); await p.waitForSelector('#resultado');
+  await p.goto(p.url()); await p.waitForSelector('#decl-mezcla'); await p.click('#decl-mezcla'); await p.waitForSelector('button.opcion'); await mirar('declinacion-pregunta-mezcla'); await jugarD('declinacion-mezcla', { fallarEn: 2 }); await p.waitForSelector('#resultado');
+  await p.goto(p.url()); await p.waitForSelector('#sprint-declinacion'); await p.click('#sprint-declinacion'); await p.waitForSelector('#empezar-sprint-declinacion'); await mirar('sprint-declinacion-listo');
+  await p.click('#empezar-sprint-declinacion'); await p.waitForSelector('button.opcion'); await mirar('sprint-declinacion-pregunta'); await jugarD('sprint-declinacion', { fallarEn: 3 });
+  await p.waitForSelector('#sprint-media'); await mirar('sprint-declinacion-resumen');
+  await p.goto(p.url()); await p.waitForSelector('#progreso-btn'); await p.click('#progreso-btn'); await p.waitForSelector('#declinacion-progreso'); await mirar('progreso-declinacion');
+  if (!dFallo) { console.log('  ✖ no se pudo provocar un fallo en Caso y adjetivos'); total++; }
   // T5b: Sprint de Orden (listo, pregunta de cada tramo, fallo y resumen con comparación)
   await p.goto(p.url()); await p.waitForSelector('#sprint-orden'); await p.click('#sprint-orden'); await p.waitForSelector('#empezar-sprint-orden'); await mirar('sprint-orden-listo');
   await p.click('#empezar-sprint-orden'); await p.waitForSelector('button.opcion'); await mirar('sprint-orden-clasificar');

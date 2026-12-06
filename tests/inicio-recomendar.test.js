@@ -28,3 +28,13 @@ test('qué pantallas cuentan como práctica de qué tema', () => {
   for (const [k, v] of Object.entries(m)) assert.equal(temaDePantalla(k), v, k);
   for (const k of ['inicio', 'leccion', 'mazo', 'mazo-practica', 'progreso', 'caso-leccion', 'caso-resumen']) assert.equal(temaDePantalla(k), null, k);
 });
+
+// T9: «Caso y adjetivos» entra en el recomendador (después de Caso) y sus pantallas cuentan como práctica de ese tema.
+test('T9: «declinacion» está en el orden, tiene título y sus pantallas cuentan como práctica', () => {
+  assert.ok(ORDEN_TEMAS.includes('declinacion'));
+  assert.equal(ORDEN_TEMAS.indexOf('declinacion'), ORDEN_TEMAS.indexOf('caso') + 1);
+  assert.match(NOMBRES.declinacion, /Caso y adjetivos/);
+  for (const p of ['declinacion-practica', 'declinacion-sprint']) assert.equal(temaDePantalla(p), 'declinacion', p);
+  const rec = Object.fromEntries(ORDEN_TEMAS.filter((x) => x !== 'declinacion').map((x) => [x, 5]));
+  const r = recomendar({ recientes: rec }); assert.equal(r.tema, 'declinacion'); assert.match(r.detalle, /^Aún no lo has probado/);
+});

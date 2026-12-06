@@ -537,6 +537,42 @@
    "nucleo": false,
    "defecto": true,
    "propio": true
+  },
+  {
+   "archivo": "declinacion/ejercicios.json",
+   "tema": "declinacion",
+   "kind": "items",
+   "n": 164,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "declinacion/feedback.json",
+   "tema": "declinacion",
+   "kind": "feedback",
+   "n": 6,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "declinacion/decision.json",
+   "tema": "declinacion",
+   "kind": "decision",
+   "n": 2,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "declinacion/leccion.json",
+   "tema": "declinacion",
+   "kind": "leccion",
+   "n": 2,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
   }
  ]
 }

@@ -77,3 +77,9 @@ content/<tema>/<archivo>.json      {kind, version, tema, origen?, items|datos}
 
 ## Lo que estos esquemas NO comprueban
 Que el alemán sea correcto, que haya una sola respuesta válida o que la explicación sea clara: eso lo revisa `revisor-contenido` (un modelo, no un hablante nativo) y, al final, Jorge.
+
+## `content/declinacion/` — Caso y adjetivos (T9)
+- Se genera con `npm run gen-declinacion` (`tools/declinacion-datos.js` → `src/declinacion/generar.js` → `tools/gen-declinacion.js`); no se edita a mano. Archivos: `ejercicios` (`kind: items`, módulo `deklination`; 92 de artículo y 72 de adjetivo), `feedback` (6 plantillas `fb-decl-*`), `decision` (`dec-decl-articulo`, `dec-decl-adjetivo`) y `leccion` (`lec-decl-articulo`, `lec-decl-adjetivo`). Todo viaja en el sitio.
+- Cada ejercicio es un `cloze` con **una sola respuesta válida**; `meta` lleva `uso` (articulo|adjetivo), `bloque` (el caso, o el grupo weak|mixed|strong), `caso`, `genero`, `fun` + `via` (la función que decide el caso y el verbo o la preposición de las listas de T8b), `motivo` y `tipos[opción] = {t, cual}` con el tipo de error de cada distractor (`caso`, `genero`, `grupo` o `terminacion`).
+- En los adjetivos la respuesta y las opciones llevan guion («-en»); el hueco va pegado a la raíz («alt___»).
+- Las FORMAS (artículo por caso y género, terminación por grupo) viven en `src/declinacion/tablas.js` sólo para generar y comprobar: ninguna pantalla las muestra como tabla. `generar()` **falla** si una frase usa una forma, un género o un sustantivo que no calza.
