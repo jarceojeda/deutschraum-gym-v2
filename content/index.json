@@ -519,6 +519,15 @@
    "nucleo": false,
    "defecto": true,
    "propio": true
+  },
+  {
+   "archivo": "hablar/leccion.json",
+   "tema": "hablar",
+   "kind": "leccion",
+   "n": 1,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
   }
  ]
 }

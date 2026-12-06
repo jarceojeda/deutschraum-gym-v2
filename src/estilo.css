@@ -210,3 +210,14 @@ table.ficha th, table.ficha td { text-align: left; padding: .5rem .6rem; border-
 table.ficha thead th { border-bottom: 2px solid var(--borde); color: var(--suave); font-size: 1rem; }
 table.ficha tbody th { font-weight: 600; white-space: nowrap; }
 .tarjeta.tema.pasado .opciones button { text-align: left; }
+
+/* T8 · Hablar: los tres toques de autoevaluación llevan SIEMPRE símbolo + palabra (el color sólo refuerza). */
+.opciones.autoeval { gap: .5rem; }
+button.opcion.nivel-solo { background: var(--ok-fondo); color: var(--ok-texto); border-color: var(--ok-texto); }
+button.opcion.nivel-esfuerzo { background: var(--aviso-fondo); color: var(--aviso-texto); border-color: var(--aviso-texto); }
+button.opcion.nivel-no { background: var(--mal-fondo); color: var(--mal-texto); border-color: var(--mal-texto); }
+.autoeval button.opcion { font-size: 1.125rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: .5rem; }
+.autoeval .forma { font-size: 1.25rem; line-height: 1; }
+.voz-botones button { display: flex; align-items: center; justify-content: center; gap: .4rem; }
+.voz-botones .icono { background: transparent; color: currentColor; width: 1.5rem; height: 1.5rem; }
+.voz-botones .icono svg { width: 1.25rem; height: 1.25rem; }

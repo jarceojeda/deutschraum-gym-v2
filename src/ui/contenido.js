@@ -56,3 +56,10 @@ export async function cargarPasado({ cargar, base = 'content/pasado/' } = {}) {
   const { ejercicios, conjugar } = generar({ ...datos.datos, VERBOS: datos.datos.VERBOS.map((v) => ({ ...v })) });
   return { ejercicios, conjugar, feedback: feedback.items, decision: decision.items, leccion: leccion.items };
 }
+
+// Hablar (T8): sólo la minilección; las frases son las de Piezas, Moldes y Pasado (no se duplican).
+export async function cargarHablar({ cargar, base = 'content/hablar/' } = {}) {
+  const pedir = cargar || (async (ruta) => { const r = await fetch(new URL(ruta, document.baseURI)); if (!r.ok) throw new Error(`${ruta}: ${r.status}`); return r.json(); });
+  const leccion = await pedir(`${base}leccion.json`);
+  return { leccion: leccion.items };
+}
