@@ -1,5 +1,5 @@
 # ESTADO · Deutschraum Gym v2
-**Siguiente tarea: ver `docs/PLAN.md` (F1 y siguientes); en paralelo, Jorge debe aprobar `docs/PILOTO-VOZ.md` (F1).** T0–T4, T5 (Moldes) y T5a (Verbos con Dativ) T5b (Sprint de Orden) y T5c (calibrar «rápido») hechas (🧪 pendiente en el Pixel).
+**T0–T11 hechas (ver `docs/PLAN.md`); lo pendiente de cada tarea está en su sección de abajo y en `docs/AUDITORIA.md`.** T0–T4, T5 (Moldes) y T5a (Verbos con Dativ) T5b (Sprint de Orden) y T5c (calibrar «rápido») hechas (🧪 pendiente en el Pixel).
 
 Decisiones: PWA estática en GitHub Pages (repo público); sin Cloudflare/Netlify por ahora; sin APK; progreso en IndexedDB; datos por tema bajo demanda; piloto = preposiciones (T2–T3), luego orden de la oración (T4–T5).
 
@@ -258,3 +258,13 @@ Decisiones: PWA estática en GitHub Pages (repo público); sin Cloudflare/Netlif
 - Repeticiones entre lecciones nuevas y antiguas (p. ej. wem/wen se explica en 3 lecciones; Perfekt básico en 3); varias lecciones nuevas pasan de 3 líneas en el celular. Aceptado (≤ 90 palabras); se puede condensar con tu uso.
 - «colega» (14 veces en Orden) quedó; «mamá» se escribe de dos formas.
 - **NO verificado en el Pixel:** cómo se siente el inicio con una mano; si la Consulta se lee cómoda; el alemán y el español los revisó un modelo.
+
+## T11 · Auditoría v2 — HECHA (rama `claude/pensive-fermat-2lrsls`; 🧪 Jorge prueba en el Pixel)
+- **Informe completo:** `docs/AUDITORIA.md` (qué se auditó, números, hallazgos por gravedad, qué se corrigió, qué queda).
+- **A · `tools/audit-contenido.js`** (`npm run audit-contenido`, paso propio en `ci.yml`): portado de la v1 y reescrito para `content/`. 0 graves, 5 medios (ejemplos alemanes repetidos entre lecciones). `tests/audit-contenido.test.js` lo prueba con una copia rota a propósito de `content/`. `audit-aprendizaje` de la v1 no se portó: las simulaciones ya corren en `npm test`.
+- **B · `audit-ux` y `check-pwa` ampliados:** el color nunca es la única señal, «← Volver» de cada tema realmente pulsable, `localStorage` vacío, todo `content/` publicado en el precache, el inicio real, las 4 pantallas de tema y «Siguiente recomendado» SIN RED. 488 pantallas y 262 comprobaciones, 0 hallazgos.
+- **Corregido:** «en autobús» → «en bus» (lección y rutina de Preposiciones, y su generador).
+- **D · Diseño (sin implementar):** `docs/DISENO.md` §8, «Mezcla de temas» y «enfoque transversal». **Decisión que queda en manos de Jorge:** la entrada «Mezclar» lleva el inicio de 8 a 9 entradas; yo no subo ese máximo sin su OK.
+- **Pendiente (sin tareas nuevas):** frases de Preposiciones con más de una opción posible; práctica nueva de GA-16/19/21/22/24; contracciones im/ins/zum/zur como práctica propia; 6 lecciones de más de 75 palabras y 5 ejemplos repetidos; probar las comprobaciones nuevas de «color no es la única señal» con un defecto inyectado.
+- **NO verificado:** nada en el Pixel real; el alemán y el español los revisa un modelo, no una persona nativa. No hubo contenido nuevo (sólo «autobús»→«bus»), así que no se llamó a `revisor-contenido`.
+
