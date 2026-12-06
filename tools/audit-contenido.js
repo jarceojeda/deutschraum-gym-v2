@@ -1,15 +1,14 @@
 // T11 · Auditoría automática del CONTENIDO de content/ (portada de la v1 y adaptada a la v2). Sin red, sin Chromium, sin gastar tokens.
 // Uso: node tools/audit-contenido.js [--json]   → informe en consola; sale con 1 si hay hallazgos GRAVES.
-// Mira dos zonas: lo PUBLICADO (TEMAS_PUBLICOS: lo que Jorge ve) con todas las reglas, y el material heredado de la v1 con las reglas de datos (NFC, ids, motor).
+// Mira dos zonas: lo PROPIO de la v2 (propio:true en index.json) con todas las reglas, y el material heredado de la v1 con las reglas de datos (NFC, ids, motor).
 //   grave  = Jorge lo vería roto o equivocado (o rompe una regla del proyecto)   medio = se ve mal o confunde   info = números para el informe
 import { indice, leerDoc } from './cargar-contenido.js';
-import { TEMAS_PUBLICOS } from './build-site.js';
 import { VALIDADORES, validarArchivo, MAX_PALABRAS_LECCION } from '../src/contenido/esquemas.js';
 import * as DG from '../src/engine/index.js';
 
 const F = [], info = {};
 const nota = (sev, code, id, msg) => F.push({ sev, code, id, msg: String(msg).slice(0, 140) });
-const EXCLUIDO = /(^|\/)frases-[^/]*\.json$|^pasado\/(ejercicios|conjugar|participios)\.json$/;   // igual que el sitio: se generan en el navegador
+const EXCLUIDO = /(^|\/)frases-[^/]*\.json$/;   // fuentes de gen-orden: no son ejercicios
 
 // ---- reglas de texto (VOZ-Y-RELATO.md §2) ----
 const ORIGEN = /MEMORY|Satzklammer|\btrigger\b|BAU ES UM|\bGA-\d|\bA[12]-\d\d|\bB1-\d\d|Das Leben|Grammatik aktiv|\bclase \d|según el libro|el libro dice|\bKlett(?![a-zäöüß])|Hueber|Schritte|Deutschraum/iu;
@@ -23,7 +22,7 @@ const palabras = (s) => s.split(/\s+/).filter(Boolean).length;
 const texto = (it) => [...cadenas(it)];
 
 // ---- carga ----
-const archivos = indice().map((e) => ({ ...e, doc: leerDoc(e.archivo), publicado: TEMAS_PUBLICOS.includes(e.tema) }));
+const archivos = indice().map((e) => ({ ...e, doc: leerDoc(e.archivo), publicado: e.propio === true }));
 const publicados = archivos.filter((a) => a.publicado);
 info.archivos = archivos.length; info.publicados = publicados.length;
 
@@ -32,7 +31,7 @@ let nSch = 0;
 for (const a of archivos) if (a.kind in VALIDADORES) for (const e of validarArchivo(a.doc)) { nSch++; nota('grave', 'esquema:' + e.code, e.id || a.archivo, `${a.archivo}: ${e.msg}`); }
 info.esquemas_con_error = nSch;
 
-// 2) ids únicos en TODO el contenido (ejercicios, piezas, frases, lecciones, feedback…)
+// 2) ids únicos en TODO el contenido (ejercicios, piezas, frases, lecciones…)
 { const vistos = new Map(); let n = 0;
   for (const a of archivos) { if (a.doc.kind === 'consulta-indice' || !Array.isArray(a.doc.items)) continue;
     for (const it of a.doc.items) { n++; if (!it.id) continue; const k = a.kind === 'items' ? it.id : a.tema + '|' + it.id;
@@ -91,18 +90,7 @@ for (const a of publicados.filter((x) => ['chunk', 'frame', 'orden', 'sustantivo
   }
 }
 
-// 6) feedback y rutinas de decisión PUBLICADOS: ≤ 3 líneas, marcadores declarados y usados, sin etiquetas
-let nFb = 0, nDec = 0;
-for (const a of publicados.filter((x) => x.kind === 'feedback' || x.kind === 'decision')) {
-  for (const it of a.doc.items) {
-    if (a.kind === 'feedback') { nFb++; const usados = new Set([...it.plantilla.matchAll(/\{(\w+)\}/g)].map((m) => m[1])); for (const u of usados) if (!it.parametros.includes(u)) nota('grave', 'marcador-sin-declarar', it.id, `{${u}}`); for (const p of it.parametros) if (!usados.has(p)) nota('medio', 'parametro-sin-usar', it.id, p); if (it.plantilla.split('\n').length > 3) nota('grave', 'feedback-mas-de-3-lineas', it.id, ''); }
-    else { nDec++; if (!Array.isArray(it.pasos) || it.pasos.length < 2 || it.pasos.length > 3) nota('medio', 'rutina-no-2-3-pasos', it.id, String((it.pasos || []).length)); }
-    for (const s of cadenas(it)) { if (ORIGEN.test(s)) nota('grave', 'etiqueta-de-origen', it.id, s.slice(0, 80)); if (ESPANA.test(s)) nota('medio', 'espanol-de-espana', it.id, (s.match(ESPANA) || [])[0]); }
-  }
-}
-info.feedback = nFb; info.rutinas = nDec;
-
-// 7) lecciones (de los temas y de la consulta): ≤ 90 palabras, ejemplos con traducción, sin etiquetas; y repeticiones
+// 6) lecciones (de los temas y de la consulta): ≤ 90 palabras, ejemplos con traducción, sin etiquetas; y repeticiones
 const lecciones = publicados.filter((x) => x.kind === 'leccion').flatMap((a) => a.doc.items.map((l) => ({ a: a.archivo, l })));
 const ids = new Set(); const ids2 = []; for (const { a, l } of lecciones) { if (ids.has(l.id)) nota('grave', 'leccion-repetida', l.id, a); ids.add(l.id); }
 let masLargas = 0; const pal = [];
@@ -136,7 +124,7 @@ const graves = F.filter((f) => f.sev === 'grave').length, medios = F.filter((f) 
 if (process.argv.includes('--json')) console.log(JSON.stringify({ info, graves, medios, hallazgos: F }, null, 1));
 else {
   console.log('audit-contenido · ' + info.archivos + ' archivos (' + info.publicados + ' publicados) · ' + info.registros + ' registros');
-  console.log('  ejercicios publicados: ' + info.ejercicios_publicados + ' (con opciones: ' + info.con_opciones + ') · feedback: ' + info.feedback + ' · rutinas: ' + info.rutinas + ' · lecciones: ' + info.lecciones + ' (media ' + info.palabras_media_leccion + ' palabras, máx. ' + info.palabras_max_leccion + ', > 75: ' + info.lecciones_mas_de_75_palabras + ')');
+  console.log('  ejercicios publicados: ' + info.ejercicios_publicados + ' (con opciones: ' + info.con_opciones + ') · lecciones: ' + info.lecciones + ' (media ' + info.palabras_media_leccion + ' palabras, máx. ' + info.palabras_max_leccion + ', > 75: ' + info.lecciones_mas_de_75_palabras + ')');
   console.log('  motor: ' + JSON.stringify(info.motor) + ' · ejemplos repetidos entre lecciones: ' + info.ejemplos_repetidos_entre_lecciones);
   console.log('  hallazgos: ' + F.length + ' (graves ' + graves + ', medios ' + medios + ')' + (F.length ? ' ' + JSON.stringify(porSev) : ''));
   for (const f of F.slice(0, 40)) console.log('   ', f.sev, f.code, f.id, '—', f.msg);

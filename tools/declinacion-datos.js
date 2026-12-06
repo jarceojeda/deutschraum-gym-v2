@@ -29,8 +29,8 @@ export const LEXICO = [
   { art: 'pl', sg: null, pl: 'Eltern', pldat: 'Eltern', es: 'padres' },
 ];
 
-// [frase con {forma}, traducción, género (m|f|n|pl), función, vía]. Funciones: suj · akk (verbo con Akkusativ) · pakk (preposición de Akkusativ) · wohin (dos vías, con movimiento)
-//   · dverbo (verbo con Dativ) · pdat (preposición de Dativ) · wo (dos vías, sin movimiento). La vía es el verbo (infinitivo) o la preposición de las listas de «Caso».
+// [frase con {forma}, traducción, género (m|f|n|pl), función, vía]. Funciones: suj · akk (verbo con Akkusativ) · pakk (preposición de Akkusativ) · wohin (dos vías: hacia dónde)
+//   · dverbo (verbo con Dativ) · pdat (preposición de Dativ) · wo (dos vías: dónde). La vía es el verbo (infinitivo) o la preposición de las listas de «Caso».
 export const ARTICULO = [
   // Nominativ (sujeto)
   ['Hier wohnt {der} Lehrer.', 'Aquí vive el profesor.', 'm', 'suj'], ['Morgen kommt {ein} Freund zu Besuch.', 'Mañana viene un amigo de visita.', 'm', 'suj'],
@@ -126,46 +126,13 @@ export const ADJETIVO = [
   ['Ich spreche mit nett{en} Eltern.', 'Hablo con padres simpáticos.', 'pl', 'pdat', 'mit'], ['Sie spielt mit klein{en} Kindern.', 'Ella juega con niños pequeños.', 'pl', 'pdat', 'mit'],
 ];
 
-// ---------- Feedback por TIPO de error (plantillas; nunca texto por ejercicio). ≤ 3 líneas: qué elegiste → por qué no / la pregunta que decide → la forma correcta ----------
-const fb = (id, tipo, plantilla) => ({ id, tipo, plantilla, parametros: [...new Set([...plantilla.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))] });
-export const FEEDBACK = [
-  fb('fb-decl-art-caso', 'caso', 'Elegiste «{elegida}», la forma de {caso_elegido}; aquí {motivo}.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}'),
-  fb('fb-decl-art-genero', 'genero', 'Elegiste «{elegida}», que va con {genero_elegido}; «{sustantivo}» es {genero_correcto}.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}'),
-  fb('fb-decl-adj-grupo', 'grupo', 'Elegiste «{elegida}», que con este caso y género se usa {grupo_elegido}; aquí el adjetivo va {grupo_correcto}.\n{pregunta}\nCorrecto: «{correcta}» ({palabra}) — {traduccion}'),
-  fb('fb-decl-adj-caso', 'caso', 'Elegiste «{elegida}», la terminación de {caso_elegido}; aquí {motivo}.\n{pregunta}\nCorrecto: «{correcta}» ({palabra}) — {traduccion}'),
-  fb('fb-decl-adj-genero', 'genero', 'Elegiste «{elegida}», la terminación que va con {genero_elegido}; «{sustantivo}» es {genero_correcto}.\n{pregunta}\nCorrecto: «{correcta}» ({palabra}) — {traduccion}'),
-  fb('fb-decl-adj-terminacion', 'terminacion', '«{elegida}» no cabe aquí: {situacion}, esa terminación no sale.\n{pregunta}\nCorrecto: «{correcta}» ({palabra}) — {traduccion}'),
-];
-
-// ---------- Rutinas de decisión (2–3 preguntas, visibles al fallar) ----------
-export const DECISION = [
-  {
-    id: 'dec-decl-articulo', tema: 'declinacion',
-    pasos: [
-      '¿Qué función tiene: sujeto, objeto o preposición de Akkusativ (für, durch, gegen, ohne, um), o Dativ (¿wem?, mit, bei, von, zu…)?',
-      '¿Qué género y número tiene el sustantivo: der, die, das o plural?',
-      '¿Qué forma da ese caso con ese género (masculino: der → den → dem)?',
-    ],
-    ejemplos: [{ de: 'Ich sehe den Hund.', es: 'Veo al perro.' }, { de: 'Ich helfe dem Hund.', es: 'Ayudo al perro.' }],
-  },
-  {
-    id: 'dec-decl-adjetivo', tema: 'declinacion',
-    pasos: [
-      '¿Qué hay antes del adjetivo: der, die, das; ein, kein, mein; o nada?',
-      '¿Qué caso y qué género tiene la frase?',
-      '¿Qué terminación falta: -e, -en, -er, -es o -em?',
-    ],
-    ejemplos: [{ de: 'der alte Mann', es: 'el hombre mayor' }, { de: 'ein alter Mann', es: 'un hombre mayor' }, { de: 'kalter Tee', es: 'té frío' }],
-  },
-];
-
 // ---------- Lecciones de ≤ 30 s (una por uso, la primera vez; reabribles) ----------
 export const LECCION = [
   {
     id: 'lec-decl-articulo', tema: 'declinacion',
     texto: 'Para elegir der, den o dem, pregunta primero qué función tiene la palabra: sujeto (Nominativ); objeto directo o tras für, durch, gegen, ohne, um (Akkusativ); ¿a quién? (wem) o tras mit, bei, von, zu (Dativ). Después mira el género: der Bus, die Tasche, das Auto, die Kinder. El masculino es el que más cambia: der → den → dem.',
     ejemplos: [{ de: 'Der Lehrer kommt.', es: 'El profesor llega (sujeto: Nominativ).' }, { de: 'Ich sehe den Lehrer.', es: 'Veo al profesor (objeto directo: Akkusativ).' }, { de: 'Ich helfe dem Lehrer.', es: 'Ayudo al profesor (¿wem? → Dativ).' }],
-    contraste: [{ de: 'Ich stelle das Buch auf den Tisch.', es: 'Pongo el libro sobre la mesa (hay movimiento: Akkusativ).' }, { de: 'Das Buch liegt auf dem Tisch.', es: 'El libro está sobre la mesa (no hay movimiento: Dativ).' }],
+    contraste: [{ de: 'Ich stelle das Buch auf den Tisch.', es: 'Pongo el libro sobre la mesa (hacia dónde va: Akkusativ).' }, { de: 'Das Buch liegt auf dem Tisch.', es: 'El libro está sobre la mesa (dónde está: Dativ).' }],
     analogia_es: 'En español «a» sirve para todo («veo a Pedro», «ayudo a Pedro»); en alemán decide el verbo o la preposición.',
   },
   {

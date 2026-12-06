@@ -5,7 +5,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { validarArchivo, validarLeccion, MAX_PALABRAS_LECCION } from '../src/contenido/esquemas.js';
 import { armar } from '../src/consulta/indice.js';
-import { TEMAS_PUBLICOS } from '../tools/build-site.js';
 import { CONTENIDO, leerDoc } from './helpers.js';
 
 const indice = leerDoc('consulta/indice.json');
@@ -23,8 +22,8 @@ test('el índice de la consulta es coherente: cada lección existe, en un solo g
   assert.deepEqual(mapa.sinGrupo, [], 'lecciones que no aparecen en la consulta');
   for (const g of indice.grupos) { assert.ok(g.titulo && g.detalle && g.lecciones.length, g.id); for (const l of g.lecciones) assert.ok(l.titulo.length >= 6 && l.titulo.length <= 45, `título de ${l.id}`); }
 });
-test('todo tema público con ejercicios tiene su lección en la consulta', () => {
-  const temas = TEMAS_PUBLICOS.filter((t) => t !== 'consulta');
+test('todo tema propio de la v2 con ejercicios tiene su lección en la consulta', () => {
+  const temas = [...new Set(JSON.parse(fs.readFileSync(path.join(CONTENIDO, 'index.json'), 'utf8')).archivos.filter((e) => e.propio && e.kind === 'items').map((e) => e.tema))];
   for (const t of temas) {
     const f = path.join(CONTENIDO, t, 'leccion.json'); assert.ok(fs.existsSync(f), `${t} no tiene leccion.json`);
     assert.ok(indice.archivos.includes(`${t}/leccion.json`), `${t}/leccion.json no está en la consulta`);
@@ -40,11 +39,8 @@ test('todas las lecciones validan (≤ 4 frases, ≤ 90 palabras ≈ 30 s, ejemp
     }
   }
 });
-test('sin jerga heredada ni etiquetas de origen en ninguna lección, ni en el feedback y las rutinas de Preposiciones y Orden', () => {
+test('sin jerga heredada ni etiquetas de origen en ninguna lección', () => {
   for (const l of lecciones) for (const t of textos(l)) assert.ok(!PROHIBIDO.test(t), `${l.id}: «${t.slice(0, 60)}»`);
-  for (const tema of ['preposiciones', 'orden']) for (const f of ['feedback', 'decision']) for (const it of leerDoc(`${tema}/${f}.json`).items) {
-    const t = JSON.stringify(it); assert.ok(!PROHIBIDO.test(t), `${tema}/${f} ${it.id}`);
-  }
 });
 test('el alemán de los ejemplos va siempre con traducción en español y no se mezcla con español de España', () => {
   const ESPANA = /\b(vosotros|vosotras|coche|ordenador|móvil|billete|zumo|gafas|piso)\b/i;

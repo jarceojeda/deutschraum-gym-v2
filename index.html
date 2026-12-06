@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f0e7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101816" media="(prefers-color-scheme: dark)">
 <title>Deutschraum Gym</title>
-<meta name="theme-color" content="#0f5a4d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="src/estilo.css">
 </head>
 <body>
-<main id="app"><p class="dato">Cargando… <span lang="de">Moment, bitte.</span></p></main>
-<noscript><p class="aviso">Necesitas activar JavaScript para practicar.</p></noscript>
+<div id="app"><p style="padding:1rem">Cargando… <span lang="de">Moment, bitte.</span></p></div>
+<noscript><p>Necesitas activar JavaScript para practicar.</p></noscript>
 <script type="module" src="src/app.js"></script>
 </body>
 </html>

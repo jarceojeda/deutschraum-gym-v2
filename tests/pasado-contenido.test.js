@@ -140,21 +140,19 @@ test('moldes: 4 marcos en 2 grupos, series de 8–12, el auxiliar viene en el ma
 });
 
 test('español de Chile y sin etiquetas de origen en los textos visibles', () => {
-  const visibles = JSON.stringify([...todos.map((e) => [e.translation, e.explanation, e.hint]), ...['feedback', 'decision', 'leccion'].map((f) => leerDoc(`pasado/${f}.json`).items), ...piezas.map((p) => p.es), ...marcos.map((m) => [m.nota, m.pregunta])]);
+  const visibles = JSON.stringify([...todos.map((e) => [e.translation, e.explanation, e.hint]), ...leerDoc('pasado/leccion.json').items, ...piezas.map((p) => p.es), ...marcos.map((m) => [m.nota, m.pregunta])]);
   assert.ok(!/ordenador|\bmóvil|\bcoche\b|\bzumo\b|\bgafas\b|vosotros|billete|\bpiso\b|autobús|\bhe (comprado|hecho|ido)\b/i.test(visibles), 'vocabulario de España');
   assert.ok(!/GA-\d|A[12]-\d\d|Das Leben|clase \d|Grammatik aktiv|MEMORY|Satzklammer|trigger/i.test(visibles), 'etiqueta de origen o jerga');
   assert.ok(/[äöüß]/.test(visibles));
 });
 
-test('lecciones ≤ 30 s, una rutina de decisión por uso, todo en NFC y el índice declara los 9 archivos', () => {
-  for (const f of ['feedback', 'decision', 'leccion']) assert.deepEqual(validarArchivo(leerDoc(`pasado/${f}.json`)), [], f);
-  assert.deepEqual(leerDoc('pasado/decision.json').items.map((d) => d.id), ['dec-pasado', 'dec-conjugar', 'dec-gerundio', 'dec-moldes-pasado']);
+test('lecciones ≤ 30 s, todo en NFC y el índice declara los 7 archivos', () => {
+  assert.deepEqual(validarArchivo(leerDoc('pasado/leccion.json')), []);
   assert.deepEqual(leerDoc('pasado/leccion.json').items.map((d) => d.id), ['lec-pasado', 'lec-conjugar', 'lec-moldes-pasado']);
-  assert.deepEqual(leerDoc('pasado/feedback.json').items.map((d) => d.tipo).sort(), ['ahora', 'auxiliar', 'gerundio', 'mezcla', 'orden', 'participio', 'persona', 'presente', 'tiempo', 'vocal']);
   for (const L of leerDoc('pasado/leccion.json').items) assert.ok((L.texto + (L.analogia_es || '')).split(/\s+/).length <= 90, L.id);
   for (const f of fs.readdirSync(path.join(CONTENIDO, 'pasado'))) { const t = fs.readFileSync(path.join(CONTENIDO, 'pasado', f), 'utf8'); assert.equal(t, t.normalize('NFC'), f); }
   const idx = indice().filter((e) => e.tema === 'pasado').map((e) => e.archivo.split('/')[1]).sort();
-  assert.deepEqual(idx, ['conjugar.json', 'datos.json', 'decision.json', 'ejercicios.json', 'feedback.json', 'leccion.json', 'marcos.json', 'moldes.json', 'participios.json']);
+  assert.deepEqual(idx, ['conjugar.json', 'datos.json', 'ejercicios.json', 'leccion.json', 'marcos.json', 'moldes.json', 'participios.json']);
 });
 
 test('el generador es reproducible: lo escrito en content/pasado/ es exactamente lo que genera', () => {

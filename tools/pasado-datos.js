@@ -149,37 +149,16 @@ export const MARCOS = [
     nota: 'Con inseparables (be-, ver-, er-, -ieren…) no hay ge-: besucht.', pregunta: '¿Lleva ge- el participio y dónde va?' },
 ];
 
-export const DECISIONES = [
-  { id: 'dec-pasado', tema: 'pasado', pasos: [
-    '¿Es uno de los 7 (war, hatte, konnte, wollte, musste, durfte, sollte) o va con Perfekt?',
-    '¿Me muevo o cambio de estado (bin) o no (habe)?',
-    '¿Lleva ge- el participio y cómo termina?' ],
-  ejemplos: [{ de: 'Gestern bin ich nach Leipzig gefahren.', es: 'Ayer viajé a Leipzig.' }, { de: 'Gestern habe ich einen Kaffee gekauft.', es: 'Ayer compré un café.' }] },
-  { id: 'dec-conjugar', tema: 'pasado', pasos: [
-    '¿Quién es el sujeto (ich, du, er/sie/es, wir, ihr, sie en plural)?',
-    '¿Es presente o pasado, y el verbo cambia la vocal con du y er?',
-    '¿Qué auxiliar lleva (haben o sein) y el participio queda igual para todas las personas?' ],
-  ejemplos: [{ de: 'Du fährst. Du bist gefahren.', es: 'Tú viajas. Tú viajaste.' }, { de: 'Wir haben gekauft.', es: 'Compramos.' }] },
-  { id: 'dec-gerundio', tema: 'pasado', pasos: [
-    '¿Pasa ahora mismo o ya terminó?',
-    '¿Puedo decirlo con el presente (+ gerade) y la forma de este sujeto?' ],
-  ejemplos: [{ de: 'Ich arbeite gerade.', es: 'Estoy trabajando (ahora mismo).' }, { de: 'Gestern habe ich gearbeitet.', es: 'Ayer trabajé.' }] },
-  { id: 'dec-moldes-pasado', tema: 'pasado', pasos: [
-    '¿Qué auxiliar trae el marco (habe o bin)?',
-    '¿Dónde va el participio: al final de la frase?',
-    '¿Lleva ge- el participio y dónde va?' ],
-  ejemplos: [{ de: 'Gestern habe ich Kaffee gekauft.', es: 'Ayer compré café.' }, { de: 'Gestern bin ich nach Hause gegangen.', es: 'Ayer me fui a la casa.' }] },
-];
 
 export const LECCIONES = [
   { id: 'lec-pasado', tema: 'pasado',
-    texto: 'Al hablar, el pasado se dice con Perfekt (el pasado con habe/bin): habe o bin en 2.ª posición y el participio al final. ¿Te mueves o cambias de estado? Entonces casi siempre bin; si no, habe (sein, bleiben y passieren también llevan bin: se aprenden así). Siete verbos van solos en Präteritum (war, hatte, konnte, wollte, musste, durfte, sollte) y el gerundio no existe: «estoy trabajando» es ich arbeite gerade.',
+    texto: 'Al hablar, el pasado se dice con Perfekt (el pasado con habe/bin): habe o bin en 2.ª posición y el participio al final. ¿Vas a otro lugar o cambias de estado? Entonces casi siempre bin; si no, habe (sein, bleiben y passieren también llevan bin: se aprenden así). Siete verbos van solos en Präteritum (war, hatte, konnte, wollte, musste, durfte, sollte) y el gerundio no existe: «estoy trabajando» es ich arbeite gerade.',
     ejemplos: [
       { de: 'Gestern habe ich einen Kaffee gekauft.', es: 'Ayer compré un café.' },
       { de: 'Gestern bin ich nach Leipzig gefahren.', es: 'Ayer viajé a Leipzig.' },
       { de: 'Gestern war ich müde.', es: 'Ayer estaba cansado.' },
       { de: 'Ich arbeite gerade.', es: 'Estoy trabajando ahora mismo.' }],
-    contraste: [{ de: 'Ich bin gefahren.', es: 'Me muevo: bin.' }, { de: 'Ich habe gekauft.', es: 'No me muevo: habe.' }],
+    contraste: [{ de: 'Ich bin gefahren.', es: 'Voy de un lugar a otro: bin.' }, { de: 'Ich habe getanzt.', es: 'Me muevo, pero sin ir a ningún sitio: habe.' }],
     analogia_es: 'En español “compré” y “fui” son una sola palabra; en alemán son dos piezas: auxiliar + participio.' },
   { id: 'lec-conjugar', tema: 'pasado',
     texto: 'En pasado el auxiliar cambia con la persona y el participio queda quieto: ich habe gekauft, du hast gekauft, wir haben gekauft. Con sein: ich bin, du bist, er ist, wir sind, ihr seid. En presente, fíjate si du y er cambian la vocal (fahren: du fährst).',
@@ -197,26 +176,3 @@ export const LECCIONES = [
     contraste: [{ de: 'angerufen', es: 'Separable: ge- dentro (an·ge·rufen).' }, { de: 'besucht', es: 'Inseparable: sin ge-.' }] },
 ];
 
-// Plantillas de feedback por TIPO de error (≤ 3 líneas): qué elegiste → la pregunta que decide → la forma correcta.
-export const FEEDBACK = [
-  { id: 'fb-pas-auxiliar', tipo: 'auxiliar', parametros: ['elegida', 'lema', 'aux_correcto', 'motivo', 'pregunta', 'correcta', 'traduccion'],
-    plantilla: 'Elegiste «{elegida}», pero con «{lema}» el auxiliar es «{aux_correcto}»: {motivo}.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
-  { id: 'fb-pas-persona', tipo: 'persona', parametros: ['elegida', 'sujeto', 'explica', 'pregunta', 'correcta', 'traduccion'],
-    plantilla: 'Elegiste «{elegida}», que es de otra persona: con «{sujeto}» {explica}.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
-  { id: 'fb-pas-participio', tipo: 'participio', parametros: ['elegida', 'error_txt', 'lema', 'regla_part', 'pregunta', 'correcta', 'traduccion'],
-    plantilla: 'Elegiste «{elegida}»: {error_txt}. Con «{lema}»: {regla_part}.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
-  { id: 'fb-pas-tiempo', tipo: 'tiempo', parametros: ['elegida', 'lema', 'pregunta', 'correcta', 'traduccion'],
-    plantilla: 'Elegiste «{elegida}» (Präteritum). Al hablar, el pasado de «{lema}» se dice con Perfekt; al hablar se prefiere el Perfekt; el Präteritum va solo con los 7 verbos cortos.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
-  { id: 'fb-pas-mezcla', tipo: 'mezcla', parametros: ['elegida', 'pregunta', 'correcta', 'traduccion'],
-    plantilla: 'Elegiste «{elegida}»: mezclaste habe/bin con el Präteritum. Los 7 verbos cortos (war, hatte, konnte…) van solos, sin auxiliar.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
-  { id: 'fb-pas-presente', tipo: 'presente', parametros: ['elegida', 'pregunta', 'correcta', 'traduccion'],
-    plantilla: '«{elegida}» está en presente, pero aquí hablas del pasado.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
-  { id: 'fb-pas-gerundio', tipo: 'gerundio', parametros: ['elegida', 'pregunta', 'correcta', 'traduccion'],
-    plantilla: 'Elegiste «{elegida}»: en alemán no existe el gerundio (-ando, -iendo). «Estoy trabajando» se dice con el presente: ich arbeite gerade.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
-  { id: 'fb-pas-ahora', tipo: 'ahora', parametros: ['elegida', 'pregunta', 'correcta', 'traduccion'],
-    plantilla: 'Elegiste «{elegida}», que cuenta algo ya terminado; aquí lo estás haciendo ahora mismo.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
-  { id: 'fb-pas-vocal', tipo: 'vocal', parametros: ['elegida', 'lema', 'cambio', 'pregunta', 'correcta', 'traduccion'],
-    plantilla: '«{elegida}» no tiene el cambio propio de este verbo: con «{lema}», {cambio}.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
-  { id: 'fb-pas-orden', tipo: 'orden', parametros: ['elegida', 'pregunta', 'correcta', 'traduccion'],
-    plantilla: 'Elegiste «{elegida}»: el participio no quedó al final. Habe/bin va en 2.ª posición y el participio, en el último lugar.\n{pregunta}\nCorrecto: «{correcta}» — {traduccion}' },
-];

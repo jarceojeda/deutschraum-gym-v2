@@ -1,4 +1,0 @@
-{"kind":"decision","version":1,"tema":"moldes","origen":"v2:original","items":[
-{"id":"dec-moldes-donde","tema":"moldes-donde","pasos":["¿Qué dice el verbo: dónde está algo (¿wo?) o hacia dónde lo llevo (¿wohin?)?","¿Qué caso toca: Dativ si es «wo» y Akkusativ si es «wohin»?","¿Qué género tiene el sustantivo: der, die, das o plural?"],"ejemplos":[{"de":"Ich bin in der Küche.","es":"Estoy en la cocina."},{"de":"Ich gehe in die Küche.","es":"Voy a la cocina."}]},
-{"id":"dec-moldes-conectores","tema":"moldes-conectores","pasos":["¿Qué conector hay: weil, denn o deshalb?","¿Dónde queda el verbo: al final (weil), en su sitio (denn) o justo detrás de deshalb?","¿Cuál es el sujeto y cuál el verbo conjugado, y en qué orden quedan?"],"ejemplos":[{"de":"Ich bleibe zu Hause, weil ich müde bin.","es":"Me quedo en casa porque estoy cansado."},{"de":"Ich bin müde. Deshalb bleibe ich zu Hause.","es":"Estoy cansado. Por eso me quedo en casa."}]}
-]}

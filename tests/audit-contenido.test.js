@@ -18,12 +18,12 @@ test('el contenido real no tiene hallazgos graves y los números mínimos se cum
   const { status, j } = correr(CONTENIDO);
   assert.equal(status, 0, JSON.stringify(j.hallazgos.filter((h) => h.sev === 'grave').slice(0, 5)));
   assert.equal(j.graves, 0);
-  assert.ok(j.info.ejercicios_publicados >= 1300 && j.info.lecciones >= 33 && j.info.feedback >= 37, JSON.stringify(j.info));
+  assert.ok(j.info.ejercicios_publicados >= 1300 && j.info.lecciones >= 32, JSON.stringify(j.info));
   assert.equal(j.info.motor.errores, 0);
   assert.ok(j.info.palabras_max_leccion <= 90);
 });
 
-test('detecta los defectos graves: una sola correcta, traducción, NFC, etiquetas de origen, marcadores sueltos, feedback largo, lección larga, ids repetidos', () => {
+test('detecta los defectos graves: una sola correcta, traducción, NFC, etiquetas de origen, marcadores sueltos, lección larga, ids repetidos', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dg-audit-'));
   try {
     fs.cpSync(CONTENIDO, tmp, { recursive: true });
@@ -37,12 +37,11 @@ test('detecta los defectos graves: una sola correcta, traducción, NFC, etiqueta
     f.options = [f.answer, f.answer, 'x'];                                                // opciones repetidas
     ej.items.push({ ...ej.items[10] });                                                   // id repetido
     escribir(tmp, 'preposiciones/ejercicios.json', ej);
-    const fb = leer(tmp, 'preposiciones/feedback.json'); fb.items[0].plantilla += '\nuna\nlínea\nde más'; escribir(tmp, 'preposiciones/feedback.json', fb);
     const lec = leer(tmp, 'preposiciones/leccion.json'); lec.items[0].texto = Array(100).fill('palabra').join(' ') + '.'; escribir(tmp, 'preposiciones/leccion.json', lec);
     const { status, j } = correr(tmp);
     assert.equal(status, 1);
     const codigos = new Set(j.hallazgos.filter((h) => h.sev === 'grave').map((h) => h.code));
-    for (const k of ['correcta-no-unica', 'sin-traduccion', 'nfc', 'etiqueta-de-origen', 'marcador-suelto', 'opciones-duplicadas', 'id-repetido', 'feedback-mas-de-3-lineas', 'leccion-larga']) assert.ok(codigos.has(k), `no detectó «${k}»: ${[...codigos].join(', ')}`);
+    for (const k of ['correcta-no-unica', 'sin-traduccion', 'nfc', 'etiqueta-de-origen', 'marcador-suelto', 'opciones-duplicadas', 'id-repetido', 'leccion-larga']) assert.ok(codigos.has(k), `no detectó «${k}»: ${[...codigos].join(', ')}`);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 

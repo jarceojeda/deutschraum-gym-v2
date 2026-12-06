@@ -12,7 +12,7 @@ export const PREP_CASO = {
 };
 export const DOS_VIAS = ['an', 'auf', 'hinter', 'in', 'neben', 'über', 'unter', 'vor', 'zwischen'];
 
-// Para qué sirve cada preposición (una línea; se usa en el feedback: «“von” indica…»).
+// Para qué sirve cada preposición (una línea; se usa en la explicación: «“von” indica…»).
 export const USOS = {
   aus: 'indica salir de dentro de un sitio, o venir de un país o ciudad («aus dem Haus», «aus der Schweiz»); con personas se usa «von»',
   außer: 'significa excepto',

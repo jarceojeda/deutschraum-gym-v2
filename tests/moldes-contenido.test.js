@@ -21,11 +21,9 @@ test('los marcos validan como moldes: serie de 8–12, ≥ 2 distractores con ti
   for (const [g, ms] of Object.entries(grupos)) assert.ok(ms.length === (g.startsWith('donde') ? 2 : 3), g);
 });
 
-test('feedback, rutina y lecciones validan (lección ≤ 30 s) y hay una rutina y una lección por uso', () => {
-  for (const f of ['feedback', 'decision', 'leccion']) assert.deepEqual(validarArchivo(leerDoc(`moldes/${f}.json`)), [], f);
-  assert.deepEqual(leerDoc('moldes/decision.json').items.map((d) => d.id), ['dec-moldes-donde', 'dec-moldes-conectores']);
+test('las lecciones validan (≤ 30 s) y hay una por uso', () => {
+  assert.deepEqual(validarArchivo(leerDoc('moldes/leccion.json')), []);
   assert.deepEqual(leerDoc('moldes/leccion.json').items.map((d) => d.id), ['lec-moldes-donde', 'lec-moldes-conectores']);
-  assert.deepEqual(leerDoc('moldes/feedback.json').items.map((d) => d.tipo).sort(), ['caso', 'forma', 'orden']);
 });
 
 test('cada hueco es un ejercicio del motor con el mismo id y la misma respuesta; los ids no se repiten', () => {

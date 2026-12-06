@@ -6,19 +6,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { leerDoc } from './helpers.js';
 import { DG } from './helpers.js';
-import { validarArchivo, renderFeedback } from '../src/contenido/esquemas.js';
-import { textoFeedback, diagnosticar, PASO_DECISIVO } from '../src/genero/diagnostico.js';
+import { validarArchivo } from '../src/contenido/esquemas.js';
 import { construir } from '../tools/gen-genero.js';
 import { GRUPOS } from '../tools/genero-datos.js';
 
 const F = (n) => leerDoc(`genero/${n}.json`);
 const terms = F('terminaciones').items, sust = F('sustantivos').items, ejercicios = F('ejercicios').items;
-const ctx = { feedback: F('feedback').items, decision: F('decision').items[0] };
+const diagnosticar = (e, o) => ({ tipo: e.meta.tipos[o].t });   // el tipo de error de cada opción viaja en el ejercicio
 const porFin = new Map(terms.map((t) => [t.id, t]));
 const termina = (s, fin) => s.toLowerCase().endsWith(fin.replace('-', '').toLowerCase());
 
-test('los archivos nuevos validan con los esquemas (terminacion, sustantivo, feedback, decisión, lección)', () => {
-  for (const f of ['terminaciones', 'sustantivos', 'feedback', 'decision', 'leccion']) assert.deepEqual(validarArchivo(F(f)), [], f);
+test('los archivos nuevos validan con los esquemas (terminacion, sustantivo, lección)', () => {
+  for (const f of ['terminaciones', 'sustantivos', 'leccion']) assert.deepEqual(validarArchivo(F(f)), [], f);
 });
 
 test('cobertura: la lista cerrada incluye -ung, -heit, -keit, -schaft, -chen, -lein, -ismus y -er, cada una con ≥ 6 sustantivos y su regla', () => {
@@ -78,31 +77,8 @@ test('vocabulario: ≥ 60 sustantivos salen del vocabulario por capítulo y su a
   assert.ok(comunes >= 60, `sólo ${comunes} sustantivos vienen del vocabulario`);
 });
 
-test('feedback: las opciones equivocadas dan ≤ 3 líneas, sin huecos, con la pregunta que decide, la opción elegida y la forma correcta', () => {
-  let n = 0;
-  for (const e of ejercicios) for (const o of Object.keys(e.meta.tipos)) {
-    n++;
-    const t = textoFeedback(e, o, ctx), tipo = diagnosticar(e, o).tipo;
-    assert.ok(t.split('\n').length <= 3, t); assert.ok(!/[{}]|undefined|null/.test(t), t);
-    assert.ok(t.includes(ctx.decision.pasos[PASO_DECISIVO[tipo]]), t); assert.ok(t.includes(`«${o}»`), t); assert.ok(t.includes(`«${e.answer} ${e.meta.sustantivo}»`), t);
-  }
-  assert.equal(n, ejercicios.length * 2);
-  assert.equal(ctx.decision.pasos.length, 3);
-});
-
-test('feedback: el tipo depende del caso (terminación, excepción con el artículo «normal», excepción con otro, sin pista)', () => {
-  const kuchen = ejercicios.find((e) => e.id === 'ge-e-chen-kuchen');
-  assert.equal(diagnosticar(kuchen, 'das').tipo, 'excepcion'); assert.equal(diagnosticar(kuchen, 'die').tipo, 'excepcion-otro');
-  assert.match(textoFeedback(kuchen, 'das', ctx), /excepción/); assert.match(textoFeedback(kuchen, 'die', ctx), /lo normal sería «das»/);
-  assert.equal(diagnosticar(ejercicios.find((e) => e.id === 'ge-t-ung-wohnung'), 'der').tipo, 'terminacion');
-  assert.match(textoFeedback(ejercicios.find((e) => e.id === 'ge-t-er-lehrer'), 'die', ctx), /casi siempre/);
-  assert.equal(diagnosticar(ejercicios.find((e) => e.id === 'ge-s-bus'), 'die').tipo, 'sin-pista');
-  assert.throws(() => diagnosticar(kuchen, 'dem'));
-  assert.throws(() => renderFeedback(ctx.feedback[0], { elegida: 'x' }), /falta el parámetro/);
-});
-
 test('texto limpio: NFC, sin etiquetas de origen ni jerga, español de Chile', () => {
-  const todo = ['terminaciones', 'sustantivos', 'ejercicios', 'feedback', 'decision', 'leccion'].map((f) => fs.readFileSync(path.join('content/genero', f + '.json'), 'utf8'));
+  const todo = ['terminaciones', 'sustantivos', 'ejercicios', 'leccion'].map((f) => fs.readFileSync(path.join('content/genero', f + '.json'), 'utf8'));
   for (const t of todo) assert.equal(t, t.normalize('NFC'));
   const junto = todo.join('\n');
   assert.ok(!/GA-\d|A[12B]-?\d\d|Das Leben|clase \d|MEMORY|Satzklammer|trigger|Grammatik aktiv/i.test(junto));
@@ -114,7 +90,7 @@ test('minilección ≤ 30 s con 2 ejemplos de contraste, y el índice declara lo
   assert.ok((L.texto + ' ' + (L.analogia_es || '')).split(/\s+/).length <= 90);
   assert.equal(L.contraste.length, 2);
   const idx = leerDoc('index.json').archivos.filter((e) => e.tema === 'genero');
-  assert.deepEqual(idx.map((e) => e.archivo.split('/')[1]).sort(), ['decision.json', 'ejercicios.json', 'feedback.json', 'leccion.json', 'sustantivos.json', 'terminaciones.json']);
+  assert.deepEqual(idx.map((e) => e.archivo.split('/')[1]).sort(), ['ejercicios.json', 'leccion.json', 'sustantivos.json', 'terminaciones.json']);
 });
 
 test('el generador es reproducible: produce exactamente content/genero/', () => {

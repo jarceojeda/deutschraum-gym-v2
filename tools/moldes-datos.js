@@ -1,4 +1,4 @@
-// Datos ORIGINALES de los moldes (T5). Fuente de content/moldes/: `npm run gen-moldes` los convierte en marcos, ejercicios, feedback, rutina y lecciones.
+// Datos ORIGINALES de los moldes (T5). Fuente de content/moldes/: `npm run gen-moldes` los convierte en marcos, ejercicios y lecciones.
 // Síntesis de las fuentes (sin citarlas): la regla y el caso salen de la gramática (preposiciones de dos vías; weil / denn / deshalb),
 // el patrón y la evidencia de las competencias (wo → Dativ, wohin → Akkusativ; conector + verbo en 2.ª posición), las voces de la casa (A1-09)
 // y de la rutina; las preguntas que decidieron («¿wo?», «¿wohin?», «¿qué hace el conector con el verbo?») están reescritas con palabras propias.
@@ -182,24 +182,6 @@ export const EFECTOS = {
   deshalb: 'ocupa el primer lugar, así que el verbo va justo después y el sujeto detrás',
 };
 
-export const DECISION_DONDE = {
-  id: 'dec-moldes-donde', tema: 'moldes-donde',
-  pasos: [
-    '¿Qué dice el verbo: dónde está algo (¿wo?) o hacia dónde lo llevo (¿wohin?)?',
-    '¿Qué caso toca: Dativ si es «wo» y Akkusativ si es «wohin»?',
-    '¿Qué género tiene el sustantivo: der, die, das o plural?',
-  ],
-  ejemplos: [{ de: 'Ich bin in der Küche.', es: 'Estoy en la cocina.' }, { de: 'Ich gehe in die Küche.', es: 'Voy a la cocina.' }],
-};
-export const DECISION_CONECTORES = {
-  id: 'dec-moldes-conectores', tema: 'moldes-conectores',
-  pasos: [
-    '¿Qué conector hay: weil, denn o deshalb?',
-    '¿Dónde queda el verbo: al final (weil), en su sitio (denn) o justo detrás de deshalb?',
-    '¿Cuál es el sujeto y cuál el verbo conjugado, y en qué orden quedan?',
-  ],
-  ejemplos: [{ de: 'Ich bleibe zu Hause, weil ich müde bin.', es: 'Me quedo en casa porque estoy cansado.' }, { de: 'Ich bin müde. Deshalb bleibe ich zu Hause.', es: 'Estoy cansado. Por eso me quedo en casa.' }],
-};
 
 export const LECCION_DONDE = {
   id: 'lec-moldes-donde', tema: 'moldes-donde',
@@ -230,11 +212,3 @@ export const LECCION_CONECTORES = {
   analogia_es: 'En español “porque” no cambia el orden; en alemán sólo «weil» manda el verbo al final.',
 };
 
-export const FEEDBACK = [
-  { id: 'fb-mol-caso', tipo: 'caso', parametros: ['elegida', 'caso_elegido', 'situacion', 'caso_correcto', 'pregunta', 'correcta'],
-    plantilla: 'Elegiste «{elegida}», que lleva {caso_elegido}; aquí el verbo {situacion} y eso pide {caso_correcto}.\n{pregunta}\nCorrecto: «{correcta}».' },
-  { id: 'fb-mol-forma', tipo: 'forma', parametros: ['elegida', 'sustantivo', 'genero_txt', 'caso_txt', 'articulo', 'extra', 'pregunta', 'correcta'],
-    plantilla: '«{elegida}» no cabe aquí: «{sustantivo}» es {genero_txt} y en {caso_txt} lleva «{articulo}»{extra}.\n{pregunta}\nCorrecto: «{correcta}».' },
-  { id: 'fb-mol-orden', tipo: 'orden', parametros: ['elegida', 'error_txt', 'pregunta', 'correcta', 'conector', 'efecto'],
-    plantilla: 'Elegiste «{elegida}»: {error_txt}.\n{pregunta}\nCorrecto: «{correcta}», porque «{conector}» {efecto}.' },
-];
