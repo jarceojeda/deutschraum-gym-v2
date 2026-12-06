@@ -19,7 +19,7 @@ Marca `[x]` al cerrar. Cada tarea: una rama, un PR, pruebas en verde, `docs/ESTA
 ## Fase 1b · Ajustes tras la primera revisión
 - [x] **T4b · «Mi progreso» incluye Orden** (Clasificar y Mover inicio), con prueba. Orden de la carpeta heredada documentado en `content/LEEME.md`.
 - [x] **T5a · Verbos con Dativ como lista cerrada** (DISENO P3): ~15 verbos (helfen, danken, gefallen, gehören, antworten, gratulieren, passen, schmecken, fehlen…; fuente: competencia GA-23 y teoría A2-13-02), pregunta «¿Wem?», «el resto lleva Akkusativ por defecto». Requiere extender el esquema `chunk` (hoy la pieza empieza por la preposición) con prueba que falle primero.
-- [ ] **T5b · Sprint de Orden** (20 elecciones cronometradas, igual que el de Piezas) y comparación de tiempos.
+- [x] **T5b · Sprint de Orden** (20 elecciones cronometradas, igual que el de Piezas) y comparación de tiempos.
 - [ ] **T5c · Calibrar «rápido»** (4 s / 8 s) con los tiempos reales de Jorge tras el piloto.
 
 ## Fase 2 · Orden de la oración
