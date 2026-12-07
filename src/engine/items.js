@@ -74,6 +74,7 @@ function normalizeItem(raw) {
     conceptIds: toArray(raw.conceptIds),
     multiOk: !!raw.multi_ok, impersonal: !!raw.impersonal, needsTranslation: !!raw.needs_translation,
     pairId: raw.pairId || null, source: raw.source || null,
+    meta: raw.meta && typeof raw.meta === 'object' ? raw.meta : null,   // sólo lectura: tipo de cada distractor (meta.tipos) para el diagnóstico (R10)
     sense: '', person: null
   };
   if (raw.type === 'minimal-pair') {

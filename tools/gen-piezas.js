@@ -111,7 +111,7 @@ export function generar() {
 
   const leccion = [{
     id: 'lec-piezas', tema: TEMA,
-    texto: 'Aprende la pieza entera, no la preposición suelta: «mit dem Bus» (en bus). Unas preposiciones piden siempre Dativ (como mit, nach, zu, von), otras siempre Akkusativ (como für, ohne, durch, um). Con nueve depende: Dativ si estás en un lugar, Akkusativ si vas hacia él (con tiempo, siempre Dativ).',
+    texto: 'Aprende la pieza entera, no la preposición suelta: «mit dem Bus» (en bus). Unas preposiciones piden siempre Dativ (como mit, nach, zu, von), otras siempre Akkusativ (como für, ohne, durch, um). Con nueve depende: Dativ si estás en un lugar, Akkusativ si vas hacia él (con tiempo, casi siempre Dativ: am Montag, im Sommer; ojo: über das Wochenende, «durante todo el fin de semana», lleva Akkusativ).',
     ejemplos: [
       { de: 'mit dem Bus', es: 'en bus' },
       { de: 'für meinen Bruder', es: 'para mi hermano' },

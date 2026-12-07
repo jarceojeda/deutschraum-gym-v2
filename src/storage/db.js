@@ -53,6 +53,12 @@ function crearAlmacen(db) {
       return Object.fromEntries(claves.map((k, i) => [k, valores[i]]));
     },
     async clear() { const tx = rw(); tx.objectStore(ALMACEN).clear(); await terminada(tx); },
+    /** Escribe varias claves en UNA transacción: o quedan todas o ninguna. pares: [[clave, valor|null(borrar)], …] */
+    async ponerVarios(pares) {
+      const tx = rw(), s = tx.objectStore(ALMACEN);
+      for (const [k, v] of pares) { if (v == null) s.delete(k); else s.put(v, k); }
+      await terminada(tx);
+    },
     /** Sustituye TODO el contenido en una sola transacción (o no cambia nada). */
     async reemplazar(datos) {
       const tx = rw(), s = tx.objectStore(ALMACEN);

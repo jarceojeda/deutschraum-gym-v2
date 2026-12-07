@@ -11,7 +11,10 @@ import Rng from './rng.js';
 var CFG = { maxRetries: 2, retryGap: 3, retryMinBehind: 2, almostAllowance: 1, ewmaAlpha: 0.1,
   rescueMinMs: 16 * 3600000,     // un error sólo se rescata si han pasado ≥16 h desde el último fallo
   // Latencia (T3): «rápido» = acierto a la primera en ≤ fastMs; un tiempo se recorta a latCapMs; «dominado» = acierto rápido en ≥ masteryDays días distintos.
-  fastMs: 4000, latCapMs: 30000, latAlpha: 0.3, masteryDays: 3, fastDaysKept: 5 };
+  // R07: «rápido» depende de cómo se responde: elegir ≤ fastMs; construir (letras, fichas, texto) ≤ fastMsBuild (calibración de T5c: 4 s / 8 s).
+  // Un acierto con ayuda visible que revela la respuesta (tabla completa, regla abierta, pista con la respuesta) se califica 1 y no cuenta para «dominado».
+  fastMs: 4000, fastMsBuild: 8000, latCapMs: 30000, latAlpha: 0.3, masteryDays: 3, fastDaysKept: 5 };
+var BUILD = { letters: true, tiles: true, text: true };
 
 // Día local (AAAA-MM-DD): el tren a las 23:50 y a las 00:10 son días distintos para quien practica.
 function dayKey(ts) { var d = new Date(ts); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -129,7 +132,8 @@ function createEngine(opts) {
       if (st.history.length > P.HISTORY_MAX) st.history.splice(0, st.history.length - P.HISTORY_MAX);
     }
 
-    function recordFirst(it, e, correct, usedAlmost, ms) {
+    function recordFirst(it, e, correct, usedAlmost, ms, ao) {
+      ao = ao || {}; var ayuda = !!ao.ayuda, md = ao.mode || mode, build = ao.kind ? !!BUILD[ao.kind] || (ao.kind === 'pair' && md === 'write') : md === 'write';   // el par tecleado (Escribir) también es construir
       var now = clock.now();
       // historial (memoria del randomizador)
       var h = st.history[st.history.length - 1];
@@ -137,18 +141,19 @@ function createEngine(opts) {
       // ítem
       var is = st.items[it.id] || (st.items[it.id] = { a: 0, f: 0, ls: 0, lr: 1 });
       is.a++; if (!correct) is.f++; is.ls = sessionNo; is.lr = correct ? 1 : 0;
+      if (ayuda) is.ay = (is.ay || 0) + 1;      // intentos con ayuda visible (práctica asistida)
       // latencia (sólo primer intento): media móvil del tiempo y días distintos con acierto rápido
       if (ms != null) {
         var lt = is.lt || (is.lt = { n: 0, avg: 0 }), la = Math.max(cfg.latAlpha, 1 / (lt.n + 1));
         lt.avg = Math.round(lt.n === 0 ? ms : lt.avg + la * (ms - lt.avg)); lt.n++;
-        if (correct && ms <= cfg.fastMs) {
+        if (correct && !ayuda && ms <= (build ? cfg.fastMsBuild : cfg.fastMs)) {
           var dk = dayKey(now), fd = is.fd || (is.fd = []);
           if (fd.indexOf(dk) < 0) { fd.push(dk); if (fd.length > cfg.fastDaysKept) fd.splice(0, fd.length - cfg.fastDaysKept); }
         }
       }
       // unidad SRS (calificación SOLO del primer intento)
       var before = st.units[it.unit];
-      st.units[it.unit] = SRS.update(before, SRS.gradeFor(correct ? 'correct' : 'wrong', usedAlmost, false), now, rng);
+      st.units[it.unit] = SRS.update(before, SRS.gradeFor(correct ? 'correct' : 'wrong', usedAlmost || ayuda, false), now, rng);
       if (correct && (!before || before.s === 'l')) { newUnits[it.unit] = true; st.stats.learned++; }
       // verbos con cambio de vocal / irregulares: marca por unidad de que ya se acertó una persona difícil (du / er_sie_es)
       var ui = store.unitInfo[it.unit];
@@ -199,7 +204,7 @@ function createEngine(opts) {
       var correct = ev.verdict === 'correct', ms = elapsed();
       commit();
       if (e.retry === 0) {
-        var r = recordFirst(it, e, correct, e.almostUsed > 0, ms);
+        var r = recordFirst(it, e, correct, e.almostUsed > 0, ms, aopts);
         out.rescued = r.rescued; out.fails = r.fails;
       }
       if (!correct && canRetry(e, it)) {
@@ -272,11 +277,17 @@ function createEngine(opts) {
     return Object.keys(st.tags).map(function (t) { return { tag: t, n: st.tags[t].n, f: st.tags[t].f, rate: st.tags[t].n ? st.tags[t].f / st.tags[t].n : 0 }; })
       .filter(function (x) { return x.f > 0; }).sort(function (a, b) { return b.f - a.f; });
   };
-  /* «Dominado» (DISEÑO P1/P11): acierto a la primera Y rápido (≤ fastMs) en ≥ masteryDays días distintos, y el último intento fue correcto.
-     Sin esa evidencia no se afirma nunca. */
+  /* «Dominado» (DISEÑO P1/P11) — la ÚNICA definición que ve Jorge: acierto a la primera, SIN ayuda que revele la respuesta y rápido
+     (≤ 4 s eligiendo, ≤ 8 s construyendo) en ≥ masteryDays días distintos, y el último intento fue correcto. Sin esa evidencia no se afirma nunca. */
   engine.dominado = function (id) {
     var is = state().items[id];
     return !!is && is.lr === 1 && (is.fd || []).length >= cfg.masteryDays;
+  };
+  /* Unidad dominada: alguno de sus ítems está dominado y ninguno sigue en «Mis errores». */
+  engine.unidadDominada = function (unit) {
+    var ui = store.unitInfo[unit]; if (!ui) return false; var st = state();
+    if (ui.items.some(function (it) { return !!st.errors[it.id]; })) return false;
+    return ui.items.some(function (it) { return engine.dominado(it.id); });
   };
   /* Resumen de latencia de un grupo de ítems: media (ponderada por nº de respuestas), ítems con datos, rápidos (media ≤ fastMs) y dominados. */
   engine.latencia = function (ids) {

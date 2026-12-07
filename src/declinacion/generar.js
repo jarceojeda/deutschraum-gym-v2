@@ -103,7 +103,7 @@ function ejercicioAdjetivo(fila, n, indice) {
   const s = comprobarSustantivo(sig[1], g, F.caso, indice, id), prompt = texto.replace(marca[0], '___');
   const opts = opcionesAdjetivo(grupo, g, ci, correcta), motivoTxt = motivo(fun, via), palabra = `${antes.length && grupo !== 'strong' ? `${prev} ` : ''}${raiz}${fin} ${sig[1]}`;
   return {
-    id, module: 'deklination', level: NIVEL_ADJ[grupo], type: 'cloze', skill: 'decl-adjetivo', pool: 'decl-adjetivo', prompt, answer: `-${correcta}`, accept: [`-${correcta}`],
+    id, module: 'deklination', level: NIVEL_ADJ[grupo], type: 'cloze', skill: 'decl-adjetivo', pool: 'decl-adjetivo', prompt, answer: `-${correcta}`, accept: [`-${correcta}`, correcta],   // «-er» es la etiqueta; «er» (lo que se escribe) también vale
     options: opts.map((o) => `-${o.v}`), hint: '', translation: es, needs_translation: true,
     explanation: `${GRUPO_TXT[grupo].tras[0].toUpperCase()}${GRUPO_TXT[grupo].tras.slice(1)}, con ${NOMBRE_CASO[F.caso]} y ${NOMBRE_GENERO[g]}: «-${correcta}» (${palabra}).`,
     conceptIds: [], errorTag: `decl-adj:${grupo}:${F.caso}:${g}`, source: 'v2:declinacion',

@@ -1,5 +1,36 @@
 # ESTADO · Deutschraum Gym v2
 
+## ROADMAP DE MEJORAS (2026-12-07) · 10 pasos de las auditorías de Claude y ChatGPT — HECHO (falta probarlo en el Pixel)
+Plan y casillas en `docs/ROADMAP-MEJORAS.md`; cada paso tiene su commit.
+**Qué cambió para Jorge**
+1. **Escribir** ya funciona con los pares Wo/Wohin, el orden (un banco de palabras que se tocan) y las terminaciones (vale «-er» y también «er»).
+2. **Claves y reglas corregidas:** tekamolo, Bank (Banken y Bänke), «2.ª posición» sólo en la oración principal, über das Wochenende con Akkusativ, Perfekt y Präteritum en las pistas.
+3. **La regla («¿Por qué?») que se ve es la del caso real del ítem.** Antes podía salir la de otro caso.
+4. **El color de género sale del sustantivo**, no de la forma del artículo. Por ejemplo, «die» de un plural ya no se pinta de femenino.
+5. **Una sola pestaña guarda.** Si se abre otra, avisa y ofrece «Usar aquí»; la primera deja de guardar. Así no se pierden intentos.
+6. **Importar una copia es todo o nada.** El progreso se reemplaza. Las palabras y frases propias se suman sin duplicarse. Si una parte de la copia está mal, se rechaza entera y no se toca nada.
+7. **«Dominado» tiene una sola definición** (DISEÑO P1 + sin ayuda): acertar a la primera, rápido (hasta 4 s eligiendo, 8 s escribiendo o armando) y en 3 días distintos, **sin ayuda a la vista**. Cuentan como ayuda la regla abierta, la tabla completa y la pista que contiene la respuesta. El resumen ya no dice «ayer no sabías».
+8. **La pista que trae la respuesta queda tras «Ver pista»** y abrirla cuenta como ayuda.
+9. **Una línea que explica el error elegido**, por ejemplo «“besuche” pide Akkusativ, no Dativ. Con meinem Bruder va “helfe”…». Sale del tipo de distractor (`meta.tipos`) y, si no se conoce el tipo, no se muestra nada. Lo revisó `revisor-contenido`: se corrigieron 5 casos graves (líneas que confirmaban la opción equivocada, el ge- doble, el verbo equivocado, el Präteritum y el femenino en Nominativ y Akkusativ) y varios medios.
+10. **El audio lee alemán correcto:** los pares, las dos frases; las terminaciones, la palabra entera («kalter Milch»); Clasificar, la frase y no «En 2.ª posición». En Género queda un solo hueco y la pista no repite la traducción. Emparejar ya no avanza solo si hay una fila mal.
+- Ajuste tras `qa-auditor`: el par Wo/Wohin tecleado en Escribir también tiene 8 s para contar como rápido. La prueba se escribió antes y falló.
+
+**Verificado automáticamente (2026-12-07)**
+- `npm test`: 535 pruebas; 533 pasan, 0 fallan y 2 están como «todo» (ya existían). La línea base era de 484.
+- `npm run audit-contenido`: 0 graves y 2 medios (dos ejemplos repetidos entre lecciones, ya existían).
+- `npm run build`: OK, con 84 entradas en el precache.
+- `npm run check-pwa`: 36 comprobaciones en Chromium real y 0 fallos. Incluye dos pestañas reales con Web Locks, sin red, en la raíz y en la subruta.
+- `npm run audit-ux`: 63 pantallas y 0 hallazgos.
+- `qa-auditor`: 0 graves. Revisó IndexedDB (nada de progreso en localStorage), NFC en todos los archivos tocados y objetivos táctiles de 48 px o más (por CSS).
+
+**NO verificado o pendiente**
+- Nada se probó en el Pixel: toques, teclado, voz real ni las dos pestañas en Android. La pausa 🧪 se omitió por decisión de Jorge («no me hagas chequear yo»).
+- La revisión del alemán y el español la hizo un modelo, no una persona nativa.
+- Quedan para «Después» 6 frases tekamolo poco naturales, R14 a R23 (ver la tabla del roadmap) y otras 3 cosas:
+  - Con «la regla se abre sola» (Ajustes), mientras la regla esté abierta los aciertos no suman a «dominado». La regla se oculta cuando el tipo de error llega a 85 % de acierto en 6 intentos, así que no hay bloqueo, pero conviene explicarlo en Ajustes.
+  - La ruta «se pierde el candado antes de abrir el almacén» no tiene prueba propia.
+  - Las pruebas de los cambios del motor (pasos 6, 7, 9 y el ajuste de qa-auditor) se corrieron y fallaron antes del cambio, dentro de la sesión. Como cada commit trae la prueba y el cambio juntos, el historial de git no lo muestra.
+
 ## GIRO (2026-12-06) · la interfaz de la v1 sobre el contenido de la v2 — HECHO (falta la prueba de Jorge en el Pixel)
 Jorge probó la v2 y la rechazó: «complicada, nada que ver con la v1». Se cambió la **interfaz** (no el contenido): vuelve la UI de la v1 / Modo Tren 1.9, con el motor y el contenido de la v2 debajo.
 **Qué hay ahora**

@@ -154,7 +154,13 @@
   // spec para el ejercicio actual. ctx: {store, rnd, mode:'touch'|'write', last:{kind}}
   V.pick = function (item, view, ctx) {
     var r = rnd(ctx), store = ctx.store, last = ctx.last && ctx.last.kind, spec = null;
-    if (ctx.mode === 'write') return { kind: 'text', label: 'Escribe la respuesta' };
+    if (ctx.mode === 'write') {
+      // Escribir sólo sirve si el control coincide con lo que espera el evaluador: el par necesita sus dos mitades
+      // ({wo, wohin}) y ordenar necesita ver las palabras (si no, no hay nada que ordenar).
+      if (view.input === 'pair') return { kind: 'pair', label: 'Wo? / Wohin?', parts: view.parts };
+      if (item.type === 'order') return { kind: 'text', label: 'Escribe la frase en orden', bank: (view.tiles || []).slice() };
+      return { kind: 'text', label: 'Escribe la respuesta' };
+    }
     if (view.input === 'tiles') return { kind: 'tiles', label: 'Ordena las fichas', tiles: view.tiles };
     if (view.input === 'pair') return { kind: 'pair', label: 'Wo? / Wohin?', parts: view.parts };
     var lv = ctx.level;

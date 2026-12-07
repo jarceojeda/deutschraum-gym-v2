@@ -44,6 +44,11 @@ Generado por `node tools/migrar-v1.js` (no editar a mano: se vuelve a generar).
 - A3 treten: ya aceptaba haben y sein (sin cambios)
 - A4 espacio doble en enunciados — 12 ítems
 - A4 «!.» en pistas — 2 ítems
+- R02 Bank acepta Bänke
+- R02 Bank traducción
+- R02 orden: inicio con adverbio de tiempo — 30 ítems
+- R02 texto tr-001
+- R02 texto tr-033
 
 ## Descartado (no se copia)
 - `dist/` y el HTML único (límite de 6 MB: lo que la v2 evita).

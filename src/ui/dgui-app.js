@@ -26,6 +26,8 @@
   function mount(root, ctx) {
     var win = ctx.win, doc = win.document, eng = ctx.engine, prefs = ctx.prefs, rules = D.rules.create(eng.store, ctx.concepts, ctx.reglas);
     U.doc = doc;
+    // Léxico de géneros (sustantivo → der/die/das) desde los ejercicios de Género: el color de género sale de aquí (R04).
+    (function () { var lex = {}; eng.store.all.forEach(function (it) { if (it.skill === 'genero' && it.lemma && F.GENDER[it.answer]) lex[it.lemma] = it.answer; }); F.setLexicon(lex); })();
     var S = { screen: 'home', module: prefs.get('module') || 'verben', size: prefs.get('size') || 10, session: null, cur: null, saveError: null, warnings: [] };
     var ret = D.retention.create(prefs, function () { return win.Date.now(); });
     var voice = D.voice.create(win, prefs);
@@ -159,17 +161,18 @@
     function sentNodes(text) {
       return String(text).split(/_{2,}/).reduce(function (acc, sg, i) { if (i) acc.push(h('span.blank', '___')); acc.push(F.rich(sg)); return acc; }, []);
     }
-    function promptNode(v, item) {
+    function promptNode(v, item, tras) {   // tras = ya se respondió (feedback): la pista se muestra siempre
       var box = h('div.qbody'), pl = F.langOf(item, 'prompt'); if (pl) box.setAttribute('lang', pl);   // lector de pantalla: voz alemana o española según el texto
       var parts = String(v.prompt).split(' · ');
       if (v.module === 'verben' && parts.length === 3) {
         box.appendChild(h('div.p-big', parts[0]));
         box.appendChild(h('div.p-sub', D.rules.skillLabel(parts[1]) + ' · ' + parts[2].replace('er_sie_es', 'er/sie/es').replace('sie_Sie', 'sie/Sie')));
       } else if (v.module === 'artikel' && v.skill === 'genero') {
-        box.appendChild(h('div.p-big', h('span.blank', '___'), ' ', v.prompt));
+        var gp = String(v.prompt).replace(/^_{2,}\s*/, '');   // R12: el prompt ya trae «___»: un solo hueco
+        box.appendChild(h('div.p-big', h('span.blank', '___'), ' ', gp));
       } else if (v.module === 'artikel') {
         var m = /^(der|die|das)\s+(.*)$/i.exec(v.prompt);
-        box.appendChild(h('div.p-big', m ? [F.genderBadge(m[1]), ' ', m[2]] : v.prompt));
+        box.appendChild(h('div.p-big', m ? [F.fits(m[1], m[2].split(/\s/)[0]) ? F.genderBadge(m[1]) : m[1], ' ', m[2]] : v.prompt));
       } else if (v.type === 'minimal-pair') {
         String(v.prompt).split('↔').forEach(function (line) { box.appendChild(h('div.p-big.p-sent.p-pair', sentNodes(line.trim()))); });
       } else {
@@ -179,7 +182,11 @@
       if (v.module === 'verben' && ctx.verbos && ctx.verbos[parts[0]]) box.appendChild(h('div.p-es', { 'data-verb-es': parts[0] }, '= ' + ctx.verbos[parts[0]]));   // significado del verbo (todas las habilidades)
       if (v.type === 'order' && item.translation) box.appendChild(h('div.p-tr', '“' + item.translation + '”'));
       if (v.showTranslation && v.translation) box.appendChild(h('div.p-tr', '“' + v.translation + '”'));
-      if (v.hint) box.appendChild(h('div.p-hint', v.hint));
+      if (v.hint && !tras && pistaRevela(item, v.hint)) {
+        // R08: la pista contiene la respuesta → sólo a pedido; abrirla cuenta como ayuda (S.cur.pistaVista)
+        var vp = h('button.btn.ghost.ver-pista', { type: 'button', id: 'ver-pista', onclick: function () { if (S.cur) S.cur.pistaVista = true; vp.parentNode.replaceChild(h('div.p-hint', v.hint), vp); } }, 'Ver pista');
+        box.appendChild(vp);
+      } else if (v.hint && !(v.showTranslation && v.translation && v.hint.indexOf('«' + v.translation + '»') >= 0)) box.appendChild(h('div.p-hint', v.hint));   // R12: no repetir la traducción
       return box;
     }
     /* ---------- tablas de referencia que se retiran (Deklination) ---------- */
@@ -245,13 +252,15 @@
       var spec = again ? again.spec : D.variants.pick(item, v, { store: eng.store, rnd: ctx.rnd, mode: S.mode, last: S.lastSpec, level: ladderLevel(item) });
       if (again && again.prefill != null) spec = Object.assign({}, spec, { prefill: again.prefill });
       S.lastSpec = spec;
-      S.cur = { view: v, item: item, spec: spec, fb: null };
+      S.cur = { view: v, item: item, spec: spec, fb: null, pistaVista: !!(again && S.cur && S.cur.pistaVista) };   // «Casi»: se conserva si la pista ya se abrió
       var inp = I.mount(spec, item, { rnd: ctx.rnd, tap: function () { buzz(HAP.tap); }, onSubmit: function (resp, extra) { submit(resp, extra); }, onGiveUp: giveUp });
       var tags = h('div.tags', S.kind === 'module' ? null : h('span.tag.mod', modName(v.module)), h('span.tag', D.rules.skillLabel(v.skill)), h('span.tag', v.level), v.retry ? h('span.tag.retry', 'Otra vez') : null);
       var tinfo = tableInfo(item), withTable = !!tinfo && tinfo.level !== 'ninguna';
       // la tabla es la ayuda principal de Deklination: con tabla visible la regla no se abre sola (queda en «¿Por qué?») para que quepa en pantalla
       var cap = rules.capsule(item), auto = !!cap && prefs.get('ruleFirst') !== false && !dominated(item) && !withTable;
-      var slot = h('div.why-slot'), open = auto;
+      var slot = h('div.why-slot'), open = auto, showAll = !!tinfo && tinfo.level === 'completa';
+      // R07: ¿hubo ayuda visible que revela la respuesta antes de responder? (regla abierta, tabla completa, pista que contiene la respuesta)
+      S.cur.ayuda = function () { return (open && !!cap) || (withTable && showAll) || !!S.cur.pistaVista; };
       var why = h('button.btn.secondary.why', { type: 'button', id: 'why', 'aria-expanded': 'false', onclick: function () {
         if (!cap) { toast('Todavía no hay regla escrita para este tema.'); return; }
         open = !open; paint();
@@ -260,7 +269,6 @@
       paint();
       var tslot = h('div.tbl-slot');
       if (withTable) {
-        var showAll = tinfo.level === 'completa';
         (function paintT() {
           U.clear(tslot);
           tslot.appendChild(tableNode(tinfo, { masked: showAll ? [] : TB.maskedRows(tinfo.loc, tinfo.table) }));
@@ -273,7 +281,7 @@
     function submit(resp, extra) {
       var s = S.session, item = S.cur.item, v = S.cur.view, spec = S.cur.spec;
       var out;
-      try { out = s.answer(resp, { mode: S.mode }); } catch (e) { toast('Error: ' + e.message); return; }
+      try { out = s.answer(resp, { mode: S.mode, ayuda: !!(S.cur.ayuda && S.cur.ayuda()), kind: spec && spec.kind }); } catch (e) { toast('Error: ' + e.message); return; }
       S.answeredAny = true;
       noteSave(out);
       if (out.almost) { buzz(HAP.warn); return question('Casi. Revisa una letra e inténtalo otra vez.', { spec: spec, prefill: typeof resp === 'string' ? resp : '' }); }
@@ -281,6 +289,15 @@
       buzz(ok ? HAP.ok : HAP.bad);
       feedback({ ok: ok, out: out, item: item, view: v, resp: resp, gaveUp: false, extra: extra, spec: spec });
     }
+    // ¿La pista contiene la respuesta? («zur = zu der» en prep-031, «über + Akk» en gx-prep-zeit-022)
+    function pistaRevela(item, hint) {
+      if (!hint || item.type === 'order' || item.type === 'minimal-pair') return false;
+      var a = U.nfc(String(item.answer || '')).toLowerCase().trim(); if (!a) return false;
+      var t = U.nfc(String(hint)).toLowerCase(), i = t.indexOf(a), re = /[a-zäöüß0-9]/;
+      while (i >= 0) { if (!re.test(t.charAt(i - 1) || ' ') && !re.test(t.charAt(i + a.length) || ' ')) return true; i = t.indexOf(a, i + 1); }
+      return false;
+    }
+    api.pistaRevela = pistaRevela;
     function noteSave(out) {
       if (out.saveError) { if (!S.saveError) buzz(HAP.warn); S.saveError = out.saveError; } else if (S.saveError) S.saveError = null;
     }
@@ -319,9 +336,10 @@
       var s = S.session, item = f.item;
       S.cur.fb = f; cancelAuto();
       var body = [];
-      var ck = F.caseOf(item), ansNodes = F.rich(expectedText(item), { case: ck }), cb = ck ? F.caseBadge(ck) : null;
+      var ck = F.caseOf(item), ansNodes = F.rich(expectedText(item), { case: ck, noun: item.skill === 'genero' ? item.lemma : null }), cb = ck ? F.caseBadge(ck) : null;
       var say = voice.available() ? h('button.btn.icon.say', { type: 'button', id: 'say', 'aria-label': 'Escuchar en alemán', onclick: function () { var r = voice.speakItem(item); if (!r.ok) toast('No se pudo reproducir el audio.', 'warn'); } }, '🔊') : null;
-      var autoOn = f.ok && prefs.get('auto') && !(f.out.finished || s.done()), ms = ctx.autoMs == null ? 1400 : ctx.autoMs;
+      var filaMal = f.extra && f.extra.rows ? f.extra.rows.some(function (r) { return !r.ok; }) : false;   // R13: emparejado con filas mal → no avanza solo
+      var autoOn = f.ok && !filaMal && prefs.get('auto') && !(f.out.finished || s.done()), ms = ctx.autoMs == null ? 1400 : ctx.autoMs;
       var par = f.extra && f.extra.rows ? paradigmNode(f.extra.rows) : null;
       if (f.ok) {
         body.push(h('div.fb.ok', { role: 'status' }, h('div.fb-h', h('span.fb-ico', { 'aria-hidden': 'true' }, '✓'), h('strong', '¡Correcto!'), f.out.rescued ? h('span.badge.rescue', 'Rescatada: la fallabas antes') : null, say),
@@ -330,6 +348,7 @@
         body.push(h('div.fb.bad', { role: 'status' },
           h('div.fb-h', h('span.fb-ico', { 'aria-hidden': 'true' }, '✗'), h('strong', f.gaveUp ? 'Respuesta' : 'No era esa'), say),
           par ? null : h('div.fb-ans', ansNodes), cb, par,
+          !f.gaveUp && typeof f.resp === 'string' ? (function () { var dg = D.rules.diagnostico(item, (f.out.evaluation && f.out.evaluation.distractor) || f.resp); return dg ? h('div.fb-diag', dg) : null; })() : null,
           !f.gaveUp && f.resp ? h('div.fb-yours', 'Tu respuesta: ' + (Array.isArray(f.resp) ? f.resp.join(item.type === 'order' ? ' ' : '') : typeof f.resp === 'object' ? 'Wo? ' + f.resp.wo + ' · Wohin? ' + f.resp.wohin : f.resp)) : null,
           h('div.fb-line', rules.oneLine(item)), fbSuffix(item), fbTable(item), capsuleNode(rules.capsule(item)),
           f.out.retryScheduled ? h('div.fb-retry', 'Volverá a salir en unos ejercicios.') : null));
@@ -339,7 +358,7 @@
       var next = h('button.btn.primary.big', { type: 'button', id: 'next', onclick: go }, f.out.finished || s.done() ? 'Ver resumen' : 'Siguiente');
       var pause = autoOn ? h('button.btn.secondary', { type: 'button', id: 'pause', onclick: function () { cancelAuto(); var bar = root.querySelector('.autobar'); if (bar) bar.parentNode.removeChild(bar); this.parentNode.removeChild(this); } }, '⏸ Pausar') : null;
       var dock = h('div.dock-in', h('div.row', f.ok ? pause : h('button.btn.secondary', { type: 'button', id: 'rule', onclick: function () { openRule(item); } }, 'Ver regla'), next));
-      var q = h('div.qcard.still', promptNode(f.view, item));
+      var q = h('div.qcard.still', promptNode(f.view, item, true));
       sessionFrame([q].concat(body), dock);
       var nb = root.querySelector('#next'); if (nb && nb.focus) nb.focus({ preventScroll: true });
       if (autoOn) S.timer = win.setTimeout(go, ms);
@@ -404,7 +423,7 @@
       blocks.push(h('div.sum-score', h('div.sum-big', sm.correct + '/' + sm.answered), h('div.sum-sub', sm.answered ? pct + ' % de aciertos al primer intento' : 'Sin respuestas esta vez')));
       if (info.streak > 0 && sm.answered > 0) blocks.push(h('div.sum-card.streak', { id: 'streak-card' }, h('strong', 'Racha: ' + info.streak + (info.streak === 1 ? ' día' : ' días')), info.perdonado ? h('span.hint', ' · perdoné un día que faltaste (1 por semana)') : null));
       info.badges.forEach(function (b) { blocks.push(h('div.sum-card.badge', { 'data-badge': b.id }, h('strong', 'Logro: ' + b.title), h('span.hint', ' · ' + b.detail))); });
-      if (sm.newUnits > 0) blocks.push(h('div.sum-card.learn', h('strong', 'Hoy aprendiste ' + sm.newUnits + (sm.newUnits === 1 ? ' cosa' : ' cosas') + ' que ayer no sabías.')));
+      if (sm.newUnits > 0) blocks.push(h('div.sum-card.learn', h('strong', 'Acertaste por primera vez ' + sm.newUnits + (sm.newUnits === 1 ? ' cosa.' : ' cosas.'))));
       if (sm.rescued && sm.rescued.length) {
         blocks.push(h('div.sum-card.rescue', h('strong', 'Rescataste ' + sm.rescued.length + (sm.rescued.length === 1 ? ' ejercicio' : ' ejercicios') + ' que fallabas.'),
           h('ul', sm.rescued.slice(0, 6).map(function (id) { var it = eng.store.byId[id]; return h('li', it ? it.prompt + ' → ' + expectedText(it) : id); }))));
@@ -419,7 +438,7 @@
         failed.slice(0, 8).forEach(function (id) {
           var it = eng.store.byId[id], ck = F.caseOf(it), line = rules.oneLine(it), cap = rules.capsule(it);
           blocks.push(h('div.sum-card.fail', { 'data-id': id },
-            h('div.fail-p', it.prompt.replace(/_{2,}/g, '___')), h('div.fail-a', F.rich(expectedText(it), { case: ck }), ck ? F.caseBadge(ck) : null),
+            h('div.fail-p', it.prompt.replace(/_{2,}/g, '___')), h('div.fail-a', F.rich(expectedText(it), { case: ck, noun: it.skill === 'genero' ? it.lemma : null }), ck ? F.caseBadge(ck) : null),
             line ? h('div.fail-l', line) : null,
             h('button.btn.secondary.fail-b', { type: 'button', 'data-rule': id, onclick: function () { openRule(it); } }, cap ? 'Ver regla' : 'Ver tema')));
         });
@@ -492,7 +511,7 @@
       var per = {}; eng.store.modules().forEach(function (m) {
         var total = 0, seen = 0, mast = 0, lem = {}; (eng.store.unitsByModule[m] || []).forEach(function (u) {
           total++; var us = st.units[u.unit]; if (us && us.n > 0) seen++;
-          if (us && us.s === 'r' && us.r >= 2) { mast++; if (u.lemma) lem[u.lemma] = true; }
+          if (eng.unidadDominada(u.unit)) { mast++; if (u.lemma) lem[u.lemma] = true; }   // R07: la misma definición que el motor
         }); per[m] = { total: total, seen: seen, mast: mast, lemmas: Object.keys(lem).length };
       });
       var acc = stats.answered ? Math.round(100 * stats.correct / stats.answered) : null;
@@ -511,7 +530,7 @@
       shell('Mi progreso', [iconBtn('Volver', '←', home), brand('Mi progreso', (stats.sessions || 0) + ((stats.sessions || 0) === 1 ? ' sesión' : ' sesiones'))], null,
         [h('div.pg-grid', stat((per.wortschatz || {}).mast || 0, 'palabras dominadas', 'pg-words'), stat((per.verben || {}).lemmas || 0, 'verbos con un tiempo dominado', 'pg-verbs'), stat(acc == null ? '—' : acc + ' %', 'aciertos', 'pg-acc'), stat(stats.rescued || 0, 'errores rescatados', 'pg-rescued')),
           h('h2.sec-h', 'Tu semana · ' + week + (week === 1 ? ' ejercicio' : ' ejercicios')), bars,
-          h('p.hint', 'Racha: ' + (ret.current().streak || 0) + ' día(s) · mejor: ' + (ret.state().best || 0) + '. «Dominado» = repasado con éxito 2 veces.'),
+          h('p.hint', 'Racha: ' + (ret.current().streak || 0) + ' día(s) · mejor: ' + (ret.state().best || 0) + '. «Dominado» = acertado a la primera, sin ayuda a la vista y rápido (hasta 4 s eligiendo, 8 s escribiendo o armando) en 3 días distintos.'),
           h('h2.sec-h', 'Por módulo'), mods],
         [h('div.dock-in', h('button.btn.primary.big', { type: 'button', onclick: home }, 'Listo'))]);
     }
@@ -572,7 +591,7 @@
     api.frases = frases;
 
     /* ---------- copia de seguridad ---------- */
-    var IMPORT_ERR = { NOT_JSON: 'Ese archivo no es una copia válida.', NOT_BACKUP: 'No es una copia de Deutschraum Gym.', CHECKSUM: 'La copia está alterada o incompleta: no se cambió nada.', MIGRATION: 'La copia es de una versión que no entiendo: no se cambió nada.', SAVE: 'No pude guardar la copia (almacenamiento lleno o bloqueado).' };
+    var IMPORT_ERR = { NOT_JSON: 'Ese archivo no es una copia válida.', NOT_BACKUP: 'No es una copia de Deutschraum Gym.', CHECKSUM: 'La copia está alterada o incompleta: no se cambió nada.', MIGRATION: 'La copia es de una versión que no entiendo: no se cambió nada.', SAVE: 'No pude guardar la copia (almacenamiento lleno o bloqueado): no se cambió nada.', ANEXOS: 'La copia trae palabras o frases dañadas: no se cambió nada.' };
     function exportBackup() {
       var text = withWords(eng.exportJSON()), d = new win.Date(win.Date.now()), pad = function (n) { return (n < 10 ? '0' : '') + n; };
       var name = 'deutschraum-gym-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
@@ -585,28 +604,49 @@
     }
     // «Mis palabras» viajan en la copia de seguridad como campo aparte (fuera de `state`, así el checksum del motor no cambia).
     function withWords(text) { try { var pkg = JSON.parse(text); if ((ctx.words || []).length) pkg.misPalabras = ctx.words; if ((ctx.frases || []).length) pkg.misFrases = ctx.frases; return JSON.stringify(pkg); } catch (e) { return text; } }
-    function restoreWords(text) {
-      var pkg; try { pkg = JSON.parse(text); } catch (e) { return; }
-      if (!pkg || !Array.isArray(pkg.misPalabras)) return;
-      var W = D.palabras, mine = ctx.words || [], ok = [];
-      pkg.misPalabras.forEach(function (w) { if (w && typeof w.id === 'string' && typeof w.de === 'string' && typeof w.es === 'string' && !mine.some(function (m) { return m.id === w.id; }) && !mine.some(function (m) { return m.de.toLowerCase() === w.de.toLowerCase(); })) { var p = W.parse(w.de, w.es, []); if (p.ok) ok.push({ id: w.id, de: p.word.de, es: p.word.es }); } });
-      ok.forEach(function (w) { var r = eng.addItems(W.make(w, eng.store.all, mine.concat(ok))); if (r.added) mine.push(w); });
-      ctx.words = mine; W.save(ctx.storage, mine);
-    }
-    function restoreFrases(text) {
-      var pkg; try { pkg = JSON.parse(text); } catch (e) { return; }
-      if (!pkg || !Array.isArray(pkg.misFrases)) return;
-      var W = D.palabras, mine = ctx.frases || [];
-      pkg.misFrases.forEach(function (f) { if (!f || typeof f.id !== 'string' || mine.some(function (m) { return m.id === f.id; })) return; var p = W.parseFrase(f.de, f.es, mine); if (!p.ok) return; var fr = { id: f.id, de: p.frase.de, es: p.frase.es }; if (eng.addItems(W.makeFrase(fr)).added) mine.push(fr); });
-      ctx.frases = mine; W.saveFrases(ctx.storage, mine);
+    // Importar = todo o nada (R06): primero se valida la copia del motor y los anexos (palabras y frases) EN MEMORIA; sólo si todo
+    // está bien se escribe progreso + palabras + frases en una sola transacción. Política: el progreso se REEMPLAZA; palabras y
+    // frases se FUSIONAN (las que ya tienes, por id o por texto, no se duplican). Un anexo dañado rechaza toda la copia.
+    function planAnexos(pkg) {
+      var W = D.palabras, mine = (ctx.words || []).slice(), minef = (ctx.frases || []).slice(), addW = [], addF = [], items = [], bad = false;
+      if ((pkg.misPalabras != null && !Array.isArray(pkg.misPalabras)) || (pkg.misFrases != null && !Array.isArray(pkg.misFrases))) bad = true;
+      (Array.isArray(pkg.misPalabras) ? pkg.misPalabras : []).forEach(function (w) {
+        if (!w || typeof w.id !== 'string' || typeof w.de !== 'string' || typeof w.es !== 'string') { bad = true; return; }
+        if (mine.concat(addW).some(function (m) { return m.id === w.id || m.de.toLowerCase() === w.de.toLowerCase(); })) return;
+        var p = W.parse(w.de, w.es, []); if (!p.ok) { bad = true; return; }
+        addW.push({ id: w.id, de: p.word.de, es: p.word.es });
+      });
+      addW.forEach(function (w) { items = items.concat(W.make(w, eng.store.all, mine.concat(addW))); });
+      (Array.isArray(pkg.misFrases) ? pkg.misFrases : []).forEach(function (f) {
+        if (!f || typeof f.id !== 'string' || typeof f.de !== 'string' || typeof f.es !== 'string') { bad = true; return; }
+        if (minef.concat(addF).some(function (m) { return m.id === f.id; })) return;
+        var p = W.parseFrase(f.de, f.es, minef.concat(addF)); if (!p.ok) { bad = true; return; }
+        var fr = { id: f.id, de: p.frase.de, es: p.frase.es }; addF.push(fr); items = items.concat(W.makeFrase(fr));
+      });
+      return { bad: bad, mine: mine, minef: minef, addW: addW, addF: addF, items: items };
     }
     function applyImport(text) {
-      restoreWords(text); restoreFrases(text);
-      var r = eng.importJSON(text);
-      if (!r.ok) { toast(IMPORT_ERR[r.code] || 'No se pudo importar la copia.', 'warn'); return r; }
+      var fail = function (code) { toast(IMPORT_ERR[code] || 'No se pudo importar la copia.', 'warn'); return { ok: false, code: code }; };
+      var c = eng.progress.checkImport(text); if (!c.ok) return fail(c.code);
+      var pl = planAnexos(c.pkg); if (pl.bad) return fail('ANEXOS');
+      if (pl.items.length && !eng.addItems(pl.items).added) return fail('ANEXOS');
+      var prevState = eng.progress.state, W = D.palabras, r;
+      var lote = ctx.storage && ctx.storage.lote ? function (fn) { return ctx.storage.lote(fn); } : function (fn) { return fn(); };
+      try {
+        r = lote(function () {
+          if (pl.addW.length) { ctx.words = pl.mine.concat(pl.addW); W.save(ctx.storage, ctx.words); }
+          if (pl.addF.length) { ctx.frases = pl.minef.concat(pl.addF); W.saveFrases(ctx.storage, ctx.frases); }
+          var rr = eng.importJSON(text); if (!rr.ok) throw rr; return rr;
+        });
+      } catch (e) {   // escritura fallida: se deshace todo en memoria (el almacén ya deshizo lo suyo)
+        eng.progress.state = prevState; ctx.words = pl.mine; ctx.frases = pl.minef;
+        if (pl.items.length) eng.removeItems(pl.items.map(function (x) { return x.id; }));
+        return fail((e && e.code) || 'SAVE');
+      }
       eng.progress.reconcile(eng.store, ctx.keepIds);          // quita ítems que ya no existen en esta versión
       settings(); toast('Copia importada: ' + (eng.state().stats.sessions || 0) + ' sesiones.', 'ok'); return r;   // primero repintar (shell limpia la raíz), luego el aviso
     }
+    api.applyImport = applyImport;
     function askImport(text, filename) {
       // Primero se valida SIN tocar nada (importJSON es atómico, pero aquí se avisa antes de reemplazar).
       var pkg = null; try { pkg = JSON.parse(text); } catch (e) { /* se informa abajo */ }
@@ -693,6 +733,7 @@
       ], [h('div.dock-in', h('button.btn.primary.big', { type: 'button', onclick: home }, 'Listo'))]);
     }
 
+    api.start = start;   // también lo usan las pruebas (sesión por ids)
     api.go = function (name) { ({ home: home, settings: settings }[name] || home)(); };
     U.applyTheme(doc, prefs.get('theme'));
     if (D.pwa) D.pwa.onChange(function (pst) {

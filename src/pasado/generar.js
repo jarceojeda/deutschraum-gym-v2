@@ -71,7 +71,7 @@ export function generar(D) {
     // 1) la pieza entera (auxiliar + participio): el hueco es toda la cláusula tras el inicio
     const ok = clausula(ax, v.part), malAux = clausula(otro, v.part), malPart = clausula(ax, v.mal), pret = unir(v.pret, suj, v.comp, v.sep);
     ejercicios.push(ejercicio({
-      id: `pas-pieza-${id}`, nivel: v.nivel, skill: 'pasado-pieza', prompt: `${v.t} ___.`, answer: ok, options: [ok, malAux, malPart, pret], hint: `Pista: «${v.es}» · al hablar`, translation: v.esFrase, explanation: expl, tag,
+      id: `pas-pieza-${id}`, nivel: v.nivel, skill: 'pasado-pieza', prompt: `${v.t} ___.`, answer: ok, options: [ok, malAux, malPart, pret], hint: `Pista: «${v.es}» · en Perfekt`, translation: v.esFrase, explanation: expl, tag,
       meta: { clase: 'pieza', ...comunes, tipos: { [malAux]: { t: 'auxiliar' }, [malPart]: tipoMal(v), [pret]: { t: 'tiempo' } } },
     }));
     // 2) sólo el auxiliar
@@ -96,7 +96,7 @@ export function generar(D) {
     const persona = s.pret[(p + 1) % 6] === ok ? s.pret[(p + 2) % 6] : s.pret[(p + 1) % 6], presente = s.pres[p];
     ejercicios.push(ejercicio({
       id: `pas-siete-${ascii(lema)}-${n}`, nivel: s.nivel, skill: 'pasado-siete', prompt: `${inicio} ___ ${P.pron} ${resto}`, answer: ok, options: [ok, mezcla, persona, presente], hint: `Pista: «${s.es}»`, translation: es,
-      explanation: `«${inicio} ${ok} ${P.pron} ${resto}» = ${es} «${lema}» es de los 7 verbos cortos: al hablar va solo en Präteritum, sin habe/bin.`, tag: `pasado:${lema}`,
+      explanation: `«${inicio} ${ok} ${P.pron} ${resto}» = ${es} «${lema}» es de los 7 verbos cortos: al hablar va casi siempre en Präteritum, sin habe/bin.`, tag: `pasado:${lema}`,
       meta: { clase: 'siete', rutina: 'pasado', lema, sujeto: P.pron, explica: 'la terminación cambia', tipos: { [mezcla]: { t: 'mezcla' }, [persona]: { t: 'persona' }, [presente]: { t: 'presente' } }, pasoPersona: 0 },
     }));
   }
@@ -150,7 +150,7 @@ export function generar(D) {
       d.set(s.pres[i], { t: 'presente' });
       conjugar.push(ejercicio({
         id: `pas-conj-pret-${ascii(s.lema)}-${i + 1}`, nivel: s.nivel, skill: 'pasado-conjugar-preteritum', prompt: `${P.pron} ___`, answer: ok, options: [ok, ...d.keys()], hint: `Pista: «${s.es}» · pasado, sin habe/bin`, translation: `${s.es} — ${P.es}, pasado`,
-        explanation: `«${P.pron} ${ok}» = ${s.es} — ${P.es}, pasado. «${s.lema}» es de los 7 verbos cortos: al hablar va solo en Präteritum.`, tag: `pasado:conj:${s.lema}`,
+        explanation: `«${P.pron} ${ok}» = ${s.es} — ${P.es}, pasado. «${s.lema}» es de los 7 verbos cortos: al hablar va casi siempre en Präteritum.`, tag: `pasado:conj:${s.lema}`,
         meta: { clase: 'conj-pret', rutina: 'conjugar', lema: s.lema, glosa: s.es, grupo: 'siete', nivel: s.nivel, sujeto: P.pron, explica: 'la terminación cambia', tipos: Object.fromEntries(d) },
       }));
     });
