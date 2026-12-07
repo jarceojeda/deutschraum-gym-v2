@@ -65,7 +65,7 @@ Cada paso = prueba que falla + cambio acotado + `npm test` completo (≈ 2 min c
   - *Verificación:* jsdom con la interfaz real; regenerar con `npm run gen-declinacion` deja el archivo igual a lo commiteado.
   - *revisor-contenido:* no (no cambia texto, sólo la lista de respuestas aceptadas).
 
-- [ ] **Paso 2 · R02 · Claves y reglas que enseñan alemán correcto**
+- [x] **Paso 2 · R02 · Claves y reglas que enseñan alemán correcto**
   - *Qué cambia:* `content/preposiciones/leccion.json` (o su generador): «con tiempo, casi siempre Dativ (am Montag, im Sommer); ojo: über das Wochenende»; `content/satzbau/trampas.json` (`tr-001`: «en una afirmación principal»; `tr-033`: «Wohin? (hacia dónde va algo) → Akkusativ»); `sb2-001` acepta `Heute bleibe ich zu Hause, weil ich krank bin.`; `die Bank` acepta `Banken` y `Bänke`; piezas de pasado: la pista pide «en Perfekt» (corregido en `tools/gen-pasado.js` y regenerado). Si hay generador, se corrige el generador; IDs iguales.
   - *Prueba que falla primero:* `tests/regresion-claves.test.js`: por cada clave cambiada, una alternativa válida que pasa y un error cercano que falla (`Heute ich bleibe…` falla; `Bänke` pasa; `Banke` falla); ningún texto visible con «siempre Dativ» junto a «tiempo», ni «movimiento) → Akkusativ», ni «siempre en 2.ª posición».
   - *Hecho cuando:* prueba en verde, generadores reproducibles, `npm test` verde.

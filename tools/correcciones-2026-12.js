@@ -1,0 +1,58 @@
+// Correcciones de las auditorías de diciembre 2026 (roadmap R02) sobre los bancos MIGRADOS de la v1
+// (sin generador propio en la v2). Son idempotentes: `migrar-v1.js` las aplica a todos los archivos y
+// `node tools/correcciones-2026-12.js` las aplica al contenido actual. Los IDs no cambian.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const PRON = { Ich: 'ich', Wir: 'wir', Er: 'er', Du: 'du', Ihr: 'ihr', Es: 'es' };   // «Sie» se excluye: no se sabe si es usted o ella/ellos
+const TIEMPO = /^(Ich|Wir|Er|Du|Ihr|Es) (\S+) ((?:heute|morgen|gestern|jetzt)(?: (?:Abend|Morgen|Nachmittag|Mittag|früh))?) (.+)$/;
+
+/** «Ich bleibe heute zu Hause, …» → «Heute bleibe ich zu Hause, …» (el adverbio de tiempo puede abrir la frase; el verbo sigue 2.º). */
+export function inicioConTiempo(frase) {
+  const m = TIEMPO.exec(frase); if (!m) return null;
+  const [, suj, verbo, tiempo, resto] = m;
+  return tiempo[0].toUpperCase() + tiempo.slice(1) + ' ' + verbo + ' ' + PRON[suj] + ' ' + resto;
+}
+
+const TEXTOS = {
+  'tr-001': { explanation: 'En una afirmación (oración principal), el verbo conjugado va en 2.ª posición: si empiezas con «Heute», sigue el verbo.' },
+  'tr-033': { explanation: 'Wohin? (hacia dónde va algo) → Akkusativ: el libro termina sobre la mesa.' },
+};
+
+export function aplicar(items, nota = () => {}) {
+  for (const it of items) {
+    const t = TEXTOS[it.id];
+    if (t) for (const [k, v] of Object.entries(t)) if (it[k] !== v) { it[k] = v; nota('R02 texto ' + it.id); }
+    if (it.id === 'gx-art-pl-noun-die-bank-banco') {
+      // «die Bank» = banco (asiento: die Bänke) o banco (institución: die Banken): sin contexto valen los dos.
+      for (const f of ['Banken', 'Bänke']) if (!it.accept.includes(f)) { it.accept.push(f); nota('R02 Bank acepta ' + f); }
+      const tr = 'banco (asiento o institución)'; if (it.translation !== tr) { it.translation = tr; nota('R02 Bank traducción'); }
+    }
+    if (it.type === 'order' && it.module === 'satzbau' && Array.isArray(it.accept)) {
+      for (const a of it.accept.slice()) {
+        const alt = inicioConTiempo(a);
+        if (alt && !it.accept.includes(alt)) { it.accept.push(alt); nota('R02 orden: inicio con adverbio de tiempo'); }
+      }
+    }
+  }
+  return items;
+}
+
+// Uso directo: aplica las correcciones a los bancos migrados de content/ (conserva el formato de una línea por ítem).
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const escribirDoc = (ruta, doc) => {   // mismo formato que migrar-v1.js (una línea por ítem); copiado para no crear un import circular
+    const { items: lista, ...cab } = doc;
+    fs.writeFileSync(ruta, `${JSON.stringify(cab).slice(0, -1)},"items":[\n${lista.map((x) => JSON.stringify(x)).join(',\n')}\n]}\n`);
+  };
+  const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const idx = JSON.parse(fs.readFileSync(path.join(raiz, 'content/index.json'), 'utf8'));
+  const bit = {};
+  for (const a of idx.archivos) {
+    if (a.kind !== 'items' || a.propio) continue;
+    const ruta = path.join(raiz, 'content', a.archivo), doc = JSON.parse(fs.readFileSync(ruta, 'utf8'));
+    const antes = JSON.stringify(doc.items); aplicar(doc.items, (k) => { bit[k] = (bit[k] || 0) + 1; });
+    if (JSON.stringify(doc.items) !== antes) escribirDoc(ruta, doc);
+  }
+  console.log(bit);
+}

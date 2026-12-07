@@ -70,7 +70,7 @@ export function ejerciciosMover(it) {
     if (new Set(opciones.map((o) => o.toLowerCase())).size !== 3) throw new Error(`${it.id}[${k}]: opciones repetidas`);
     return base(it, `mi-${it.id}-${k}`, {
       skill: 'mover', pool: 'orden-mover', prompt: it.frase, answer: v, accept: [v], options: opciones, hint: `Empieza con «${it.inicios[k]}»`,
-      explanation: 'En una frase principal el verbo conjugado va siempre en 2.ª posición: lo que cambia es lo que va antes.', errorTag: 'orden:mover',
+      explanation: 'En una afirmación (frase principal), el verbo conjugado va en 2.ª posición: lo que cambia es lo que va antes.', errorTag: 'orden:mover',
       meta: { orden: it.id, modo: 'mover', paso: k, pasos: it.variantes.length - 1, ancla, inicio: it.inicios[k], correcta: { texto: v, ...partes(v, nIni) }, sujeto: fichas(v).slice(nIni + 1, nIni + 1 + n0).join(' '), tipos: { [d.sinInversion]: { t: 'sin-inversion' }, [d.verboFinal]: { t: 'verbo-final' } } },
     });
   });
