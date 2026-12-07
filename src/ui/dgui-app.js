@@ -574,7 +574,7 @@
     api.frases = frases;
 
     /* ---------- copia de seguridad ---------- */
-    var IMPORT_ERR = { NOT_JSON: 'Ese archivo no es una copia válida.', NOT_BACKUP: 'No es una copia de Deutschraum Gym.', CHECKSUM: 'La copia está alterada o incompleta: no se cambió nada.', MIGRATION: 'La copia es de una versión que no entiendo: no se cambió nada.', SAVE: 'No pude guardar la copia (almacenamiento lleno o bloqueado).' };
+    var IMPORT_ERR = { NOT_JSON: 'Ese archivo no es una copia válida.', NOT_BACKUP: 'No es una copia de Deutschraum Gym.', CHECKSUM: 'La copia está alterada o incompleta: no se cambió nada.', MIGRATION: 'La copia es de una versión que no entiendo: no se cambió nada.', SAVE: 'No pude guardar la copia (almacenamiento lleno o bloqueado): no se cambió nada.', ANEXOS: 'La copia trae palabras o frases dañadas: no se cambió nada.' };
     function exportBackup() {
       var text = withWords(eng.exportJSON()), d = new win.Date(win.Date.now()), pad = function (n) { return (n < 10 ? '0' : '') + n; };
       var name = 'deutschraum-gym-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
@@ -587,28 +587,49 @@
     }
     // «Mis palabras» viajan en la copia de seguridad como campo aparte (fuera de `state`, así el checksum del motor no cambia).
     function withWords(text) { try { var pkg = JSON.parse(text); if ((ctx.words || []).length) pkg.misPalabras = ctx.words; if ((ctx.frases || []).length) pkg.misFrases = ctx.frases; return JSON.stringify(pkg); } catch (e) { return text; } }
-    function restoreWords(text) {
-      var pkg; try { pkg = JSON.parse(text); } catch (e) { return; }
-      if (!pkg || !Array.isArray(pkg.misPalabras)) return;
-      var W = D.palabras, mine = ctx.words || [], ok = [];
-      pkg.misPalabras.forEach(function (w) { if (w && typeof w.id === 'string' && typeof w.de === 'string' && typeof w.es === 'string' && !mine.some(function (m) { return m.id === w.id; }) && !mine.some(function (m) { return m.de.toLowerCase() === w.de.toLowerCase(); })) { var p = W.parse(w.de, w.es, []); if (p.ok) ok.push({ id: w.id, de: p.word.de, es: p.word.es }); } });
-      ok.forEach(function (w) { var r = eng.addItems(W.make(w, eng.store.all, mine.concat(ok))); if (r.added) mine.push(w); });
-      ctx.words = mine; W.save(ctx.storage, mine);
-    }
-    function restoreFrases(text) {
-      var pkg; try { pkg = JSON.parse(text); } catch (e) { return; }
-      if (!pkg || !Array.isArray(pkg.misFrases)) return;
-      var W = D.palabras, mine = ctx.frases || [];
-      pkg.misFrases.forEach(function (f) { if (!f || typeof f.id !== 'string' || mine.some(function (m) { return m.id === f.id; })) return; var p = W.parseFrase(f.de, f.es, mine); if (!p.ok) return; var fr = { id: f.id, de: p.frase.de, es: p.frase.es }; if (eng.addItems(W.makeFrase(fr)).added) mine.push(fr); });
-      ctx.frases = mine; W.saveFrases(ctx.storage, mine);
+    // Importar = todo o nada (R06): primero se valida la copia del motor y los anexos (palabras y frases) EN MEMORIA; sólo si todo
+    // está bien se escribe progreso + palabras + frases en una sola transacción. Política: el progreso se REEMPLAZA; palabras y
+    // frases se FUSIONAN (las que ya tienes, por id o por texto, no se duplican). Un anexo dañado rechaza toda la copia.
+    function planAnexos(pkg) {
+      var W = D.palabras, mine = (ctx.words || []).slice(), minef = (ctx.frases || []).slice(), addW = [], addF = [], items = [], bad = false;
+      if ((pkg.misPalabras != null && !Array.isArray(pkg.misPalabras)) || (pkg.misFrases != null && !Array.isArray(pkg.misFrases))) bad = true;
+      (Array.isArray(pkg.misPalabras) ? pkg.misPalabras : []).forEach(function (w) {
+        if (!w || typeof w.id !== 'string' || typeof w.de !== 'string' || typeof w.es !== 'string') { bad = true; return; }
+        if (mine.concat(addW).some(function (m) { return m.id === w.id || m.de.toLowerCase() === w.de.toLowerCase(); })) return;
+        var p = W.parse(w.de, w.es, []); if (!p.ok) { bad = true; return; }
+        addW.push({ id: w.id, de: p.word.de, es: p.word.es });
+      });
+      addW.forEach(function (w) { items = items.concat(W.make(w, eng.store.all, mine.concat(addW))); });
+      (Array.isArray(pkg.misFrases) ? pkg.misFrases : []).forEach(function (f) {
+        if (!f || typeof f.id !== 'string' || typeof f.de !== 'string' || typeof f.es !== 'string') { bad = true; return; }
+        if (minef.concat(addF).some(function (m) { return m.id === f.id; })) return;
+        var p = W.parseFrase(f.de, f.es, minef.concat(addF)); if (!p.ok) { bad = true; return; }
+        var fr = { id: f.id, de: p.frase.de, es: p.frase.es }; addF.push(fr); items = items.concat(W.makeFrase(fr));
+      });
+      return { bad: bad, mine: mine, minef: minef, addW: addW, addF: addF, items: items };
     }
     function applyImport(text) {
-      restoreWords(text); restoreFrases(text);
-      var r = eng.importJSON(text);
-      if (!r.ok) { toast(IMPORT_ERR[r.code] || 'No se pudo importar la copia.', 'warn'); return r; }
+      var fail = function (code) { toast(IMPORT_ERR[code] || 'No se pudo importar la copia.', 'warn'); return { ok: false, code: code }; };
+      var c = eng.progress.checkImport(text); if (!c.ok) return fail(c.code);
+      var pl = planAnexos(c.pkg); if (pl.bad) return fail('ANEXOS');
+      if (pl.items.length && !eng.addItems(pl.items).added) return fail('ANEXOS');
+      var prevState = eng.progress.state, W = D.palabras, r;
+      var lote = ctx.storage && ctx.storage.lote ? function (fn) { return ctx.storage.lote(fn); } : function (fn) { return fn(); };
+      try {
+        r = lote(function () {
+          if (pl.addW.length) { ctx.words = pl.mine.concat(pl.addW); W.save(ctx.storage, ctx.words); }
+          if (pl.addF.length) { ctx.frases = pl.minef.concat(pl.addF); W.saveFrases(ctx.storage, ctx.frases); }
+          var rr = eng.importJSON(text); if (!rr.ok) throw rr; return rr;
+        });
+      } catch (e) {   // escritura fallida: se deshace todo en memoria (el almacén ya deshizo lo suyo)
+        eng.progress.state = prevState; ctx.words = pl.mine; ctx.frases = pl.minef;
+        if (pl.items.length) eng.removeItems(pl.items.map(function (x) { return x.id; }));
+        return fail((e && e.code) || 'SAVE');
+      }
       eng.progress.reconcile(eng.store, ctx.keepIds);          // quita ítems que ya no existen en esta versión
       settings(); toast('Copia importada: ' + (eng.state().stats.sessions || 0) + ' sesiones.', 'ok'); return r;   // primero repintar (shell limpia la raíz), luego el aviso
     }
+    api.applyImport = applyImport;
     function askImport(text, filename) {
       // Primero se valida SIN tocar nada (importJSON es atómico, pero aquí se avisa antes de reemplazar).
       var pkg = null; try { pkg = JSON.parse(text); } catch (e) { /* se informa abajo */ }

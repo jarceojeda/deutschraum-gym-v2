@@ -93,14 +93,14 @@ Cada paso = prueba que falla + cambio acotado + `npm test` completo (≈ 2 min c
   - *Verificación:* Chromium real con IndexedDB real (offline incluido en `check-pwa`). **No** se puede verificar aquí: Pixel con la app instalada + una pestaña de Chrome a la vez.
   - *revisor-contenido:* no (textos de interfaz cortos; se revisan a ojo).
 
-- [ ] **Paso 6 · R06 · Importación atómica**
+- [x] **Paso 6 · R06 · Importación atómica**
   - *Qué cambia:* `src/engine/progress.js` (`checkImport(text)` valida y migra sin aplicar; `importJSON` lo usa) → **cambio de motor con prueba primero**; `src/ui/dgui-app.js` (`applyImport`: valida motor + palabras + frases en memoria; si todo está bien, escribe progreso, palabras y frases en **una** transacción); `src/storage/motor.js` y `db.js` (`lote()`: varias claves en una transacción). Política: el progreso se **reemplaza**; palabras y frases se **fusionan** (sin duplicar por id ni por texto).
   - *Prueba que falla primero:* `tests/importar.test.js`: copia con checksum malo + palabra válida → no queda ninguna palabra nueva (hoy quedan); copia válida importada dos veces → sin duplicados; fallo de escritura simulado → tras recargar, estado, palabras y frases idénticos; copia antigua sin anexos → se importa.
   - *Hecho cuando:* prueba verde; `npm test` verde.
   - *Verificación:* Node con `fake-indexeddb`; `check-pwa` exporta/importa en Chromium si ya lo hace (si no, queda anotado).
   - *revisor-contenido:* no.
 
-- [ ] **🧪 Jorge prueba en el Pixel** (después del paso 6, antes de seguir): Escribir con pares y orden; la regla que sale antes de responder en ohne/für; colores en `an der Wand`; abrir la app instalada y una pestaña a la vez; exportar e importar una copia. Se espera su respuesta antes del paso 7.
+- [x] **🧪 Jorge prueba en el Pixel** — *Jorge decidió (2026-12-07) no detenerse aquí: «implementa los 10 pasos, no me hagas chequear yo». Lo que había que probar queda en la lista de `docs/ESTADO.md` para cuando use la app.* Lista original: Escribir con pares y orden; la regla que sale antes de responder en ohne/für; colores en `an der Wand`; abrir la app instalada y una pestaña a la vez; exportar e importar una copia. Se espera su respuesta antes del paso 7.
 
 ### Bloque B · Evidencia honesta
 

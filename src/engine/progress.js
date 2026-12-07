@@ -115,13 +115,19 @@ function create(opts) {
     return JSON.stringify({ app: APP, version: VERSION, exportedAt: nowTs(), checksum: checksum(body), state: self.state });
   };
 
-  // Atómico: valida y migra en una copia; sólo si todo sale bien reemplaza el estado.
-  self.importJSON = function (text) {
+  // Valida y migra una copia SIN aplicarla (la interfaz valida también los anexos antes de tocar nada).
+  self.checkImport = function (text) {
     var pkg, st;
     try { pkg = JSON.parse(text); } catch (e) { return { ok: false, code: 'NOT_JSON' }; }
     if (!pkg || pkg.app !== APP || !pkg.state) return { ok: false, code: 'NOT_BACKUP' };
     if (pkg.checksum && pkg.checksum !== checksum(JSON.stringify(pkg.state))) return { ok: false, code: 'CHECKSUM' };
     try { st = migrate(pkg.state); } catch (e) { return { ok: false, code: e.code || 'MIGRATION', error: String(e.message) }; }
+    return { ok: true, state: st, version: pkg.version | 0, pkg: pkg };
+  };
+  // Atómico: valida y migra en una copia; sólo si todo sale bien reemplaza el estado.
+  self.importJSON = function (text) {
+    var c = self.checkImport(text); if (!c.ok) return c;
+    var st = c.state, pkg = c.pkg;
     self.state = st;
     var r = self.save();
     return r.ok ? { ok: true, version: pkg.version | 0 } : { ok: false, code: 'SAVE', error: r.error };

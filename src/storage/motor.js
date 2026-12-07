@@ -21,18 +21,32 @@ export async function crearAlmacenMotor(almacen, { prefijo = PREFIJO } = {}) {
     if (pendiente) { const e = pendiente; pendiente = null; throw e; }
   };
 
+  let lote = null;       // dentro de lote(fn): las escrituras se juntan y van en UNA transacción
   return {
     getItem(k) { return mem.has(k) ? mem.get(k) : null; },
     setItem(k, v) {
       avisar();
       const texto = String(v);
       mem.set(k, texto);
+      if (lote) { lote.set(k, texto); return; }
       encolar(() => almacen.set(prefijo + k, texto));
     },
     removeItem(k) {
       avisar();
       mem.delete(k);
+      if (lote) { lote.set(k, null); return; }
       encolar(() => almacen.delete(prefijo + k));
+    },
+    /** Ejecuta fn y escribe en IndexedDB todo lo que fn guardó en una sola transacción (importar una copia: todo o nada).
+        Si fn lanza, la memoria vuelve a como estaba y no se escribe nada. */
+    lote(fn) {
+      if (lote) return fn();
+      const antes = new Map(mem); lote = new Map();
+      let r;
+      try { r = fn(); } catch (e) { mem.clear(); antes.forEach((v, k) => mem.set(k, v)); lote = null; throw e; }
+      const pares = [...lote].map(([k, v]) => [prefijo + k, v]); lote = null;
+      if (pares.length) encolar(() => (almacen.ponerVarios ? almacen.ponerVarios(pares) : Promise.all(pares.map(([k, v]) => (v == null ? almacen.delete(k) : almacen.set(k, v))))));
+      return r;
     },
     /** Deja de escribir (otra instancia tiene el candado): cada setItem siguiente lanza y el motor lo devuelve como saveError. */
     bloquear() { bloqueado = true; },
