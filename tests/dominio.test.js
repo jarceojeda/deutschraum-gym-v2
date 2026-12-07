@@ -55,6 +55,12 @@ test('rápido depende de cómo se responde: construir (letras, fichas, texto) �
   assert.equal(eng.state().items[ID].fd.length, 1, 'armar con letras en 6 s sí');
 });
 
+test('QA: escribir el par Wo/Wohin (kind pair, modo escribir) también es construir: ≤ 8 s', () => {
+  const { eng, clock } = motor();
+  responder(eng, clock, ID, 6000, { kind: 'pair', mode: 'write' });
+  assert.equal(eng.state().items[ID].fd.length, 1, 'teclear dos respuestas en 6 s es rápido');
+});
+
 test('unidadDominada: la unidad está dominada si uno de sus ítems lo está y ninguno está en «Mis errores»', () => {
   const { eng, clock } = motor();
   const u = eng.store.byId[ID].unit;

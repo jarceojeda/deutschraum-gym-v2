@@ -132,7 +132,7 @@ Cada paso = prueba que falla + cambio acotado + `npm test` completo (≈ 2 min c
   - *revisor-contenido:* no.
 
 ### Cierre
-- [ ] `npm test`, `npm run audit-contenido`, `npm run build`, `npm run check-pwa`, `npm run audit-ux` con totales anotados; `qa-auditor` una vez; `docs/ESTADO.md` actualizado; PR hacia `main`.
+- [x] `npm test`, `npm run audit-contenido`, `npm run build`, `npm run check-pwa`, `npm run audit-ux` con totales anotados; `qa-auditor` una vez; `docs/ESTADO.md` actualizado; PR hacia `main`.
 
 ## 5. Después (otra conversación)
 | Qué | Por qué no ahora |

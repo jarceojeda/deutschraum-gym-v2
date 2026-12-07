@@ -133,7 +133,7 @@ function createEngine(opts) {
     }
 
     function recordFirst(it, e, correct, usedAlmost, ms, ao) {
-      ao = ao || {}; var ayuda = !!ao.ayuda, build = ao.kind ? !!BUILD[ao.kind] : mode === 'write';
+      ao = ao || {}; var ayuda = !!ao.ayuda, md = ao.mode || mode, build = ao.kind ? !!BUILD[ao.kind] || (ao.kind === 'pair' && md === 'write') : md === 'write';   // el par tecleado (Escribir) también es construir
       var now = clock.now();
       // historial (memoria del randomizador)
       var h = st.history[st.history.length - 1];
