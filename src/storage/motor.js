@@ -11,11 +11,15 @@ export async function crearAlmacenMotor(almacen, { prefijo = PREFIJO } = {}) {
 
   let cola = Promise.resolve();
   let pendiente = null; // último error de escritura aún no comunicado
+  let bloqueado = false; // otra pestaña tomó el candado de escritura (escritor.js): aquí ya no se guarda
 
   const encolar = (op) => {
     cola = cola.then(op).catch((e) => { pendiente = e; });
   };
-  const avisar = () => { if (pendiente) { const e = pendiente; pendiente = null; throw e; } };
+  const avisar = () => {
+    if (bloqueado) { const e = new Error('Deutschraum se abrió en otra pestaña: aquí ya no se guarda.'); e.name = 'OtraPestana'; throw e; }
+    if (pendiente) { const e = pendiente; pendiente = null; throw e; }
+  };
 
   return {
     getItem(k) { return mem.has(k) ? mem.get(k) : null; },
@@ -30,6 +34,9 @@ export async function crearAlmacenMotor(almacen, { prefijo = PREFIJO } = {}) {
       mem.delete(k);
       encolar(() => almacen.delete(prefijo + k));
     },
+    /** Deja de escribir (otra instancia tiene el candado): cada setItem siguiente lanza y el motor lo devuelve como saveError. */
+    bloquear() { bloqueado = true; },
+    get bloqueado() { return bloqueado; },
     /** Espera a que todo lo escrito esté en IndexedDB (útil al cerrar y en pruebas). */
     async vaciar() { await cola; },
   };

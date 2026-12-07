@@ -86,7 +86,7 @@ Cada paso = prueba que falla + cambio acotado + `npm test` completo (≈ 2 min c
   - *Verificación:* jsdom; captura en Chromium de `praepositionen` revisada.
   - *revisor-contenido:* no.
 
-- [ ] **Paso 5 · R05 · Una sola pestaña escribe**
+- [x] **Paso 5 · R05 · Una sola pestaña escribe**
   - *Qué cambia:* `src/storage/escritor.js` nuevo (Web Locks: la primera instancia toma el candado `dg-progreso`; la segunda ve «Deutschraum está abierto en otra pestaña o ventana» con **Usar aquí**, que toma el candado y vuelve a leer de IndexedDB); la instancia que pierde el candado deja de guardar y muestra «Se abrió en otra pestaña · Recargar»; `src/storage/motor.js` (modo bloqueado: `setItem` avisa como `saveError`); `src/app.js`. Sin `navigator.locks` (navegador viejo, jsdom) se sigue como hoy.
   - *Prueba que falla primero:* `tests/escritor.test.js` (Node, candados falsos): la segunda instancia no escribe; tras «Usar aquí» la primera queda bloqueada y la segunda relee el estado (el fallo de A y el de B quedan una sola vez). `tools/check-pwa.js`: dos páginas en Chromium real → la segunda muestra el aviso; tras «Usar aquí» y recargar, los dos intentos siguen.
   - *Hecho cuando:* prueba de Node y `check-pwa` en verde (raíz y subruta).

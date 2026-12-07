@@ -65,6 +65,21 @@ for (const prefijo of ['/', '/deutschraum-gym-v2/']) {
   await p.goto(base); await p.waitForSelector('body[data-listo="1"]'); await p.click('#consulta'); await p.waitForSelector('.erow, details');
   ok(await p.$$eval('.lec-grupo', (l) => l.length) > 0, 'SIN RED: la Consulta muestra las lecciones');
   ok(errs.length === 0, 'sin errores de página' + (errs.length ? ': ' + errs[0] : ''));
+
+  // DOS PESTAÑAS (R05): la segunda no guarda hasta «Usar aquí»; entonces la primera se bloquea y no se pierde nada.
+  const num = (v) => JSON.parse(typeof v === 'string' ? v : JSON.stringify(v)).stats.answered;
+  const p2 = await ctx.newPage(); const errs2 = []; p2.on('pageerror', (e) => errs2.push(String(e)));
+  await p2.goto(base); await p2.waitForSelector('#usar-aqui', { timeout: 8000 }).catch(() => null);
+  ok(!!(await p2.$('#usar-aqui')), 'la segunda pestaña avisa «abierto en otra pestaña» y ofrece «Usar aquí»');
+  const antes = num(await leer(p2, prog));
+  await p2.click('#usar-aqui'); await p2.waitForSelector('body[data-listo="1"]');
+  await p.waitForSelector('#otra-pestana', { timeout: 5000 }).catch(() => null);
+  ok(!!(await p.$('#otra-pestana')), 'la primera pestaña se entera y deja de guardar');
+  await p2.click('#mix'); await p2.waitForSelector('.dock');
+  ok(await jugar(p2, 2) === 2, 'la segunda pestaña practica');
+  await p2.waitForTimeout(400); await p2.reload(); await p2.waitForSelector('body[data-listo="1"]');
+  ok(num(await leer(p2, prog)) === antes + 2, `tras recargar, los intentos cuentan una sola vez (${antes} + 2)`);
+  ok(errs2.length === 0, 'segunda pestaña sin errores de página' + (errs2.length ? ': ' + errs2[0] : ''));
   await ctx.close(); srv.close();
 }
 await b.close();
