@@ -29,7 +29,7 @@ test('cada ejercicio tiene UNA sola respuesta válida: opciones sin repetir, la 
   const ids = new Set();
   for (const e of E) {
     assert.ok(!ids.has(e.id), `id repetido ${e.id}`); ids.add(e.id);
-    assert.equal(e.type, 'cloze'); assert.deepEqual(e.accept, [e.answer], e.id);
+    assert.equal(e.type, 'cloze'); assert.deepEqual(e.accept, e.skill === 'decl-adjetivo' ? [e.answer, e.answer.slice(1)] : [e.answer], e.id);   // terminación: «-er» y «er» (la misma forma)
     assert.equal(new Set(e.options).size, e.options.length, `${e.id}: opciones repetidas`);
     assert.equal(e.options.filter((o) => o === e.answer).length, 1, e.id);
     assert.ok(e.options.length >= 3 && e.options.length <= 4, `${e.id}: ${e.options.length} opciones`);

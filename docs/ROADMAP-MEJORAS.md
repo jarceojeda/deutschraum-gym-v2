@@ -58,7 +58,7 @@ Cada paso = prueba que falla + cambio acotado + `npm test` completo (≈ 2 min c
 
 ### Bloque A · Integridad (que el resultado sea fiable y no se pierda historial)
 
-- [ ] **Paso 1 · R01 · Escribir no rompe pares, orden ni terminaciones**
+- [x] **Paso 1 · R01 · Escribir no rompe pares, orden ni terminaciones**
   - *Qué cambia:* `src/ui/dgui-variants.js` (`V.pick`: en Escribir, el par usa su control de dos mitades; el orden muestra las palabras desordenadas junto al campo de texto); `src/ui/dgui-inputs.js` (banco de palabras de sólo lectura en el campo de texto); `tools/gen-declinacion.js` + regenerar `content/declinacion/ejercicios.json` (cada terminación acepta `-er` y `er`; los IDs no cambian).
   - *Prueba que falla primero:* `tests/ui-escribir.test.js` (jsdom con `ui-arnes.js`): en modo Escribir, `gx-pair-001` con `an der`/`an die` → correcto; invertido → error sólo en la mitad que falla; `sb-289` muestra sus 8 palabras; `decl-adj-068` acepta `er` y `-er`, rechaza `en`.
   - *Hecho cuando:* la prueba pasa y `npm test` sigue verde; ningún par acertado entra a «Mis errores».

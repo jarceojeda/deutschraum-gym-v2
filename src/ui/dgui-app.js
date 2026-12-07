@@ -693,6 +693,7 @@
       ], [h('div.dock-in', h('button.btn.primary.big', { type: 'button', onclick: home }, 'Listo'))]);
     }
 
+    api.start = start;   // también lo usan las pruebas (sesión por ids)
     api.go = function (name) { ({ home: home, settings: settings }[name] || home)(); };
     U.applyTheme(doc, prefs.get('theme'));
     if (D.pwa) D.pwa.onChange(function (pst) {
