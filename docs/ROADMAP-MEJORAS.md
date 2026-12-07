@@ -72,7 +72,7 @@ Cada paso = prueba que falla + cambio acotado + `npm test` completo (≈ 2 min c
   - *Verificación:* evaluador del motor en Node sobre los ítems reales.
   - *revisor-contenido:* **sí** (texto reescrito).
 
-- [ ] **Paso 3 · R03 · Cápsula según el caso real**
+- [x] **Paso 3 · R03 · Cápsula según el caso real**
   - *Qué cambia:* `src/ui/dgui-rules.js` (`pickCapsule`: en Präpositionen, si la respuesta es una preposición de Akkusativ no se elige una cápsula «de Dativ», y al revés; en Genitiv con femenino/plural no se elige «GENITIV M/N»). Mapa explícito preposición → caso (listas cerradas de DISEÑO P3). No se cambian textos de cápsulas.
   - *Prueba que falla primero:* `tests/capsulas-coherencia.test.js`: recorre todos los ítems activos; falla si la cápsula elegida nombra un caso distinto del caso del ítem (hoy falla con los ítems de ohne/für/durch/gegen/um y los Genitiv femeninos).
   - *Hecho cuando:* 0 incoherencias; `npm test` verde; `ui-capsulas` sigue verde.

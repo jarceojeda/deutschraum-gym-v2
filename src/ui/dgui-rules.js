@@ -48,12 +48,44 @@
       for (i = 0; i < pref.length; i++) if (ids.indexOf(pref[i]) >= 0 && reglas[pref[i]]) return Object.assign({ id: pref[i] }, reglas[pref[i]]);
       return null;
     }
+    var caso = R.casoDe(item);
     for (i = 0; i < ids.length; i++) {
       var e = reglas[ids[i]], id = ids[i];
       if (e && e.alias) { id = e.alias; e = reglas[id]; }          // concepto de un solo ítem → cápsula de su tipo
-      if (e) return Object.assign({ id: id }, e);
+      if (!e) continue;
+      // Nunca una regla que contradiga el caso del ítem (C-B01): «… piden Dativ» en un ítem de Akkusativ se cambia por la de su caso;
+      // «GENITIV M/N» en un Genitiv femenino o plural, por la general.
+      var cc = R.casoCapsula(id, e);
+      if (caso && cc && cc !== caso) { var alt = CAPS_CASO[caso]; if (alt && reglas[alt]) return Object.assign({ id: alt }, reglas[alt]); continue; }
+      if (/M\/N/.test(e.titulo || '') && caso === 'Gen' && /^(der|einer|keiner|meiner|deiner|seiner|ihrer|unserer|eurer)$/i.test(String(item.answer || ''))) {
+        if (reglas[CAPS_CASO.Gen]) return Object.assign({ id: CAPS_CASO.Gen }, reglas[CAPS_CASO.Gen]); continue;
+      }
+      return Object.assign({ id: id }, e);
     }
     return null;
+  };
+  // Listas cerradas (DISEÑO P3) y la cápsula general de cada caso.
+  var PREP_CASO = { aus: 'Dat', 'außer': 'Dat', bei: 'Dat', beim: 'Dat', mit: 'Dat', nach: 'Dat', seit: 'Dat', von: 'Dat', vom: 'Dat', zu: 'Dat', zum: 'Dat', zur: 'Dat', 'gegenüber': 'Dat',
+    durch: 'Akk', 'für': 'Akk', gegen: 'Akk', ohne: 'Akk', um: 'Akk', bis: 'Akk', entlang: 'Akk',
+    wegen: 'Gen', trotz: 'Gen', 'während': 'Gen', statt: 'Gen', anstatt: 'Gen', innerhalb: 'Gen', 'außerhalb': 'Gen' };
+  var CAPS_CASO = { Akk: 'a2:praeposition-acc', Dat: 'a2:praeposition-dat', Gen: 'b1:genitiv-praepositionen' };
+  // Caso del ítem: lo que dice su explicación/pista («für + Akkusativ») o, si no lo dice, la preposición de lista cerrada que rige el hueco.
+  R.casoDe = function (item) {
+    var t = (item.explanation || '') + ' ' + (item.hint || '');
+    var k = [/\bAkk(usativ)?\b|acusativo/i.test(t) && 'Akk', /\bDat(iv)?\b|dativo/i.test(t) && 'Dat', /\bGen(itiv)?\b|genitivo/i.test(t) && 'Gen'].filter(Boolean);
+    if (k.length === 1) return k[0];
+    if (k.length > 1) return null;
+    var first = String(item.answer || '').split(/\s+/)[0].toLowerCase();
+    if (PREP_CASO[first]) return PREP_CASO[first];
+    var m = /([A-Za-zÄÖÜäöüß]+)\s+_{2,}/.exec(String(item.prompt || ''));
+    return m && PREP_CASO[m[1].toLowerCase()] ? PREP_CASO[m[1].toLowerCase()] : null;
+  };
+  // Caso que promete una cápsula por su título (sólo si nombra UNO y no es de dos vías).
+  R.casoCapsula = function (id, e) {
+    var t = (e && e.titulo) || '';
+    if (/Wo\?|Wohin\?/.test(t)) return null;
+    var k = [/Akkusativ|acusativo/i.test(t) && 'Akk', /Dativ|dativo/i.test(t) && 'Dat', /Genitiv|genitivo/i.test(t) && 'Gen'].filter(Boolean);
+    return k.length === 1 ? k[0] : null;
   };
 
   R.create = function (store, concepts, reglas) {
