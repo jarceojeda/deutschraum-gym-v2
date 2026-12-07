@@ -1,0 +1,710 @@
+<!doctype html><html lang="es" id="top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Deutschraum Gym · Auditoría de aprendizaje</title><style>
+:root{color-scheme:light dark;--paper:#fbf9f4;--ink:#172e2a;--muted:#415e56;--grid:#c9d6ce;--wash:#e8f1e9;--cta:#235847;--card:#fffefa}*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:12px}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.57 system-ui,sans-serif}
+header{background:#163e34;color:#fff;padding:44px max(calc((100vw - 1060px)/2),5vw) 40px}
+header small{color:#d3e6cf;font-weight:650}h1{font:600 clamp(2.1rem,5vw,3.8rem)/1.07 Georgia,serif;margin:12px 0 16px;letter-spacing:-.03em}header p{max-width:48rem;margin:.5rem 0 0;color:#e6f0e9}
+.wrap{max-width:1140px;padding:24px 40px 76px;margin:0 auto}nav{background:var(--wash);padding:.75rem 1rem;margin:0 0 1.4rem;border-radius:.65rem}
+summary{cursor:pointer;font-weight:700;min-height:32px;align-content:center}nav div{display:grid;grid-template-columns:repeat(auto-fit,minmax(184px,1fr));gap:5px 12px;padding:12px 0 2px}
+h2{font:600 clamp(1.7rem,3vw,2.4rem)/1.18 Georgia,serif;border-top:2px solid var(--cta);padding-top:1.2rem;margin:2.7rem 0 1rem;color:var(--cta)}
+h3{font-size:1.22rem;line-height:1.32;margin:1.75rem 0 .45rem}p,li{max-width:92ch}li+li{margin-top:.5rem}
+a{color:var(--cta);text-underline-offset:3px}nav a{font-size:.9rem}.refs{font-size:.89rem}strong{font-weight:680}
+.scroll{overflow-x:auto;margin:1.2rem 0 1.5rem;background:var(--card);border:1px solid var(--grid);border-radius:8px}table{width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.45}th,td{text-align:left;vertical-align:top;padding:12px 13px;border-bottom:1px solid var(--grid)}th{background:var(--wash);font-size:.88rem}tbody tr:last-child td{border-bottom:0}td:first-child{font-weight:530;min-width:120px}p code,li code{font-size:.86em;overflow-wrap:anywhere}button{font:inherit;color:inherit;background:var(--wash);border:1px solid var(--grid);border-radius:8px;padding:7px 13px;cursor:pointer}
+@media(prefers-color-scheme:dark){:root{--paper:#18231f;--ink:#edf2ed;--muted:#d0dfd4;--grid:#42554c;--wash:#283a32;--cta:#b3dec2;--card:#1b2b24}}
+@media(max-width:700px){body{font-size:16px}.wrap{padding:15px 16px 45px}header{padding:26px 18px}.scroll{border:0;background:transparent}table,tbody,tr,td{display:block;width:100%}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}tr{background:var(--card);border:1px solid var(--grid);border-radius:8px;margin-bottom:12px;padding:8px 12px}td{border:0;padding:5px 0;text-align:left!important}td:first-child{font-weight:700}td:before{content:attr(data-label);font-weight:650;display:block;font-size:.76rem;color:var(--muted)}td:first-child:before{display:none}h2{margin-top:2rem}ul,ol{padding-left:1.35rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@page{size:A4;margin:16mm 13mm}@media print{body{font:10pt/1.36 sans-serif;color:#14251e;background:white}header{padding:10px 0;color:#14251e;background:white}header small,header p{color:#234137}.wrap{max-width:none;padding:0}nav,button,footer{display:none}.scroll{overflow:visible;border:0}table{font-size:8.7pt}th,td{padding:5px}h2,h3{break-after:avoid;color:#164537}tr{break-inside:avoid}a{color:#1d4434}h2{margin-top:16pt}code{overflow-wrap:anywhere}}
+</style><header><small>Auditoría de producto y aprendizaje · 7 de diciembre de 2026</small><h1>Deutschraum Gym</h1><p>¿La práctica del tren te ayuda a recuperar el alemán en otra frase y otro día?</p><p>Versión de GitHub <code>bcfa654</code> · A1–B1</p></header><main class="wrap"><nav aria-label="Índice"><details open><summary>Contenido del informe</summary><div><a href="#resumen-ejecutivo">1. Resumen y método</a><a href="#scorecard-ponderado">2. Scorecard</a><a href="#matriz-de-dificultades-d01d22">3. Matriz D01–D22</a><a href="#sistema-de-aprendizaje-y-diseño-instruccional">4. Sistema de aprendizaje</a><a href="#auditoría-lingüística">5. Calidad lingüística</a><a href="#ux-satisfacción-y-continuidad-del-servicio">6. UX y continuidad</a><a href="#decisiones-de-alcance">7. Alcance</a><a href="#backlog-accionable">8. Backlog</a><a href="#roadmap-para-la-siguiente-versión">9. Roadmap</a><a href="#brief-de-implementación-para-claude">10. Brief para Claude</a></div></details></nav><h2 id="resumen-ejecutivo">1. Resumen ejecutivo</h2>
+<p><strong>Sí, Gym te ayuda a practicar decisiones que necesitas automatizar. La evidencia más débil aparece justo cuando la aplicación afirma que ya las dominas.</strong> En una prueba, la pantalla mostró <em>Ich gehe ___ Apotheke</em> y, justo debajo, <em>zur = zu der</em>. Después de tocar <em>zur</em> dos veces en sesiones consecutivas, «Mi progreso» marcó la unidad como dominada. No había transcurrido un día ni había cambiado la frase. Para saber si <em>zur</em> ya te sale solo, falta comprobar qué eliges después, ante otro destino y sin ver la solución.</p>
+<p><strong>57,6/100 en diseño de producto para tu objetivo.</strong> Conservaría el Viaje combinado, los pares mínimos, la cola de errores, las fichas móviles y la práctica sin conexión. Dedicaría la próxima versión a tres decisiones, en este orden.</p>
+<ol type="1">
+<li><strong>Que el resultado de un ejercicio sea fiable.</strong> En Escribir, un par Wo?/Wohin? correctamente resuelto se guarda como fallo. En ciertos ejercicios de orden ni siquiera se muestran las palabras que hay que ordenar. También hay una regla temporal incorrecta y dos problemas de integridad del progreso.</li>
+<li><strong>Que cada acierto diga qué conseguiste.</strong> Hoy se mezclan selección, lectura de una tabla, construcción y recuperación diferida. El resumen llega a decir «ayer no sabías» algo que la app nunca te había preguntado.</li>
+<li><strong>Que el error de hoy elija mejor el ejercicio de mañana.</strong> El banco ya distingue, por ejemplo, confundir el caso con elegir el verbo equivocado. Parte de esa información se pierde antes de que llegue a la pantalla. Recuperarla aporta más que ampliar el temario.</li>
+</ol>
+<p><strong>Qué se examinó.</strong> Se construyó y ejecutó la versión del <a href="https://github.com/jarceojeda/deutschraum-gym-v2/tree/bcfa6541d67f10557f9ff871d98df609cfa2b295">commit auditado</a>. El arranque, los bancos publicados, el motor, la persistencia, la interfaz y el empaquetado sirvieron como fuentes primarias. La documentación y las capturas antiguas describen otras etapas. En esta versión <strong>sí</strong> existen siete módulos en un motor común, 32 ítems de contracciones y Viaje combinado.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th>Evidencia</th>
+<th>Cobertura y límite</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Evidencia"><strong>Inspección (I)</strong></td>
+<td data-label="Cobertura y límite">Inventario del 100 % de los 26 bancos de ejercicios declarados. 15.270 ítems por defecto en 25 bancos y 693 adicionales en el banco opcional. 6.179 A1, 5.096 A2 y 3.995 B1 por defecto. Se contaron tipos, habilidades, alternativas, pistas y diagnósticos. Son registros, no objetivos de aprendizaje distintos.</td>
+</tr>
+<tr class="even">
+<td data-label="Evidencia"><strong>Lectura lingüística (I)</strong></td>
+<td data-label="Cobertura y límite">Muestra estratificada de cinco ítems por banco, 130 de 15.963 (0,81 %), con semilla 127 por archivo. Se añadieron búsquedas dirigidas en reglas, plurales, ayudas literales, pares, contracciones, usos temporales, orden y alternativas. Las cifras de defectos concretos no estiman una tasa global de error.</td>
+</tr>
+<tr class="odd">
+<td data-label="Evidencia"><strong>Ejecución (E)</strong></td>
+<td data-label="Cobertura y límite">Suite del repositorio con Node 24.22.3: 484 pruebas declaradas, 481 aprobadas, cero fallos bloqueantes, una omitida y dos TODO de variedad cuyo objetivo estricto no se cumple. El auditor de contenido registró cero graves y dos ejemplos repetidos. Sus reglas automáticas no detectan los falsos fallos descritos aquí.</td>
+</tr>
+<tr class="even">
+<td data-label="Evidencia"><strong>Navegador (E)</strong></td>
+<td data-label="Cobertura y límite">Chromium 158 local, 62 pantallas/estados revisados automáticamente, anchos de 360 y 393 px, claro/oscuro y movimiento reducido. Cero hallazgos del recorrido automático. Se verificaron instalación según Chromium, práctica y recarga sin red, IndexedDB y Consulta en raíz y subruta. Pruebas propias en Chromium y en la interfaz real con jsdom: ítems seleccionados por ID para reproducibilidad, respuestas enviadas por los controles normales. Dos pestañas y una copia de prueba en perfiles aislados.</td>
+</tr>
+<tr class="odd">
+<td data-label="Evidencia"><strong>Interpretación</strong></td>
+<td data-label="Cobertura y límite"><strong>Inferencia</strong> indica una consecuencia probable a partir del mecanismo observado. <strong>Hipótesis</strong> identifica una mejora que requiere probarse con Jorge. Son NE la retención real a varias semanas, la intensidad actual de cada dificultad, la comodidad al pulgar en su Pixel y la calidad de su voz alemana instalada. La auditoría lingüística es de modelo, sin revisión humana nativa.</td>
+</tr>
+</tbody>
+</table></div>
+<p class="refs"><strong>Referencias de implementación en la versión auditada</strong><br><a href="https://github.com/jarceojeda/deutschraum-gym-v2/blob/bcfa6541d67f10557f9ff871d98df609cfa2b295/src/ui/dgui-variants.js">Entrada y tipos</a> · <a href="https://github.com/jarceojeda/deutschraum-gym-v2/blob/bcfa6541d67f10557f9ff871d98df609cfa2b295/src/engine/items.js">Normalización y vistas</a> · <a href="https://github.com/jarceojeda/deutschraum-gym-v2/blob/bcfa6541d67f10557f9ff871d98df609cfa2b295/src/engine/evaluator.js">Evaluación</a> · <a href="https://github.com/jarceojeda/deutschraum-gym-v2/blob/bcfa6541d67f10557f9ff871d98df609cfa2b295/src/engine/engine.js">SRS y errores</a> · <a href="https://github.com/jarceojeda/deutschraum-gym-v2/blob/bcfa6541d67f10557f9ff871d98df609cfa2b295/src/ui/dgui-app.js">Progreso, feedback y copias</a> · <a href="https://github.com/jarceojeda/deutschraum-gym-v2/blob/bcfa6541d67f10557f9ff871d98df609cfa2b295/src/storage/motor.js">Guardado en memoria e IndexedDB</a> · <a href="https://github.com/jarceojeda/deutschraum-gym-v2/blob/bcfa6541d67f10557f9ff871d98df609cfa2b295/content/index.json">Inventario publicado</a> · <a href="https://github.com/jarceojeda/deutschraum-gym-v2/blob/bcfa6541d67f10557f9ff871d98df609cfa2b295/tests/ui-variedad.test.js">Simulación de variedad</a></p>
+<h2 id="scorecard-ponderado">2. Scorecard ponderado</h2>
+<p>La escala mide el diseño observado, de 0 a 5. Cada aporte es peso × nota / 5. Las nueve dimensiones de diseño son evaluables. La efectividad individual sigue pendiente de medición. <strong>Los P0 se corrigen antes de interpretar el total como señal de preparación de una versión.</strong></p>
+<table style="width:100%;">
+
+<thead>
+<tr class="header">
+<th>Dimensión</th>
+<th style="text-align: right;">Peso</th>
+<th style="text-align: right;">Nota</th>
+<th style="text-align: right;">Aporte</th>
+<th>Evidencia y confianza</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A · Alineación</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">8</td>
+<td>Práctica breve, errores, mezcla y consulta optativa. El acceso B1 y las recompensas por volumen compiten con la prioridad personal. Alta.</td>
+</tr>
+<tr class="even">
+<td>B · Dificultades personales</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">9</td>
+<td>Siete módulos y contrastes relevantes. D13 y D15 tienen poca práctica dirigida. D18–D22 necesitan cambios de motor y presentación. Alta para cobertura, media para la prioridad personal.</td>
+</tr>
+<tr class="odd">
+<td>C · Automatización</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">12</td>
+<td>Hay bloques, terminaciones y ordenación. Existen pistas que resuelven el ejercicio y consignas irrealizables en Escribir. Alta.</td>
+</tr>
+<tr class="even">
+<td>D · Retención y dominio</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6</td>
+<td>SRS y rescate diferido reales. Se reprodujo un «dominado» inmediato con la solución visible. Alta.</td>
+</tr>
+<tr class="odd">
+<td>E · Feedback y errores</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">9</td>
+<td>Primer intento, respuesta propia, solución y reintento. Los diagnósticos por distractor del banco se pierden y hay falsos fallos. Alta.</td>
+</tr>
+<tr class="even">
+<td>F · Calidad lingüística</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td>Pares y explicaciones aprovechables junto con una regla falsa sobre el tiempo, variantes válidas rechazadas y marcas de género incorrectas. Media para el conjunto, alta para los casos citados.</td>
+</tr>
+<tr class="odd">
+<td>G · UX y carga</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5,6</td>
+<td>Controles grandes, modos de entrada, fichas reversibles y práctica offline. Hay redundancia visual y diferencias entre exigir una forma y exigir muchas pulsaciones. Media-alta.</td>
+</tr>
+<tr class="even">
+<td>H · Delight y motivación</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2,4</td>
+<td>El rescate identifica algo que antes costaba. El resumen atribuye conocimientos previos sin evidencia. Media, experiencia subjetiva NE.</td>
+</tr>
+<tr class="odd">
+<td>I · Diseño del sistema y continuidad</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1,6</td>
+<td>Motor compartido, datos por tema y PWA operativa. Se reprodujeron sobrescritura entre pestañas e importación parcialmente aplicada. Alta.</td>
+</tr>
+<tr class="even">
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>100</strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"><strong>57,6</strong></td>
+<td>Evaluación del producto en el commit indicado.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="matriz-de-dificultades-d01d22">3. Matriz de dificultades D01–D22</h2>
+<p>La cobertura expresa <strong>qué práctica efectiva ofrece hoy el producto</strong>. «Bien cubierta» admite límites de transferencia. Ninguna dificultad recibe la categoría de dominio integrado verificado con Jorge. Los códigos de la última columna remiten al backlog.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th>ID y resultado esperado</th>
+<th>Cobertura</th>
+<th>Qué exige hoy y hasta dónde progresa</th>
+<th>Cambio concreto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="ID y resultado esperado">D01 · Aplicar Akkusativ/Dativ</td>
+<td data-label="Cobertura">Bien cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa"><em>Ich sehe ___ Mann</em>, 60 piezas de verbos con objeto y pares espaciales conectan función y flexión. Elegir una pieza completa oculta qué decisión resolviste.</td>
+<td data-label="Cambio concreto">Contrastar <em>helfen/besuchen</em> con el mismo referente, separar forma y caso cuando el distractor lo permite. B05–06.</td>
+</tr>
+<tr class="even">
+<td data-label="ID y resultado esperado">D02 · Elegir preposición y caso</td>
+<td data-label="Cobertura">Bien cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa">214 piezas, régimen verbal y 28 ítems verbo–prep.–artículo. Se integran decisiones, aunque a veces el español o la pista impone la preposición.</td>
+<td data-label="Cambio concreto">Mantener el sentido indispensable, retirar la pista que contiene la clave y variar el contexto. B02, B05–06.</td>
+</tr>
+<tr class="odd">
+<td data-label="ID y resultado esperado">D03 · Distinguir ubicación/destino</td>
+<td data-label="Cobertura">Parcialmente cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa">33 pares y 37 ítems de cada lado. <em>Wir laufen im Park</em> entrena movimiento dentro de un lugar. En los pares las etiquetas ya dan el análisis y Escribir no admite las dos respuestas.</td>
+<td data-label="Cambio concreto">Reparar el par y variar el orden de enunciados. Luego decidir sin etiquetas, con contexto suficiente. B01, B06.</td>
+</tr>
+<tr class="even">
+<td data-label="ID y resultado esperado">D04 · Producir am/ans/im/ins/zum/zur</td>
+<td data-label="Cobertura">Parcialmente cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa">32 ítems específicos, además de piezas. Convertir <em>zu + der</em> en <em>zur</em> entrena composición. Leer <em>zur = zu der</em> antes del toque apenas exige recuperación.</td>
+<td data-label="Cambio concreto">Pasar de expansión a destino nuevo con distractores de caso y de preposición. B05–06.</td>
+</tr>
+<tr class="odd">
+<td data-label="ID y resultado esperado">D05 · Seleccionar artículo por género, número y caso</td>
+<td data-label="Cobertura">Bien cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa">Artículos definidos e indefinidos y 92 ítems nuevos de artículo declinado. Las insignias por forma pueden enseñar que <em>der</em> siempre señala masculino.</td>
+<td data-label="Cambio concreto">Color contextual después de responder. Alternar <em>der Mann</em> con <em>mit der Frau</em>. B02, B05.</td>
+</tr>
+<tr class="even">
+<td data-label="ID y resultado esperado">D06 · Recuperar género y plural</td>
+<td data-label="Cobertura">Bien cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa">668 ítems de género y 407 de plural. Sufijos, excepciones y reconstrucción son aprovechables. <em>die Bank</em> necesita un referente para determinar el plural.</td>
+<td data-label="Cambio concreto">Aceptar variantes o precisar sentido. Recoger artículo + plural en otro contexto. B02, B06.</td>
+</tr>
+<tr class="odd">
+<td data-label="ID y resultado esperado">D07 · Declinar terminaciones</td>
+<td data-label="Cobertura">Parcialmente cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa">Tablas graduadas, declinación fuerte/mixta/débil y Dativ plural. 72 claves del banco nuevo guardan el guion de notación; escribir <em>er</em> en <em>kalt___ Milch</em> produce un fallo.</td>
+<td data-label="Cambio concreto">Separar representación y valor. Verificar una frase nueva sin tabla. B01, B05–06.</td>
+</tr>
+<tr class="even">
+<td data-label="ID y resultado esperado">D08 · Recuperar la conjugación</td>
+<td data-label="Cobertura">Bien cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa">Formas, emparejados, raíces y bloques. Hay 822 tarjetas de conjugación de pasado/presente en seis enunciados básicos, aclarados por pistas. En emparejados puntúa sólo una fila.</td>
+<td data-label="Cambio concreto">Mantener práctica focal y añadir contexto a la comprobación. Mostrar qué fila se evalúa o reducir filas. B05–07.</td>
+</tr>
+<tr class="odd">
+<td data-label="ID y resultado esperado">D09 · Interiorizar el orden</td>
+<td data-label="Cobertura">Parcialmente cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa">Clasificar, mover y ordenar exigen detectar V2 o construir. 781 de 782 ítems de orden tienen una sola frase aceptada. Cambiar el primer constituyente puede producir alemán correcto rechazado.</td>
+<td data-label="Cambio concreto">Especificar ancla cuando importe y aceptar variantes curadas. B01–02.</td>
+</tr>
+<tr class="even">
+<td data-label="ID y resultado esperado">D10 · Colocar verbo y prefijo</td>
+<td data-label="Cobertura">Bien cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa"><em>Ich rufe meine Mutter jeden Sonntag an</em>, conjugación y reordenamiento entrenan separación. Las fichas ya traen el prefijo y una capitalización inicial.</td>
+<td data-label="Cambio concreto">Introducir cambio de sujeto y de primer bloque con otro separable. B06.</td>
+</tr>
+<tr class="odd">
+<td data-label="ID y resultado esperado">D11 · Integrar modal e infinitivo</td>
+<td data-label="Cobertura">Bien cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa">Diez ejercicios de orden etiquetados <em>modal</em>, más conjugación y moldes como <em>weil ich nicht laufen will</em>. El inventario de fichas ayuda a reconstruir.</td>
+<td data-label="Cambio concreto">Pasar de hueco a reformulación con otro sujeto y verbo conocido. B06.</td>
+</tr>
+<tr class="even">
+<td data-label="ID y resultado esperado">D12 · Distinguir conectores y sintaxis</td>
+<td data-label="Cobertura">Bien cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa">341 ítems de Konnektoren. <em>gx-konn-adverb-konnektor-005</em> contrasta <em>dann/denn</em> y los moldes reúnen significado y posición. A veces el título adelanta la regla.</td>
+<td data-label="Cambio concreto">Alternar secuencia/causa con contexto alemán breve y construcción del segundo miembro. B05–06.</td>
+</tr>
+<tr class="odd">
+<td data-label="ID y resultado esperado">D13 · Elegir nicht/kein</td>
+<td data-label="Cobertura">Superficialmente cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa">Lección, distractores, ejemplos y <em>sb-t05</em> transforman <em>Ich habe ein Auto</em>; el enunciado ya dice «con kein». Formas con <em>kein</em> en declinación ejercitan otra decisión.</td>
+<td data-label="Cambio concreto">Pocas parejas controladas con alcance explícito, plural y verbo. Reutilizar Satzbau. B08.</td>
+</tr>
+<tr class="even">
+<td data-label="ID y resultado esperado">D14 · Formular preguntas</td>
+<td data-label="Cobertura">Parcialmente cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa">19 W-Frage, 17 sí/no, ocho indirectas y transformaciones. Predomina ordenar palabras disponibles.</td>
+<td data-label="Cambio concreto">Presentar qué dato falta y construir la pregunta con bloques, luego cambiar el dato. B01, B06.</td>
+</tr>
+<tr class="odd">
+<td data-label="ID y resultado esperado">D15 · Recuperar números, fechas y horas</td>
+<td data-label="Cobertura">Superficialmente cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa"><em>las siete y media → halb acht</em>, léxico de calendario y preposiciones temporales. Reconocer <em>Uhr</em> o una fecha incidental aporta poca práctica sobre inversión numérica u ordinales.</td>
+<td data-label="Cambio concreto">Microserie de hora, número y fecha con valores nuevos. Validar primero cuál cuesta hoy. B08.</td>
+</tr>
+<tr class="even">
+<td data-label="ID y resultado esperado">D16 · Recuperar vocabulario en contextos nuevos</td>
+<td data-label="Cobertura">Parcialmente cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa">En Wortschatz hay 1.066 registros de producción y 222 de contexto, además de dos direcciones de traducción. Letras y longitud aportan pistas. <em>der Kaffee/das Café</em> ya se aceptan como alternativas en el ejemplo abierto.</td>
+<td data-label="Cambio concreto">Desambiguar por escena y recuperar el mismo significado en otra frase. B02, B06.</td>
+</tr>
+<tr class="odd">
+<td data-label="ID y resultado esperado">D17 · Retener tras intervalo</td>
+<td data-label="Cobertura">Parcialmente cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa">SRS por unidad y rescate ≥16 h. Se repite el mismo ID y la vista de progreso acepta dos aciertos seguidos.</td>
+<td data-label="Cambio concreto">Reservar «retenido» para una verificación diferida, sin ayuda. B05.</td>
+</tr>
+<tr class="even">
+<td data-label="ID y resultado esperado">D18 · Integrar decisiones</td>
+<td data-label="Cobertura">Parcialmente cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa">Verbo + prep. + artículo y moldes contienen varias reglas. Elegir una pieza correcta no revela si se pueden producir sus partes. Mezclar módulos cambia de tema entre preguntas.</td>
+<td data-label="Cambio concreto">Unir dos decisiones dentro de una frase y variar referente, manteniendo el nivel. B06.</td>
+</tr>
+<tr class="odd">
+<td data-label="ID y resultado esperado">D19 · Reducir traducción mental</td>
+<td data-label="Cobertura">Parcialmente cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa">Orden y contexto dan entrada alemana. En piezas con traducción obligatoria aparece el español antes de responder, a veces duplicado con la pista. La estrategia mental real es NE.</td>
+<td data-label="Cambio concreto">Retirar glosa en verificación cuando el sentido queda claro en alemán; mantener ayuda voluntaria. B05–06.</td>
+</tr>
+<tr class="even">
+<td data-label="ID y resultado esperado">D20 · Integrar sin saturación</td>
+<td data-label="Cobertura">Bien cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa">Sesiones 10/20/30, salida temprana, regla breve, fichas y avance opcional. Una tabla, una pregunta y muchas fichas pueden competir en la misma pantalla.</td>
+<td data-label="Cambio concreto">Resumir ayudas duplicadas y elegir bloques para una decisión sintáctica. B07.</td>
+</tr>
+<tr class="odd">
+<td data-label="ID y resultado esperado">D21 · Detectar errores recurrentes</td>
+<td data-label="Cobertura">Parcialmente cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa">Cola por ID, mapa por etiqueta, rescate y reintento. Dos errores diferentes de <em>helfen</em> acaban bajo la misma etiqueta del ejercicio.</td>
+<td data-label="Cambio concreto">Registrar la causa observable del distractor, con categoría «sin determinar» para texto libre. B05.</td>
+</tr>
+<tr class="even">
+<td data-label="ID y resultado esperado">D22 · Resolver sin ayudas</td>
+<td data-label="Cobertura">Parcialmente cubierta</td>
+<td data-label="Qué exige hoy y hasta dónde progresa">La escalera llega a letras en algunas familias, con escritura opcional. No se registra si el estudiante consultó la tabla o si la clave ya estaba visible.</td>
+<td data-label="Cambio concreto">Etiquetar ayuda y modalidad por intento. Incluir una verificación breve sin opciones de frase completa. B05–06.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="sistema-de-aprendizaje-y-diseño-instruccional">4. Sistema de aprendizaje y diseño instruccional</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th>Paso</th>
+<th>Lo que funciona</th>
+<th>Brecha que afecta al paso siguiente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Paso">Diagnosticar</td>
+<td data-label="Lo que funciona">Nivel manual/Auto, primeros intentos, precisión por habilidad y mapa de errores.</td>
+<td data-label="Brecha que afecta al paso siguiente">El dato parte del acierto o fallo de un ítem. Una pregunta ambigua o un error de interacción contamina el diagnóstico. Priorizar B01 y B02.</td>
+</tr>
+<tr class="even">
+<td data-label="Paso">Recuperar</td>
+<td data-label="Lo que funciona">Opción, terminación, letras, bloques, ordenación, par y escritura permiten variar el esfuerzo.</td>
+<td data-label="Brecha que afecta al paso siguiente">Elegir <em>dem</em> entre cuatro opciones y construir una respuesta sin apoyo se agregan en los mismos contadores. El modo de entrada forma parte de la interpretación del resultado.</td>
+</tr>
+<tr class="odd">
+<td data-label="Paso">Corregir</td>
+<td data-label="Lo que funciona">Muestra tu respuesta, solución, regla y ejemplos. «Casi» permite corregir ciertas erratas. Un fallo detiene el avance automático.</td>
+<td data-label="Brecha que afecta al paso siguiente">La pantalla usa una explicación por ítem. La causa ya presente en los datos rara vez llega al intento. En <em>Bänke</em> corrige una respuesta que sería válida para el asiento.</td>
+</tr>
+<tr class="even">
+<td data-label="Paso">Consolidar</td>
+<td data-label="Lo que funciona">El error puede reinsertarse unas posiciones después, hasta dos reintentos si queda margen. Sólo el primer intento decide el SRS. Hay bloques iniciales por habilidad, intercalado y vencimientos con tope de 120 días.</td>
+<td data-label="Brecha que afecta al paso siguiente">El reintento exacto comprueba si recuerdas la corrección inmediata. El mismo ID puede rescatarse tras 16 h. Falta comprobar el mismo patrón en otro enunciado.</td>
+</tr>
+<tr class="odd">
+<td data-label="Paso">Verificar</td>
+<td data-label="Lo que funciona">El SRS distingue aprendizaje, repaso y reaprendizaje. El motor calcula días con acierto rápido y exige último intento correcto en esa métrica.</td>
+<td data-label="Brecha que afecta al paso siguiente">«Mi progreso» utiliza estado de repaso con dos repeticiones. «Regla dominada» usa ≥6 intentos/85 %, la escalera ≥20/85 % para ciertas familias, y el motor de latencia ≤4 s en tres fechas. Miden cosas diferentes bajo un vocabulario parecido.</td>
+</tr>
+<tr class="even">
+<td data-label="Paso">Adaptar</td>
+<td data-label="Lo que funciona">Rampa por módulo con ventana, cobertura, umbral y permanencia mínima. El plan pondera novedades, errores y vencimientos. No hace falta otro planificador.</td>
+<td data-label="Brecha que afecta al paso siguiente">El motor puede adaptar el nivel a una mezcla de aciertos con mucha y poca ayuda. El progreso personal se beneficiaría de usar la evidencia autónoma también al verificar una familia.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Qué exige cada interacción.</strong> Las opciones comprueban discriminación y se barajan, por lo que la posición fija en el JSON no identifica la respuesta en la app. Las parejas aprovechan el contraste pero permiten acertar la segunda parte por eliminación. Una terminación precargada aísla la flexión. Los bloques obligan a construir aunque delimitan el inventario. Las letras con tres distractores exigen más operaciones manuales y dan pistas sobre longitud y composición. Las fichas de orden conservan mayúsculas y puntuación, que reducen el espacio de búsqueda. «Clasificar» puede resolverse leyendo dónde está el verbo en una frase completa. «Mover» compara alternativas; sirve como puente a la construcción. En el paradigma se rellenan varias filas, pero sólo la marcada se transmite al motor. La escritura libre ofrece la evidencia más independiente únicamente cuando la consigna aporta suficiente contexto y el evaluador admite variantes.</p>
+<p><strong>Variedad y progreso.</strong> En dos simulaciones del propio proyecto, 60 sesiones de diez con aproximadamente 80 % de aciertos produjeron 124 y 173 IDs distintos entre 600 primeros intentos. El objetivo estricto de variedad está marcado TODO; los bloques de cobertura sí pasan. Repetir es parte del SRS. Para ver si esa repetición ayuda, medir por separado reintento exacto, repaso vencido y transferencia con una frase nueva. El volumen de IDs distintos por sí solo tampoco indica aprendizaje.</p>
+<p><strong>Tres recorridos completos.</strong></p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th>Patrón</th>
+<th>Regla y decisión aislada</th>
+<th>Contraste</th>
+<th>Recuperación y transferencia</th>
+<th>Verificación diferida</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Patrón">Wo?/Wohin?</td>
+<td data-label="Regla y decisión aislada">Ya existe Consulta y <em>mol-in-wo-park</em> fija <em>in</em> para ejercitar el artículo.</td>
+<td data-label="Contraste"><em>gx-pair-014</em> contrapone correr dentro del parque y entrar en él. La etiqueta anuncia la función.</td>
+<td data-label="Recuperación y transferencia">Falta una transición programada a un destino nuevo, sin etiqueta ni pieza completa visible. Propuesta E1.</td>
+<td data-label="Verificación diferida">Comparar en otro día un destino con <em>in</em> y uno con <em>zu</em>, cambiando sustantivo.</td>
+</tr>
+<tr class="even">
+<td data-label="Patrón">Conectores y V2</td>
+<td data-label="Regla y decisión aislada">Reglas cortas y <em>clasificar</em> trabajan la posición del verbo.</td>
+<td data-label="Contraste"><em>weil</em>, <em>denn</em>, <em>deshalb</em> y <em>dann</em> aparecen en moldes o selección.</td>
+<td data-label="Recuperación y transferencia">Pasar de escoger una oración a construir el segundo miembro con significado determinado. Aceptar órdenes compatibles. E2.</td>
+<td data-label="Verificación diferida">Usar otro sujeto y otra relación causal/secuencial en la siguiente sesión vencida.</td>
+</tr>
+<tr class="odd">
+<td data-label="Patrón">Régimen y objeto</td>
+<td data-label="Regla y decisión aislada"><em>helfen</em> → Dativ, <em>besuchen</em> → Akkusativ; la frase traducida guía el verbo.</td>
+<td data-label="Contraste">Conservar el referente y cambiar sólo el verbo identifica qué fuerza el caso.</td>
+<td data-label="Recuperación y transferencia">Reordenar la oración y cambiar género o número una vez estable el contraste. E3.</td>
+<td data-label="Verificación diferida">Evaluar régimen con un sustantivo nuevo antes de declarar «error superado».</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ejercicios-de-referencia-para-implementar-y-validar">Ejercicios de referencia para implementar y validar</h3>
+<p>Los ejemplos son propuestas originales. En cada uno, decidir por primera vez y verificar después son dos observaciones independientes.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th>Ejercicio y consigna</th>
+<th>Solución, variantes y distractores</th>
+<th>Pista y feedback</th>
+<th>Consolidación y evidencia</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Ejercicio y consigna"><strong>E1 · Ubicación y destino.</strong> <em>Der Hund ist schon drinnen. Er läuft ___ Park im Kreis.</em> Después: <em>Der Hund ist noch draußen. Jetzt läuft er durch das Tor ___ Park.</em></td>
+<td data-label="Solución, variantes y distractores"><em>im</em> / <em>in den</em>. Para el primer hueco admitir <em>in dem</em> en escritura si se pide la construcción, y pedir expresamente «forma contraída» si se evalúa <em>im</em>. Alternativas visibles sólo en aprendizaje: <em>im, in den</em>.</td>
+<td data-label="Pista y feedback">Pista: «¿Cruza el límite o ya está dentro?». Si marca <em>in den</em> en la primera: «Ya está dentro y da vueltas. Por eso <em>im Park</em>. El verbo <em>laufen</em> sirve en ambas escenas».</td>
+<td data-label="Consolidación y evidencia">Después: <em>Das Kind läuft im Garten herum</em> frente a <em>in den Garten hinein</em>. Al día siguiente, cambiar sustantivo, orden de escenas y retirar Wo?/Wohin?.</td>
+</tr>
+<tr class="even">
+<td data-label="Ejercicio y consigna"><strong>E2 · dann/denn y posición.</strong> <em>Zuerst kaufe ich die Fahrkarte. ___ steige ich ein.</em> Después: <em>Ich nehme den Bus, ___ mein Fahrrad ist kaputt.</em></td>
+<td data-label="Solución, variantes y distractores"><em>Dann/danach</em> en respuesta abierta de secuencia; si el par pedido es <em>dann/denn</em>, <em>dann</em>. Causa en la segunda: <em>denn</em>. Distractores según fase: <em>dann, denn, weil</em>; <em>weil</em> requeriría cambiar el orden.</td>
+<td data-label="Pista y feedback">«¿Qué pasa después o por qué ocurre?». Si elige <em>denn</em> en la primera: «Aquí viene el siguiente paso. <em>Dann steige ich ein</em>. Con <em>denn</em> darías una razón».</td>
+<td data-label="Consolidación y evidencia">En un contexto nuevo construir <em>Deshalb nehme ich den Bus</em> con bloques. Aceptar variantes acordes con el ancla; puntuar relación y orden por separado.</td>
+</tr>
+<tr class="odd">
+<td data-label="Ejercicio y consigna"><strong>E3 · Régimen verbal e integración.</strong> <em>Heute helfe ich ___ Bruder. Morgen besuche ich ___ Bruder.</em> Se pide el posesivo «mi».</td>
+<td data-label="Solución, variantes y distractores"><em>meinem</em> / <em>meinen</em>. Distractores <em>mein, meinem, meinen</em>. Las consignas fijan posesivo y referente para que el artículo definido no sea otra solución.</td>
+<td data-label="Pista y feedback">«¿Qué caso pide cada verbo?». Tras <em>meinen</em> con <em>helfen</em>: «<em>helfen</em> pide Dativ. Para <em>mein Bruder</em>: <em>meinem Bruder</em>. <em>besuchen</em> sí lleva <em>meinen Bruder</em>».</td>
+<td data-label="Consolidación y evidencia"><em>Heute helfe ich meiner Schwester</em> / <em>Morgen besuche ich meine Schwester</em>. Luego una sola frase sin el par al lado. Criterio: resolver ambos regímenes con otro sustantivo tras el intervalo.</td>
+</tr>
+<tr class="even">
+<td data-label="Ejercicio y consigna"><strong>E4 · Negación con alcance claro.</strong> <em>Hast du ein Auto? – Nein, ich habe ___ Auto.</em> Después: *Arbeitest du heute? – Nein, heute arbeite ich ___.*</td>
+<td data-label="Solución, variantes y distractores"><em>kein</em> / <em>nicht</em>. En la primera se niega tener auto alguno. Distractores <em>kein, keinen, nicht</em>. En la segunda se niega trabajar ese día.</td>
+<td data-label="Pista y feedback">«¿Qué estás negando?». Ante <em>keinen Auto</em>: «Elegiste bien <em>kein</em>. <em>Auto</em> es neutro y aquí queda <em>kein Auto</em>». Ante <em>nicht</em>: «Para negar <em>ein Auto</em>, usa <em>kein Auto</em>».</td>
+<td data-label="Consolidación y evidencia">Cambiar a <em>einen Termin → keinen Termin</em> y a un verbo distinto. Registrar separadamente elección del negador y flexión.</td>
+</tr>
+<tr class="odd">
+<td data-label="Ejercicio y consigna"><strong>E5 · Hora, número y fecha.</strong> Mostrar 07:30 y pedir la forma con <em>halb</em>. Siguiente: mostrar 27 y pedir su forma en alemán. Otro día: <em>Der Termin ist am ___ Mai (3).</em></td>
+<td data-label="Solución, variantes y distractores"><em>halb acht</em>, <em>siebenundzwanzig</em>, <em>dritten</em>. Para hora abierta aceptar <em>sieben Uhr dreißig</em>; para el ejercicio con <em>halb</em>, ofrecerlo como otra forma válida fuera del objetivo. Distractores <em>halb sieben</em>, <em>zweiundsiebzig</em>, <em>dritte</em>.</td>
+<td data-label="Pista y feedback">«¿Qué hora viene después?» / «¿Qué unidad oyes primero?» / «Después de <em>am</em>, ¿qué forma lleva el ordinal?». Responder sólo al error cometido.</td>
+<td data-label="Consolidación y evidencia">Repetir con 08:30, 72 y el día 4. Medir por subhabilidad con valores inéditos, sin apelar a rapidez.</td>
+</tr>
+<tr class="even">
+<td data-label="Ejercicio y consigna"><strong>E6 · Vocabulario y plural por sentido.</strong> <em>Im Park stehen zwei ___ zum Sitzen.</em> Después: *In Köln gibt es mehrere ___, bei denen man ein Konto eröffnen kann.* Se pide el plural de <em>Bank</em>.</td>
+<td data-label="Solución, variantes y distractores"><em>Bänke</em> / <em>Banken</em>. Si la tarjeta sólo dice <em>die Bank</em>, ambas son válidas. Distractores entre ambos sentidos únicamente cuando el contexto los distingue.</td>
+<td data-label="Pista y feedback">«Piensa para qué sirve cada una». Si elige <em>Banken</em> en el parque: «Para sentarse: <em>eine Bank, zwei Bänke</em>. Las instituciones financieras son <em>Banken</em>».</td>
+<td data-label="Consolidación y evidencia">Cambiar a <em>Am Spielplatz stehen drei …</em>. Criterio: recuperar ambos plurales sin opciones en otra sesión; en el tren, banco corto de bloques o terminaciones.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="auditoría-lingüística">5. Auditoría lingüística</h2>
+<p><strong>Correcciones prioritarias.</strong> Los identificadores son buscables en el repositorio. Cuando el archivo es generado, hay que corregir también el origen y regenerar.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th>Evidencia original</th>
+<th>Qué falla</th>
+<th>Corrección verificable</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Evidencia original"><strong>I · P0.</strong> <em>lec-piezas</em>, «con tiempo, siempre Dativ». El propio <em>gx-prep-zeit-022</em> indica «über + Akk».</td>
+<td data-label="Qué falla">Extiende una regla espacial a todos los usos temporales. Eso enseña una generalización falsa precisamente en D01–D03.</td>
+<td data-label="Corrección verificable">«En usos espaciales, contrasta ubicación y destino. Para tiempo aprende la construcción: <em>am Montag</em>, <em>im Sommer</em>, <em>über das Wochenende</em>.» <a href="https://deutschegrammatik20.de/praepositionen/die-bedeutung-der-prapositionen-ubersicht/die-bedeutung-der-prapositionen-uber/">Uso temporal de über</a></td>
+</tr>
+<tr class="even">
+<td data-label="Evidencia original"><strong>E · P0.</strong> <em>sb2-001</em>, «Ordena la frase», traduce «Hoy me quedo en casa porque estoy enfermo». <em>Heute bleibe ich zu Hause, weil ich krank bin</em> se guardó como error.</td>
+<td data-label="Qué falla">El <em>Vorfeld</em> admite <em>Heute</em> y la principal conserva V2. La pista sólo especifica la subordinada. La respuesta prueba la regla objetivo.</td>
+<td data-label="Corrección verificable">Añadir la alternativa a este ítem y auditar los de consigna abierta. Si se exige <em>Ich</em>, debe figurar en la consigna. <a href="https://grammis.ids-mannheim.de/terminologie/289">IDS · Posición inicial</a></td>
+</tr>
+<tr class="odd">
+<td data-label="Evidencia original"><strong>E · P1.</strong> <em>gx-art-pl-noun-die-bank-banco</em> pregunta por <em>die Bank</em>. Sólo acepta <em>Banken</em>. <em>Bänke</em> entró a errores.</td>
+<td data-label="Qué falla">El sentido financiero y el de asiento comparten singular. Incluso la glosa «banco» sería ambigua.</td>
+<td data-label="Corrección verificable">Diferenciar el asiento y la institución como en E6 o aceptar ambos. En plural escrito, admitir el artículo si lo permite la consigna. <a href="https://www.duden.de/deklination/substantive/Bank_Sitzgelegenheit">Duden · Bank como asiento</a></td>
+</tr>
+<tr class="even">
+<td data-label="Evidencia original"><strong>E · P1.</strong> <em>pas-pieza-fahren</em>, <em>Gestern fuhr ich nach Leipzig</em> recibió «No era esa». La pista dice «al hablar».</td>
+<td data-label="Qué falla">La oración es correcta. «Al hablar» expresa una tendencia y no obliga a conjugar en Perfekt.</td>
+<td data-label="Corrección verificable">Pedir «Cuenta esto en Perfekt». Si llega <em>fuhr</em>, responder «Es Präteritum correcto. En esta ronda practica <em>bin … gefahren</em>». Mantener aparte los errores de auxiliar o participio. <a href="https://grammis.ids-mannheim.de/kontrastive-grammatik/4193">IDS · Präteritum y Perfekt</a></td>
+</tr>
+<tr class="odd">
+<td data-label="Evidencia original"><strong>E · P1.</strong> <em>rp-031</em>, <em>Die Frau, mit der ich gestern gesprochen habe…</em>. La opción correcta <em>der</em> lleva atributo <em>masculino</em> y la insignia masculina.</td>
+<td data-label="Qué falla">En este contexto es un relativo femenino singular en Dativ. Color y forma coherentes entre sí refuerzan una asociación equivocada.</td>
+<td data-label="Corrección verificable">Resolver el rasgo a partir del referente y la función, o usar texto neutro cuando falte esa información. Conservar colores en género léxico inequívoco.</td>
+</tr>
+<tr class="even">
+<td data-label="Evidencia original"><strong>E · P0 funcional.</strong> <em>decl-adj-068</em>, <em>mit kalt___ Milch</em>. La respuesta <em>er</em> fue rechazada y la salida de voz construida fue <em>kalt-er Milch</em>.</td>
+<td data-label="Qué falla">El guion de la etiqueta <em>-er</em> se convirtió en parte de la palabra. Las 72 claves de <em>decl-adjetivo</em> siguen esa convención.</td>
+<td data-label="Corrección verificable">Almacenar o interpretar <em>er</em> como valor, mostrar <em>-er</em> como etiqueta y producir <em>mit kalter Milch</em>. Aceptar ambas notaciones al responder una terminación.</td>
+</tr>
+<tr class="odd">
+<td data-label="Evidencia original"><strong>E · P1.</strong> <em>gx-pair-001</em> genera como texto de voz <em>Das Bild hängt Wand. ↔︎ Ich hänge das Bild Wand.</em>; <em>cl-or-pri-001</em> produce <em>En 2.ª posición</em> para la voz alemana.</td>
+<td data-label="Qué falla">El generador trata una respuesta doble o una etiqueta metalingüística como si fuera el texto alemán que hay que oír. Se comprobó el texto enviado a síntesis; no la voz del Pixel.</td>
+<td data-label="Corrección verificable">Usar las dos frases alemanas resueltas del par. En clasificación, leer la oración modelo. Omitir el botón si no hay texto alemán útil.</td>
+</tr>
+<tr class="even">
+<td data-label="Evidencia original"><strong>I · P1.</strong> <em>tr-001</em>, «El verbo conjugado va siempre en 2.ª posición».</td>
+<td data-label="Qué falla">El ejemplo <em>Heute gehe ich ins Kino</em> es correcto. La formulación aislada entra en conflicto con preguntas sí/no y subordinadas.</td>
+<td data-label="Corrección verificable">«En esta afirmación principal, <em>Heute</em> ocupa la primera posición. El verbo conjugado va después: <em>Heute gehe ich …</em>».</td>
+</tr>
+<tr class="odd">
+<td data-label="Evidencia original"><strong>I · P1.</strong> <em>gx-prep-zeit-022</em>, <em>___ Weihnachten fahren wir nach Hause</em>, con <em>um</em> y <em>über</em> en las opciones.</td>
+<td data-label="Qué falla">Ambas construcciones temporales se interpretan con distinto significado. La pista decide qué lectura se pide, pero también incluye <em>über</em>.</td>
+<td data-label="Corrección verificable">Precisar si se habla de unos días alrededor de Navidad o de pasar allí las fiestas; conservar esa información semántica y retirar la preposición de la pista evaluativa.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Naturalidad, traducción y presentación.</strong> Estas observaciones tienen menor prioridad que corregir una calificación injusta.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th>Ubicación</th>
+<th>Original o comportamiento</th>
+<th>Mejora</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Ubicación"><em>gx-konn-konnektor-wahl-006</em></td>
+<td data-label="Original o comportamiento">«Cogemos un taxi, el autobús no viene». La glosa cambia el orden informativo y diluye <em>deshalb</em>.</td>
+<td data-label="Mejora">«El bus no viene. Por eso tomamos un taxi». Mantiene causa y consecuencia en el mismo orden y suena natural en Chile.</td>
+</tr>
+<tr class="even">
+<td data-label="Ubicación"><em>rp-075</em></td>
+<td data-label="Original o comportamiento"><em>Das Auto, das dort liegt, ist schön.</em> Gramatical, pero sugiere un auto tendido o volcado sin aportar contexto.</td>
+<td data-label="Mejora">Para un vehículo estacionado, <em>Das Auto, das dort steht, ist schön.</em> Usar <em>liegt</em> con un libro u objeto apropiado.</td>
+</tr>
+<tr class="odd">
+<td data-label="Ubicación"><em>gx-adj-mixed-044</em></td>
+<td data-label="Original o comportamiento">Pista en español con «nominative neuter».</td>
+<td data-label="Mejora">Elegir «nominativo neutro» o «Nominativ · neutro» sistemáticamente. Conservar <em>Akkusativ</em> y <em>Dativ</em> cuando coincidan con tus clases.</td>
+</tr>
+<tr class="even">
+<td data-label="Ubicación"><em>ge-t-ung-wohnung</em></td>
+<td data-label="Original o comportamiento">Se observaron dos huecos seguidos y dos menciones de «departamento».</td>
+<td data-label="Mejora">Renderizar un solo hueco y una sola glosa. Mantener el sufijo <em>-ung</em> como explicación tras responder.</td>
+</tr>
+<tr class="odd">
+<td data-label="Ubicación"><em>wz-md021-19-produccion</em>, banco opcional</td>
+<td data-label="Original o comportamiento"><em>die Wahrheit, -en → wahr</em>. El cambio sustantivo/adjetivo no se indica.</td>
+<td data-label="Mejora">Dar la consigna «Forma el adjetivo relacionado con <em>die Wahrheit</em>» o retirar la tarjeta de producción hasta precisar su propósito.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Qué preservar.</strong> En el ejemplo abierto «café», escribir <em>das Café</em> ya se acepta aunque la respuesta canónica sea <em>der Kaffee</em>. El feedback del acierto, sin embargo, mostró sólo la forma canónica. Conviene enseñar la variante que el alumno realmente recuperó. La revisión de cadenas activas no halló registros en normalización Unicode distinta de NFC. Esto cubre codificación; no certifica ortografía. La muestra contiene flexiones correctas, como <em>höher</em>, <em>Mütter</em> y <em>sprich</em>. Las cartas de selección barajan posiciones. No hay base para atribuir un atajo global a la posición o longitud de la respuesta.</p>
+<h2 id="ux-satisfacción-y-continuidad-del-servicio">6. UX, satisfacción y continuidad del servicio</h2>
+<p><strong>En el tren.</strong> La acción principal del inicio apareció a 478 px del borde superior en 393 × 852 y medía 329 × 58 px. En la pregunta de contracciones, las respuestas y «No sé» se agrupan abajo. Las formas y etiquetas hacen que el color no sea la única señal. Es un buen punto de partida para una mano. En claro y oscuro, los recorridos automáticos de esta ejecución pasaron sus comprobaciones. La fatiga tras varios emparejados o una serie de letras largas requiere observarte en el Pixel.</p>
+<p><strong>Control.</strong> Las fichas colocadas pueden devolverse antes de comprobar. Una selección simple se envía al primer toque. Para el tren, mantendría ambos comportamientos y mediría los toques accidentales antes de añadir confirmación a cada pregunta. «Seguir» abre otra serie de la misma modalidad. El avance por respuesta se conserva al recargar, pero la interfaz no restaura el punto exacto de la serie en curso. Una etiqueta como «Otra serie de Präpositionen» aclararía esa diferencia a bajo coste.</p>
+<p><strong>Carga y ayudas.</strong> Una regla, una tabla o una traducción pueden ahorrar esfuerzo irrelevante. En <em>prep-031</em>, en cambio, el dato que la pantalla pide ya está escrito debajo. Distinguir tres funciones ayuda a decidir qué retirar: el contexto que da sentido a la pregunta debe quedar visible; la ayuda que orienta se puede solicitar; la solución completa debe quedar para el feedback o para una demostración que no puntúe como autónoma. La tabla de declinación puede seguir abriéndose cuando haga falta.</p>
+<p><strong>Audio.</strong> La voz tras responder puede reforzar la forma correcta. La repetición oral final es opcional, viene apagada y muestra texto. Eso funciona como lectura o imitación. Si se prueba recuperación auditiva, mostrar un control «Ver texto» después de oír la frase, y preservar el uso silencioso. Antes hay que corregir lo que se envía a la voz en pares, clasificación y terminaciones. No se justifica abrir un módulo de Hören.</p>
+<p><strong>El momento gratificante más valioso ya existe.</strong> El rescate identifica una dificultad que volvió otro día. Su valor aumentaría con una frase concreta: «La vez anterior elegiste <em>meinen</em>. Hoy recuperaste <em>meinem</em> con otro sustantivo y sin pista». Mostrarla sólo si existen ambos registros. La racha con perdón y los logros pueden quedar en segundo plano. El avance automático de 1,4 s merece pausarse cuando un paradigma contiene filas equivocadas aunque la fila evaluada sea correcta.</p>
+<p><strong>Continuidad real.</strong> El sitio construido tiene 83 entradas en la lista de precarga, incluido el acceso de raíz. Se probó arranque y uso sin conexión. El guardado habitual sobrevivió a la recarga. Encontré dos excepciones reproducibles con datos de prueba:</p>
+<ul>
+<li>Abrí dos pestañas antes de empezar. En la primera fallé <em>prep-031</em>, en la segunda <em>prep-032</em>. Después de recargar se conservaba sólo <em>prep-032</em>. Cada pestaña guardaba su instantánea completa desde memoria. Esto afecta a un uso concreto que también puede darse al abrir la PWA y una pestaña.</li>
+<li>Importé por Ajustes una copia con checksum incorrecto y una palabra de prueba nueva. Apareció «no se cambió nada» pero entraron sus tres ítems y siguieron presentes tras recargar. No se observó pérdida del progreso anterior en esta prueba. La restauración del material personal precede a la validación final del motor.</li>
+</ul>
+<p><strong>Mantenimiento.</strong> El motor compartido, los JSON por tema, los generadores y las pruebas favorecen correcciones localizadas. El arranque lee todos los bancos incluidos los opcionales antes de montar. Una mejora de carga exige medir primero un arranque frío real en el Pixel. El coste inmediato está en reconciliar reglas, variantes, diagnósticos y documentación que describen comportamientos distintos. Cambiar sólo el JSON generado dejaría la corrección expuesta a la siguiente regeneración.</p>
+<h2 id="decisiones-de-alcance">7. Decisiones de alcance</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th>Decisión</th>
+<th>Aplicación a Gym</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Decisión"><strong>Keep · Conservar</strong></td>
+<td data-label="Aplicación a Gym">Motor SRS, Viaje combinado, elección por módulo, práctica por toques, pares mínimos, contenido personal, respuesta «No sé», modo offline, modo claro/oscuro y escritura opcional.</td>
+</tr>
+<tr class="even">
+<td data-label="Decisión"><strong>Improve · Mejorar</strong></td>
+<td data-label="Aplicación a Gym">Consignas, entradas y variantes aceptadas; evidencias de autonomía; validez del rescate; inferencia de caso; integridad de copias e instancias simultáneas.</td>
+</tr>
+<tr class="odd">
+<td data-label="Decisión"><strong>Simplify · Simplificar</strong></td>
+<td data-label="Aplicación a Gym">Un hueco y una glosa por decisión. Nombre explícito para repetir una modalidad. Feedback breve con un contraste, detalles bajo demanda.</td>
+</tr>
+<tr class="even">
+<td data-label="Decisión"><strong>Merge · Fusionar</strong></td>
+<td data-label="Aplicación a Gym">Una interpretación compartida de «practicado», «recuperado» y «verificado» para resumen y progreso. Las métricas internas de rampa, ayuda y fluidez pueden seguir separadas.</td>
+</tr>
+<tr class="odd">
+<td data-label="Decisión"><strong>Remove · Eliminar</strong></td>
+<td data-label="Aplicación a Gym">La frase «ayer no sabías», el género inferido sólo del texto <em>der/die/das</em> en contextos ambiguos y la solución literal antes de un intento que se pretenda verificar.</td>
+</tr>
+<tr class="even">
+<td data-label="Decisión"><strong>Experiment · Probar</strong></td>
+<td data-label="Aplicación a Gym">Una frase de transferencia por familia prioritaria y una pequeña muestra de negación u hora. Sólo después de medir la línea base.</td>
+</tr>
+<tr class="odd">
+<td data-label="Decisión"><strong>Out of scope · Descartar</strong></td>
+<td data-label="Aplicación a Gym">Curso adicional, manual extenso, conversación general, exámenes TELC, entrenador de pronunciación, evaluación por velocidad y nuevos premios por volumen. Las 38 tarjetas de pronunciación ya existentes pueden quedar voluntarias o fuera de la mezcla prioritaria si desplazan práctica más relevante.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="backlog-accionable">8. Backlog accionable</h2>
+<p>El esfuerzo es relativo a esta base de código. «Riesgo» indica riesgo de regresión al implementar. Las pruebas técnicas establecen que el cambio funciona; el último campo de cada ficha indica cómo evaluar su efecto en el aprendizaje o en la continuidad.</p>
+<h3 id="b01-contrato-entre-consigna-entrada-y-evaluador">B01 · Contrato entre consigna, entrada y evaluador</h3>
+<p><strong>P0 · D03, D07, D09, D14, D22 · Impacto alto · Confianza alta · Esfuerzo medio · Riesgo medio · Independiente.</strong></p>
+<ul>
+<li><strong>Evidencia.</strong> <em>gx-pair-001</em> en Escribir envía una cadena a un evaluador que espera dos campos. Afecta a los 33 pares. De las 782 ordenaciones, 379 tienen exactamente «Ordena la frase», sin glosa ni pista; en Escribir desaparecen las fichas. <em>sb-289</em> reprodujo el estado. <em>decl-adj-068</em> exige el guion de una terminación.</li>
+<li><strong>Cambio.</strong> Seleccionar el componente por tipo y modalidad. En pares, dos entradas rotuladas o el control táctil existente. Para ordenar, mostrar bloques desordenados aun con campo de texto. Separar valor de etiqueta en las terminaciones. Alternativa mínima: conservar el control táctil en los tipos sin escritura válida.</li>
+<li><strong>Aceptación.</strong> En cada modo, ambas mitades correctas pasan, la mitad incorrecta se identifica y un acierto no entra a errores. La pregunta de orden tiene materia que ordenar. <em>er</em> y <em>-er</em> completan <em>kalter</em>; una flexión verdaderamente incorrecta falla.</li>
+<li><strong>Validación.</strong> Repetir las mismas tareas en tren y casa. Los desacuerdos atribuibles al control deben desaparecer. Evaluar después la precisión de caso y posición en ítems inéditos.</li>
+</ul>
+<h3 id="b02-claves-variantes-y-ejemplos-que-enseñan-alemán-correcto">B02 · Claves, variantes y ejemplos que enseñan alemán correcto</h3>
+<p><strong>P0 para regla falsa y calificaciones injustas reproducidas; P1 para el resto de la familia · D01–D07, D09, D12, D16, D18 · Impacto alto · Confianza alta en los ejemplos · Esfuerzo medio · Riesgo medio · En paralelo con B01.</strong></p>
+<ul>
+<li><strong>Evidencia.</strong> <em>lec-piezas</em>, <em>sb2-001</em>, <em>Bank</em>, <em>rp-031</em>, <em>pas-pieza-fahren</em>, <em>tr-001</em> y las salidas de voz de la sección 5. Una ilustración descontextualizada puede convertirse en una regla general o en un error de repaso.</li>
+<li><strong>Cambio.</strong> Corregir el origen de cada dato. Declarar una ancla cuando haya una única forma objetivo. Permitir alternativas justificadas cuando la consigna quede abierta. Crear la frase alemana resuelta una vez para feedback y audio. Distinguir género léxico, función y caso. Alternativa mínima: retirar provisionalmente de evaluación sólo los ítems defectuosos, manteniendo sus IDs históricos.</li>
+<li><strong>Aceptación.</strong> Cada ejemplo de la sección 5 tiene una pareja de regresión positiva/negativa. <em>Heute bleibe ich …</em> pasa; <em>Heute ich bleibe …</em> falla. <em>Bänke</em> pasa en el parque; la lectura financiera queda explícita. <em>mit der Frau</em> no recibe marca masculina. Regenerar bancos reproduce los archivos corregidos.</li>
+<li><strong>Validación.</strong> Revisar con una persona DaF una muestra nueva, estratificada por generador. Contar respuestas válidas penalizadas y respuestas incorrectas aceptadas. El objetivo inicial es cero en la lista de regresiones, sin extrapolarlo al banco completo.</li>
+</ul>
+<h3 id="b03-conservar-intentos-entre-dos-instancias">B03 · Conservar intentos entre dos instancias</h3>
+<p><strong>P0 · D17, D21 · Impacto alto en integridad · Confianza alta · Esfuerzo medio · Riesgo alto · Independiente.</strong></p>
+<ul>
+<li><strong>Evidencia.</strong> En Chromium dos pestañas con memoria inicial idéntica sobrescribieron un fallo confirmado en IndexedDB. Origen: instantánea de progreso en memoria y escritura completa, <em>storage/motor.js</em> y <em>engine/progress.js</em>.</li>
+<li><strong>Cambio.</strong> Para esta PWA personal basta un único escritor con exclusión efectiva: la segunda instancia informa, deja consultar y permite retomar tras liberar la primera y releer el estado. Si se permite práctica concurrente, aplicar operaciones idempotentes o control de revisión con reconciliación transaccional. Un aviso visual sin exclusión seguiría permitiendo perder progreso.</li>
+<li><strong>Aceptación.</strong> Abrir A y B antes de responder, guardar A, intentar practicar en B, cerrar A y retomar B. Tras recargar, ambos intentos legítimamente admitidos siguen una sola vez. Probar cierre abrupto, pestaña suspendida, offline y recuperación del permiso.</li>
+<li><strong>Validación.</strong> Comparar intentos aceptados con intentos conservados en el recorrido. Es habilitador de cualquier evaluación longitudinal.</li>
+</ul>
+<h3 id="b04-importación-realmente-atómica">B04 · Importación realmente atómica</h3>
+<p><strong>P0 de integridad en restauración · D16, D17, D21 · Impacto alto al cambiar de dispositivo · Confianza alta · Esfuerzo medio · Riesgo alto · Coordinar con B03.</strong></p>
+<ul>
+<li><strong>Evidencia.</strong> <em>dgui-app.js</em>, <code>applyImport</code>, restaura palabras y frases antes de <code>eng.importJSON</code>. Una copia rechazada añadió tres ítems personales persistentes. El checksum actual del motor cubre el estado y deja los anexos fuera.</li>
+<li><strong>Cambio.</strong> Analizar y validar toda la carga en memoria, incluidos los anexos. Establecer qué se reemplaza y qué se fusiona. Escribir progreso y material aceptado en una transacción y actualizar memoria tras confirmación. Admitir copias antiguas sin anexos. Alternativa mínima para el defecto observado: validar el motor antes de aplicar anexos; aún queda comprobar fallos de escritura a mitad de importación.</li>
+<li><strong>Aceptación.</strong> Checksum, versión, anexos inválidos y fallo de escritura dejan iguales estado, palabras, frases y catálogo tras recargar. Una copia válida conserva el progreso propio de los ítems personalizados. Repetir la importación no duplica elementos.</li>
+<li><strong>Validación.</strong> Recuperar en un perfil limpio una semana simulada de práctica y comparar errores y vencimientos antes/después.</li>
+</ul>
+<h3 id="b05-evidencia-de-autonomía-y-diagnóstico-por-error">B05 · Evidencia de autonomía y diagnóstico por error</h3>
+<p><strong>P1 · D01, D02, D05, D07, D08, D17, D21, D22 · Impacto alto · Confianza alta en el problema, media en el umbral propuesto · Esfuerzo medio-alto · Riesgo alto · Después de B01–02.</strong></p>
+<ul>
+<li><strong>Evidencia.</strong> Dos respuestas inmediatas a <em>prep-031</em> con «zur = zu der» produjeron «1 dominado» mientras <code>engine.dominado</code> daba falso. Los 2.388 ítems de las familias nuevas tienen mapas <code>meta.tipos</code>; <code>normalizeItem</code> no conserva ese campo. Al fallar <em>helfen</em> se utiliza la misma explicación del ítem, aunque se confunda forma, caso o verbo.</li>
+<li><strong>Cambio.</strong> Guardar por intento el tipo de respuesta, ayuda que estuvo visible o que se abrió, primer intento auténtico, familia, contexto y causa observable. Conservar el SRS para organizar práctica. Mostrar «practicado» al acertar con apoyo; «recuperado» ante construcción sin ayuda; «verificado en otra frase» tras un acierto diferido con contexto diferente. Un acierto por selección puede ser discriminación correcta sin justificar recuperación libre. La latencia queda como dato complementario.</li>
+<li><strong>Aceptación.</strong> Dos toques con la clave visible no verifican. Un acierto lento y autónomo sí puede verificar si cumple las demás condiciones. Un fallo posterior reabre la familia. <em>helfe meinen Bruder</em> y <em>besuche meinem Bruder</em> generan diagnósticos diferentes; texto libre ambiguo conserva «causa sin determinar». El dato antiguo permanece como práctica histórica.</li>
+<li><strong>Alternativa y validación.</strong> Entregar primero etiquetas honestas y registro de ayudas en dos familias. Comparar después desempeño sin ayuda a 24–72 h y siete días; reportar numerador, denominador y exposición. El plazo es una hipótesis de producto, no un estándar DaF.</li>
+</ul>
+<h3 id="b06-prueba-de-transferencia-corta-en-la-misma-familia">B06 · Prueba de transferencia corta en la misma familia</h3>
+<p><strong>P1 · D01–D04, D06, D08–D12, D14, D16–D19, D22 · Impacto alto · Confianza media · Esfuerzo medio · Riesgo medio · Requiere B02 y los datos de B05.</strong></p>
+<ul>
+<li><strong>Evidencia.</strong> En Moldes dónde, 160 registros comparten 16 enunciados de hueco. En la interacción se añaden traducción, opciones y pista cuando existen. El SRS habitualmente vuelve por ID fuera de verbos/artículos agrupados. Ninguno de esos hechos garantiza comprobar la regla en otra frase.</li>
+<li><strong>Cambio.</strong> Etiquetar a mano dos o tres familias para el piloto. Después de un fallo, mantener su reintento exacto; en otro día, reservar una variante de la misma decisión con nuevo contexto. Preservar el contexto que desambigua y ocultar la ayuda que resuelve. Usar bloques pequeños en el tren. Alternativa mínima: una pareja de tarjetas curadas por patrón, sin generador nuevo.</li>
+<li><strong>Aceptación.</strong> Un historial del piloto muestra práctica guiada → recuperación → frase distinta diferida. La verificación nunca selecciona el mismo contexto ni revela la respuesta. El control de tiempo y el SRS siguen funcionando en el resto del banco.</li>
+<li><strong>Validación.</strong> Usar las tareas E1–E3 y E6. Contabilizar por separado el éxito en la frase entrenada y en la reservada. Si sólo sube el primero, revisar el contraste o la ambigüedad antes de ampliar.</li>
+</ul>
+<h3 id="b07-menos-fricción-y-feedback-más-reconocible">B07 · Menos fricción y feedback más reconocible</h3>
+<p><strong>P2 · D05, D08, D19–D22 · Impacto medio · Confianza alta en duplicados, media en ergonomía · Esfuerzo bajo-medio · Riesgo bajo · Puede acompañar B01; el mensaje de progreso depende de B05.</strong></p>
+<ul>
+<li><strong>Evidencia.</strong> Doble hueco y glosa en <em>Wohnung</em>. «Seguir» inicia serie nueva. En emparejados, una sola fila decide el acierto y el avance automático puede ocultar los errores de otras filas. La variante acertada <em>das Café</em> se reemplazó en el feedback por <em>der Kaffee</em>.</li>
+<li><strong>Cambio.</strong> Una glosa, un hueco, una acción principal; mostrar la variante recuperada. Conservar ajuste de avance y frenarlo si hay filas incorrectas. Sustituir «ayer no sabías» por «primera respuesta correcta registrada» cuando aplique, o por «practicaste esta unidad» si se trata de reaprendizaje. Alternativa mínima: corregir sólo etiquetas y avance en resultados parciales.</li>
+<li><strong>Aceptación.</strong> Recorrido a 360/393 px, claro/oscuro, movimiento reducido, teclado y toque. El feedback parcial sigue visible para revisarlo y las acciones principales caben. Lecturas de ejemplo en alemán y etiquetas explicativas en español tienen idioma apropiado.</li>
+<li><strong>Validación.</strong> En tres sesiones reales de tren, anotar pulsaciones accidentales, respuestas repetidas por confusión y si se entiende qué se rescató. Preguntar qué error concreto volvió a resolver Jorge.</li>
+</ul>
+<h3 id="b08-piloto-acotado-de-negación-y-tiempo">B08 · Piloto acotado de negación y tiempo</h3>
+<p><strong>P2 para la línea base; P3 para expandir contenido · D13–D15, D18 · Impacto potencial medio · Confianza media · Esfuerzo bajo para piloto · Riesgo bajo · Tras B01–02; usar B05–06 para evaluar.</strong></p>
+<ul>
+<li><strong>Evidencia.</strong> Hay ejemplos de negación, preguntas y hora, con oportunidades desiguales de elegir negador o convertir valores nuevos. Las necesidades son históricas, no un diagnóstico del nivel de esta semana.</li>
+<li><strong>Cambio.</strong> Hacer primero una comprobación corta por subhabilidad con valores nuevos. Si hay fallos repetidos, añadir al banco actual pares como E4–E5. Para preguntas, pedir el dato que falta: <em>Der Kurs beginnt um acht. Frag nach der Uhrzeit</em> → <em>Wann beginnt der Kurs?</em> o <em>Um wie viel Uhr beginnt der Kurs?</em>.</li>
+<li><strong>Aceptación.</strong> Los ejemplos fijan significado, admiten las alternativas especificadas, ofrecen feedback por decisión y reservan valores diferentes para la comprobación. Sin entrada adicional en el inicio.</li>
+<li><strong>Validación.</strong> Comparar con la línea base, por subhabilidad, tras una semana. Si ya hay precisión estable, mantener las pocas tarjetas como repaso y dedicar el tiempo a la familia que sí cuesta.</li>
+</ul>
+<h2 id="roadmap-para-la-siguiente-versión">9. Roadmap para la siguiente versión</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th>Entrega</th>
+<th>Qué entra</th>
+<th>Criterio para avanzar</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Entrega"><strong>1 · Corrección y continuidad</strong></td>
+<td data-label="Qué entra">B01–B04. Separar corrección lingüística/entrada de la migración de almacenamiento. Hacer regresiones antes de cambiar reglas y conservar los IDs.</td>
+<td data-label="Criterio para avanzar">Los casos reproducidos pasan en los dos modos. Dos instancias, importación fallida y recarga conservan la evidencia. La suite y el recorrido sin red mantienen su resultado.</td>
+</tr>
+<tr class="even">
+<td data-label="Entrega"><strong>2 · Un indicador que puedas creer</strong></td>
+<td data-label="Qué entra">B05 limitado a régimen y espacio/contracción. Revisar textos de resumen de B07. Mantener el modelo anterior como historial.</td>
+<td data-label="Criterio para avanzar">Distinguir claramente una respuesta asistida, una autónoma y una verificada con frase nueva y demora real.</td>
+</tr>
+<tr class="odd">
+<td data-label="Entrega"><strong>3 · Transferencia y experiencia móvil</strong></td>
+<td data-label="Qué entra">B06 piloto y resto de B07. Reservar frases nuevas por familia, probar con el Pixel y usar el mismo recorrido corto existente.</td>
+<td data-label="Criterio para avanzar">El usuario puede explicar qué contraste resolvió. Registrar exactitud en contextos reservados y carga real, incluyendo fallos.</td>
+</tr>
+<tr class="even">
+<td data-label="Entrega"><strong>4 · Ampliación condicionada</strong></td>
+<td data-label="Qué entra">B08 únicamente donde la línea base muestre necesidad. Ajustar el piloto antes de expandir a B1 o a decenas de familias.</td>
+<td data-label="Criterio para avanzar">La mejora aparece también en la verificación diferida y la sesión sigue siendo cómoda en el tren.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Cómo saber si te está sirviendo.</strong> Durante dos semanas, elegir dos contrastes que hoy te cuesten y cuatro frases nuevas por contraste para una línea base. Alternar conjuntos equivalentes entre práctica habitual y práctica con variación; reservar frases sin usar para verificar a 24–72 h y a siete días. Registrar aciertos autónomos sobre oportunidades, ayudas abiertas, falsos fallos y contexto. Si un ejemplo resulta ambiguo, retirarlo del denominador y corregirlo. Mantener comparable la exposición y apuntar si la clase trabajó ese tema la misma semana. Con tan pocos casos interesa ver cuáles recuperas y qué error reaparece; los porcentajes aislados no prueban causalidad.</p>
+<h2 id="brief-de-implementación-para-claude">10. Brief de implementación para Claude</h2>
+<p>El texto siguiente es autónomo y se entrega también como archivo Markdown.</p>
+<p><strong>Base auditada:</strong> <code>jarceojeda/deutschraum-gym-v2</code>, rama <code>main</code>, commit <code>bcfa6541d67f10557f9ff871d98df609cfa2b295</code>. Si la rama avanzó, reproduce cada caso primero y conserva las correcciones que ya existan. Este brief define trabajo futuro; el informe que lo origina es sólo una auditoría.</p>
+<h3 id="objetivo-y-límites">Objetivo y límites</h3>
+<p>Ayuda a Jorge, adulto chileno que aprende alemán A1–B1, a recuperar decisiones correctas con menos apoyo, aplicarlas en otra frase y conservarlas otro día. Su uso principal es el Pixel en el tren, en sesiones cortas y con una mano. En casa puede escribir. Los cambios deben caber en el motor y las pantallas actuales. Preserva Viaje combinado, filtros de nivel, fichas reversibles, español chileno, contraste por texto/forma/color, movimiento reducido, uso sin red, IndexedDB y copias existentes. Mein Heft se ocupa de la teoría y TELC Training del examen. Quedan fuera conversación general, módulos independientes por destreza, entrenamiento de pronunciación, un curso nuevo, telemetría remota y gamificación adicional.</p>
+<h3 id="diagnóstico-que-debe-guiar-el-cambio">Diagnóstico que debe guiar el cambio</h3>
+<p>El arranque vigente usa <code>src/app.js</code>, <code>src/arranque.js</code>, <code>DGUI</code>, el motor compartido y los bancos en <code>content/index.json</code>. La interfaz tiene siete módulos y práctica mezclada. Ya existen 32 ítems de contracciones y 33 pares espaciales. La suite base dio 481 aprobadas, una omitida, dos TODO de variedad y cero fallos bloqueantes. Aun así se pueden marcar formas alemanas válidas como error, dar por dominada una respuesta con la solución visible y perder un intento entre dos pestañas. El objetivo inmediato es que la evidencia de aprendizaje sea interpretable.</p>
+<h3 id="paquete-1-imprescindible-corregir-el-resultado-y-proteger-el-historial">Paquete 1 · Imprescindible: corregir el resultado y proteger el historial</h3>
+<ol type="1">
+<li><strong>Alinear ejercicio, control y evaluación.</strong> En <code>dgui-variants.js</code>, Escribir devuelve texto antes de atender los pares. <code>evaluator.js</code> espera <code>{wo, wohin}</code>. Usa dos campos identificados o el control de par existente; muestra resultado por mitad. En <em>gx-pair-001</em>, <em>an der</em> para <em>Das Bild hängt ___ Wand</em> y <em>an die</em> para <em>Ich hänge das Bild ___ Wand</em> deben acertar. Al invertir las dos, el error debe quedar identificado. Para <em>order</em> en Escribir, mostrar las palabras desordenadas o un enunciado plenamente determinado. <em>sb-289</em> hoy muestra sólo «Ordena la frase». Para terminaciones, separar la etiqueta <em>-er</em> del valor <em>er</em>. <em>decl-adj-068</em>: admitir ambos en el hueco, formar <em>mit kalter Milch</em> y rechazar <em>en</em>.</li>
+<li><strong>Corregir contenido y claves en su fuente.</strong> Sustituir en <em>lec-piezas</em> «con tiempo, siempre Dativ» por usos concretos: <em>am Montag</em>, <em>im Sommer</em>, <em>über das Wochenende</em>. Restringir la regla V2 de <em>tr-001</em> a la principal declarativa. En <em>sb2-001</em>, aceptar <em>Heute bleibe ich zu Hause, weil ich krank bin</em> y la forma canónica; rechazar <em>Heute ich bleibe …</em>. Si se evalúa un inicio concreto en otros ejercicios, pedirlo en la consigna. En el plural de <em>Bank</em>, distinguir instituciones (<em>Banken</em>) y asientos (<em>Bänke</em>); sin contexto, admitir ambos. En <em>pas-pieza-fahren</em>, si el objetivo es Perfekt, pedirlo y distinguir «tiempo distinto del solicitado» de alemán incorrecto. Evitar la marca masculina en <em>Die Frau, mit der …</em> (<em>rp-031</em>). Mostrar el género sólo con información léxica o gramatical suficiente.</li>
+<li><strong>Componer el ejemplo alemán para feedback y audio.</strong> Usar las dos oraciones completas de un par, la oración original para «En 2.ª posición» y la forma flexionada sin guion para terminaciones. En caso de variante admitida, enseñar la que el alumno introdujo. No pasar texto español ni un hueco sin resolver al sintetizador alemán. Si el ejemplo carece de frase apropiada, omitir esa reproducción.</li>
+<li><strong>Evitar sobrescritura silenciosa entre instancias.</strong> Reproducción: abrir A y B con el mismo estado, fallar <em>prep-031</em> en A y <em>prep-032</em> en B. Recargar A: se pierde el primer fallo. Revisar <code>storage/motor.js</code>, <code>engine/progress.js</code> y la escritura de los ajustes que afectan al material personal. La solución de menor complejidad es un único escritor con exclusión efectiva, traspaso tras cierre y relectura del estado. Si se conserva concurrencia, garantizar revisiones/operaciones idempotentes. Probar dos pestañas, suspensión, cierre y modo offline. Tras la recuperación, cada intento admitido cuenta exactamente una vez.</li>
+<li><strong>Hacer atómica la importación.</strong> En <code>dgui-app.js</code>, <code>applyImport</code> restaura anexos antes de validar el paquete. Caso reproducido: checksum inválido más una palabra personal válida deja tres ítems nuevos aunque la interfaz informa que nada cambió. Validar motor y anexos en memoria, preparar catálogo y estado, confirmar una sola transacción IndexedDB y publicar en memoria al confirmarse. Definir expresamente la política de fusión de palabras/frases frente al reemplazo del progreso. Respetar copias antiguas y los IDs de ejercicios. Tras checksum inválido, versión incompatible, anexos inválidos o escritura fallida, recargar y comprobar que el estado semántico completo sigue idéntico. Para una copia válida, confirmar progreso de palabras personalizadas y ausencia de duplicados en importación repetida.</li>
+</ol>
+<p><strong>Regresión lingüística mínima.</strong> Para cada clave cambiada, añadir una respuesta alternativa válida y una incorrección cercana. Regenerar el archivo si hay generador, comprobar equivalencia y conservar el ID o definir migración explícita. No admitir automáticamente cualquier permutación. En el par, invertir sólo una mitad debe fallar sólo en esa mitad. Los cambios en el evaluador de terminaciones deben quedar acotados a ese tipo de respuesta.</p>
+<h3 id="paquete-2-efecto-pedagógico-demostrar-autonomía-en-dos-familias">Paquete 2 · Efecto pedagógico: demostrar autonomía en dos familias</h3>
+<ul>
+<li>Empezar por <strong>ubicación/destino y contracciones</strong> y <strong>régimen verbal con objeto</strong>. Reusar unidades, sesiones, vencimientos y reintentos. Definir junto al contenido un identificador de familia y otro de contexto sólo para el piloto. Dos IDs con el mismo enunciado superficial no son automáticamente dos contextos distintos.</li>
+<li>Guardar como mínimo primer intento, modo y variante real de respuesta, ayuda visible/abierta, objeto evaluado, contexto, fecha y corrección. Si una tabla o una pista con la respuesta se mostró antes de enviar, ese intento cuenta como práctica asistida. Pedir «No sé» conserva la corrección y su repaso. Aprovechar <code>meta.tipos[opción]</code> donde exista; si la atribución es incierta, registrar «sin determinar». No diagnosticar la causa subjetiva de un error a partir de una respuesta libre.</li>
+<li><strong>Contrato de estados propuesto para el piloto.</strong> «Practicado con ayuda» cuando hubo apoyo. «Recuperado» tras construcción acertada a la primera sin ayuda que revele la forma. «Verificado en otra frase» tras un segundo acierto autónomo en una variante reservada, con al menos 24 h reales desde el anterior. Un fallo posterior reabre la verificación y conserva el historial. Aplicar primero a esas familias. Para el resto mostrar actividad y repaso con etiquetas descriptivas. El umbral es experimental y configurable. Contar selección sin pista como discriminación correcta, con su propio tipo de evidencia.</li>
+<li>En <code>dgui-app.js</code>, <code>progreso</code> hoy usa <code>s === 'r' &amp;&amp; r &gt;= 2</code>; <code>engine.dominado</code> tiene otra definición basada en tiempo y fechas. No reemplazar uno por el otro sin revisar la semántica. Usar una única definición para las afirmaciones de dominio que ve Jorge. Mantener los umbrales de rampa, de presentación de ayudas y de latencia como decisiones internas. Una respuesta lenta puede verificar. En los datos antiguos, conservar la práctica acreditada y tratar la ayuda como desconocida.</li>
+<li>En <em>prep-031</em>, la vista inicial muestra «zur = zu der». Mantenerla en explicación o demostración; en comprobación, ofrecer una pista opcional como «Piensa en el género de <em>Apotheke</em>». Distinguir el contexto semántico obligatorio de la pista. No ocultar la traducción si al quitarla quedan dos opciones defendibles.</li>
+<li>Para un fallo con <em>helfen</em>, <strong>«helfe meinen Bruder»</strong> recibe «<em>helfen</em> pide Dativ: <em>meinem Bruder</em>». <strong>«besuche meinem Bruder»</strong> requiere contrastar primero <em>helfen</em> y <em>besuchen</em>: esa opción cambia el verbo y además combina <em>besuchen</em> con un caso inadecuado. El mapa registra la distinción observada sin asegurar qué estaba pensando Jorge.</li>
+<li>Después del reintento exacto, programar la siguiente comprobación en otra frase, mediante el planificador actual. Ejemplo: <em>Heute helfe ich meinem Bruder</em> → otro día <em>Am Montag helfe ich meiner Schwester</em>. Contrastar luego <em>Ich besuche meine Schwester</em>. Para entrenar espacio, usar <em>Der Hund ist schon im Park und läuft dort im Kreis</em> frente a <em>Der Hund läuft durch das Tor in den Park</em>. En la pregunta, sustituir sólo la pieza objetivo por el hueco; en el primer contexto usar <em>Der Hund ist schon drinnen. Er läuft ___ Park im Kreis</em> para evitar mostrar la solución. Presentar <em>im/in dem</em> según si se pide contracción o construcción. Barajar el orden del contraste y reservar otra pareja con <em>Garten</em>.</li>
+</ul>
+<p><strong>Pruebas de aceptación.</strong> Con reloj controlado, dos respuestas a <em>prep-031</em> seguidas y ayudas visibles jamás verifican la familia. Primera construcción autónoma correcta: «recuperado». Subir 24 h con igual ID/contexto no basta. Otro contexto reservado sin ayuda y con respuesta correcta sí verifica, incluso si toma más de cuatro segundos. Abrir la tabla o aceptar tras «casi» impide esa verificación. Un fallo posterior reabre la familia. Los registros viejos cargan, las exportaciones siguen siendo restaurables y los reintentos inmediatos no inflan el SRS.</p>
+<h3 id="paquete-3-experiencia-móvil-y-experimentos-opcionales">Paquete 3 · Experiencia móvil y experimentos opcionales</h3>
+<p>Quitar el hueco y la glosa duplicados de <em>ge-t-ung-wohnung</em>. Reemplazar «hoy aprendiste algo que ayer no sabías» por el hecho observable. En emparejados, señalar cuál es la fila evaluada y detener el avance automático ante errores parciales. Mantener la corrección en dos líneas cuando baste. Llamar «Otra serie de…» a la acción que repite modalidad. Preservar «No sé», la posibilidad de retirar fichas y la elección de Escribir en casa.</p>
+<p>Sólo si una comprobación inicial detecta necesidad, añadir en los bancos actuales una pequeña serie de <em>nicht/kein</em> (<em>Ich habe kein Auto / Ich arbeite heute nicht</em>) y de hora, número o fecha (<em>07:30 → halb acht</em>, <em>27 → siebenundzwanzig</em>, <em>am dritten Mai</em>). Especificar si se pide una formulación concreta. Reservar valores distintos para otro día. Mantener la consulta teórica breve. Evitar una pantalla nueva en el inicio para cada dificultad.</p>
+<h3 id="pruebas-y-entrega-de-cada-paquete">Pruebas y entrega de cada paquete</h3>
+<ol type="1">
+<li>Reproducir primero con contenidos reales, incluyendo <code>tests/ui-arnes.js</code>, y añadir una prueba que falle por el motivo descrito. Usar Chromium con IndexedDB real para concurrencia, transacciones, importación, recarga y offline.</li>
+<li>Ejecutar <code>npm test</code>, <code>npm run audit-contenido</code>, <code>npm run build</code>, <code>npm run check-pwa</code> y <code>npm run audit-ux</code>. Registrar totales, omisiones y TODO. Comprobar raíz y subruta de Pages, 360/393 px, claro/oscuro y movimiento reducido. No relajar umbrales para obtener una corrida verde.</li>
+<li>Documentar la migración, la semántica de cada indicador y qué se comprobó en Chromium simulado frente a Pixel real. No retroasignar dominio ni borrar fallos históricos por inferencia. Si un ítem fue defectuoso, distinguir su evidencia previa al calcular verificaciones futuras.</li>
+<li>Evaluar el piloto con Jorge: línea base, frases nuevas a 24–72 h y siete días, numerador/denominador de aciertos autónomos y ayudas. Mantener precisión separada de rapidez. Expandir a otra familia sólo cuando el recorrido sea fiable y quepa en una sesión de tren.</li>
+</ol>
+<p><strong>Riesgos principales:</strong> tratar sinónimos como intercambiables en cualquier contexto; confundir la flexión correcta con la tipografía de la etiqueta; borrar progreso al modificar IDs; duplicar intentos por pestaña; ocultar información necesaria para desambiguar; convertir la verificación en otro cuestionario de reconocimiento. Cada riesgo tiene una prueba o un contraste concreto en los paquetes anteriores.</p>
+<footer><a href="#top" onclick="window.scrollTo(0,0)">Volver al inicio</a></footer></main></html>
