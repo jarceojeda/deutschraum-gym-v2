@@ -125,7 +125,7 @@ Cada paso = prueba que falla + cambio acotado + `npm test` completo (≈ 2 min c
   - *Hecho cuando:* pruebas verdes; cada línea ≤ 3 líneas en 390 px.
   - *revisor-contenido:* **sí** (plantillas nuevas en español).
 
-- [ ] **Paso 10 · R11 + R12 + R13 · Audio correcto y pulidos confirmados**
+- [x] **Paso 10 · R11 + R12 + R13 · Audio correcto y pulidos confirmados**
   - *Qué cambia:* `src/ui/dgui-voice.js` (`spokenText`: par → las dos frases resueltas; terminación → sin guion; respuesta que no es alemán (Clasificar) → la frase del ítem o nada); `src/ui/dgui-app.js` (Género: un solo hueco; la pista no repite la traducción; Emparejar: sin avance automático si alguna fila está mal).
   - *Prueba que falla primero:* `tests/ui-voice.test.js` (casos `gx-pair-001`, `decl-adj-068`, uno de Clasificar); e2e: `ge-t-ung-wohnung` tiene un solo `___` y una sola glosa; Emparejar con una fila mal no arma el temporizador.
   - *Hecho cuando:* pruebas verdes. La voz real del Pixel no se puede comprobar aquí.

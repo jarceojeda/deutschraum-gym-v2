@@ -168,7 +168,8 @@
         box.appendChild(h('div.p-big', parts[0]));
         box.appendChild(h('div.p-sub', D.rules.skillLabel(parts[1]) + ' · ' + parts[2].replace('er_sie_es', 'er/sie/es').replace('sie_Sie', 'sie/Sie')));
       } else if (v.module === 'artikel' && v.skill === 'genero') {
-        box.appendChild(h('div.p-big', h('span.blank', '___'), ' ', v.prompt));
+        var gp = String(v.prompt).replace(/^_{2,}\s*/, '');   // R12: el prompt ya trae «___»: un solo hueco
+        box.appendChild(h('div.p-big', h('span.blank', '___'), ' ', gp));
       } else if (v.module === 'artikel') {
         var m = /^(der|die|das)\s+(.*)$/i.exec(v.prompt);
         box.appendChild(h('div.p-big', m ? [F.fits(m[1], m[2].split(/\s/)[0]) ? F.genderBadge(m[1]) : m[1], ' ', m[2]] : v.prompt));
@@ -185,7 +186,7 @@
         // R08: la pista contiene la respuesta → sólo a pedido; abrirla cuenta como ayuda (S.cur.pistaVista)
         var vp = h('button.btn.ghost.ver-pista', { type: 'button', id: 'ver-pista', onclick: function () { if (S.cur) S.cur.pistaVista = true; vp.parentNode.replaceChild(h('div.p-hint', v.hint), vp); } }, 'Ver pista');
         box.appendChild(vp);
-      } else if (v.hint) box.appendChild(h('div.p-hint', v.hint));
+      } else if (v.hint && !(v.showTranslation && v.translation && v.hint.indexOf('«' + v.translation + '»') >= 0)) box.appendChild(h('div.p-hint', v.hint));   // R12: no repetir la traducción
       return box;
     }
     /* ---------- tablas de referencia que se retiran (Deklination) ---------- */
@@ -337,7 +338,8 @@
       var body = [];
       var ck = F.caseOf(item), ansNodes = F.rich(expectedText(item), { case: ck, noun: item.skill === 'genero' ? item.lemma : null }), cb = ck ? F.caseBadge(ck) : null;
       var say = voice.available() ? h('button.btn.icon.say', { type: 'button', id: 'say', 'aria-label': 'Escuchar en alemán', onclick: function () { var r = voice.speakItem(item); if (!r.ok) toast('No se pudo reproducir el audio.', 'warn'); } }, '🔊') : null;
-      var autoOn = f.ok && prefs.get('auto') && !(f.out.finished || s.done()), ms = ctx.autoMs == null ? 1400 : ctx.autoMs;
+      var filaMal = f.extra && f.extra.rows ? f.extra.rows.some(function (r) { return !r.ok; }) : false;   // R13: emparejado con filas mal → no avanza solo
+      var autoOn = f.ok && !filaMal && prefs.get('auto') && !(f.out.finished || s.done()), ms = ctx.autoMs == null ? 1400 : ctx.autoMs;
       var par = f.extra && f.extra.rows ? paradigmNode(f.extra.rows) : null;
       if (f.ok) {
         body.push(h('div.fb.ok', { role: 'status' }, h('div.fb-h', h('span.fb-ico', { 'aria-hidden': 'true' }, '✓'), h('strong', '¡Correcto!'), f.out.rescued ? h('span.badge.rescue', 'Rescatada: la fallabas antes') : null, say),

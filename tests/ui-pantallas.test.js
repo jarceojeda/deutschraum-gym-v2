@@ -1297,3 +1297,23 @@ test('R5 · Ajustes agrupado: 4 bloques plegables, «Práctica» abierto y todo 
   const u = boot(296); u.click(u.q('[aria-label="Ajustes"]')); const g = u.qa('details.set-grp'); assert.equal(g.length, 4);
   assert.ok(g[0].open && !g[1].open, 'sólo el primero abierto'); assert.ok(g[0].querySelector('[aria-label="Nivel"]') && g[1].querySelector('#test-voice') && g[2].querySelector('#export-btn'));
 });
+
+test('R13 · emparejado: si alguna fila quedó mal, no avanza solo aunque la ★ esté bien', () => {
+  const u = boot(63, { cfg: { autoMs: 30 }, auto: true }); assert.ok(toKind(u, 'match', 'verben'), 'salió el emparejado');
+  const { spec } = u.S().cur, other = spec.rows.find(r => !r.target);
+  spec.rows.filter(r => r.key !== other.key).concat([other]).forEach(r => {
+    u.click(u.q('[data-row="' + r.key + '"]'));
+    const free = u.qa('.bank .tile').filter(b => !b.disabled);
+    u.click(r.key === other.key ? (free.find(b => b.textContent !== r.expected) || free[0]) : free.find(b => b.textContent === r.expected));
+  });
+  u.click(u.qa('.dock .btn.primary')[0]);
+  assert.ok(u.q('.fb.ok'), 'la ★ cuenta como acierto');
+  assert.equal(u.q('.autobar'), null, 'sin barra de avance'); assert.equal(u.q('#pause'), null);
+});
+
+test('R12 · Género: un solo hueco y la glosa una sola vez (ge-t-ung-wohnung)', () => {
+  const u = boot(11); u.w.DGUI.app.start({ kind: 'ids', ids: ['ge-t-ung-wohnung'] });
+  const txt = u.q('.qbody').textContent;
+  assert.equal((txt.match(/___/g) || []).length, 1, txt);
+  assert.equal((txt.match(/departamento/g) || []).length, 1, txt);
+});

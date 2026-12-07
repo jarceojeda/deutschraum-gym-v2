@@ -43,3 +43,19 @@ test('spokenText(): la forma correcta de cada tipo de ejercicio, sin huecos ni p
   const tr = pick(i => i.type === 'transform'); assert.equal(V.spokenText(tr), tr.answer);
   st.all.filter(i => ['verben', 'artikel', 'deklination'].includes(i.module)).forEach(i => { const s = V.spokenText(i); assert.ok(s.length > 0 && !/_{2,}/.test(s) && s === s.normalize('NFC'), i.id); });
 });
+
+/* R11 · el audio lee alemán correcto (no la plantilla con huecos ni la respuesta en español). */
+import fs from 'node:fs';
+const RAW = (() => { const idx = JSON.parse(fs.readFileSync(new URL('../content/index.json', import.meta.url))); const m = {}; for (const a of idx.archivos) if (a.kind === 'items') for (const it of JSON.parse(fs.readFileSync(new URL('../content/' + a.archivo, import.meta.url))).items) m[it.id] = it; return m; })();
+
+test('R11 · par Wo/Wohin: se leen las dos frases resueltas', () => {
+  assert.equal(V.spokenText(RAW['gx-pair-001']), 'Das Bild hängt an der Wand. Ich hänge das Bild an die Wand.');
+});
+test('R11 · terminación: el hueco se rellena sin guion («kalter Milch»)', () => {
+  assert.equal(V.spokenText(RAW['decl-adj-068']), 'Wir trinken Kaffee mit kalter Milch.');
+});
+test('R11 · Clasificar: la respuesta en español no se lee; se lee la frase alemana', () => {
+  const it = RAW['cl-or-pri-001'];
+  assert.equal(V.spokenText(it), 'Ich fahre morgen mit dem Bus zur Arbeit.');
+  for (const r of Object.values(RAW).filter(x => x.skill === 'clasificar')) assert.doesNotMatch(V.spokenText(r), /posición|Al final/, r.id);
+});

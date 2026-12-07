@@ -16,7 +16,10 @@
       if (item.skill === 'plural') return 'die ' + a;
     }
     if (item.module === 'wortschatz' && item.skill === 'de-es') return String(item.prompt);   // aquí lo alemán es el enunciado
+    if (item.type === 'minimal-pair' && item.wo && item.wohin) return [item.wo.sentence, item.wohin.sentence].filter(Boolean).join(' ');   // R11: las dos frases resueltas
+    if (item.skill === 'clasificar') return String(item.prompt || '');   // R11: la respuesta («En 2.ª posición») es español; se lee la frase
     var p = String(item.prompt || '');
+    if (/^-\S/.test(a) && /\S_{2,}/.test(p)) a = a.slice(1);   // R11: terminación pegada a la raíz: kalt___ + -er → kalter
     if (/_{2,}/.test(p) && item.type !== 'transform') {
       p = p.replace(/^Completa:\s*/i, '').replace(/\s*\((?:[^()]*)\)\s*$/, '').replace(/_{2,}/g, a).replace(/\s+/g, ' ').trim();
       return p;
