@@ -346,6 +346,7 @@
         body.push(h('div.fb.bad', { role: 'status' },
           h('div.fb-h', h('span.fb-ico', { 'aria-hidden': 'true' }, '✗'), h('strong', f.gaveUp ? 'Respuesta' : 'No era esa'), say),
           par ? null : h('div.fb-ans', ansNodes), cb, par,
+          !f.gaveUp && typeof f.resp === 'string' ? (function () { var dg = D.rules.diagnostico(item, (f.out.evaluation && f.out.evaluation.distractor) || f.resp); return dg ? h('div.fb-diag', dg) : null; })() : null,
           !f.gaveUp && f.resp ? h('div.fb-yours', 'Tu respuesta: ' + (Array.isArray(f.resp) ? f.resp.join(item.type === 'order' ? ' ' : '') : typeof f.resp === 'object' ? 'Wo? ' + f.resp.wo + ' · Wohin? ' + f.resp.wohin : f.resp)) : null,
           h('div.fb-line', rules.oneLine(item)), fbSuffix(item), fbTable(item), capsuleNode(rules.capsule(item)),
           f.out.retryScheduled ? h('div.fb-retry', 'Volverá a salir en unos ejercicios.') : null));

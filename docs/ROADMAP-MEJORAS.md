@@ -119,7 +119,7 @@ Cada paso = prueba que falla + cambio acotado + `npm test` completo (≈ 2 min c
 
 ### Bloque C · Feedback y UX
 
-- [ ] **Paso 9 · R10 · Una línea que diagnostica el error elegido**
+- [x] **Paso 9 · R10 · Una línea que diagnostica el error elegido**
   - *Qué cambia:* `src/engine/items.js` (`normalizeItem` conserva `meta.tipos` como sólo lectura) → **cambio de motor con prueba primero**; `src/ui/dgui-app.js` (`feedback`: con `evaluation.distractor` y `meta.tipos`, una línea de plantilla por tipo —preposición, caso/forma, género, wo/wohin, terminación—; sin tipo conocido, nada nuevo: no se inventa la causa).
   - *Prueba que falla primero:* motor: un ítem con `meta.tipos` lo conserva tras `createStore`; e2e: elegir un distractor de tipo caso en una pieza muestra la línea con «Dativ»/«Akkusativ»; uno de tipo preposición muestra la línea de preposición.
   - *Hecho cuando:* pruebas verdes; cada línea ≤ 3 líneas en 390 px.

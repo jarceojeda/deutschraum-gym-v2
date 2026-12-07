@@ -88,6 +88,91 @@
     return k.length === 1 ? k[0] : null;
   };
 
+  /* Diagnóstico de UNA línea según el distractor elegido (R10 · C-B05, G-B05). Sólo usa lo que trae el ítem (meta.tipos y meta):
+     si el tipo no se conoce, devuelve null (no se inventa la causa). */
+  var CASO_N = { Nom: 'Nominativ', Akk: 'Akkusativ', Dat: 'Dativ', Gen: 'Genitiv' };
+  var GEN_N = { m: 'masculino (der)', f: 'femenino (die)', n: 'neutro (das)', pl: 'plural (die)' };
+  var GEN_S = { m: 'masculino', f: 'femenino', n: 'neutro', pl: 'plural' };
+  var UML = { 'ä': 'a', 'ö': 'o', 'ü': 'u' };
+  function ultima(x) { var w = String(x || '').trim().split(/\s+/); return w[w.length - 1] || ''; }
+  function sinArt(x) { return String(x || '').replace(/^(der|die|das)\s+/, ''); }
+  function motivoCorto(mo) {           // «es el sujeto: de quien… (Nominativ)» → «es el sujeto (de quien…)»
+    mo = String(mo || '').replace(/\s*\((Nominativ|Akkusativ|Dativ|Genitiv)\)\s*$/, '');
+    var i = mo.indexOf(': '); return i > 0 ? mo.slice(0, i) + ' (' + mo.slice(i + 2) + ')' : mo;
+  }
+  R.diagnostico = function (item, elegido) {
+    var m = item && item.meta, tp = m && m.tipos && elegido != null ? m.tipos[elegido] : null;
+    if (!tp) return null;
+    var a = String(item.answer == null ? '' : item.answer), t = tp.t, sk = item.skill, caso = CASO_N[m.caso] || '';
+    if (sk === 'piezas') {
+      if (t === 'prep') return '«' + tp.base + '» no va aquí: con este sentido se dice «' + m.base + '» → ' + a + '.';
+      if (t === 'forma') return '«' + m.base + '» pide ' + caso + ': ' + a + '.';
+      if (t === 'wo-wohin') return m.caso === 'Dat' ? 'Dónde está o pasa algo → Dativ: ' + a + '. «' + elegido + '» sería hacia dónde va.' : 'Hacia dónde va algo → Akkusativ: ' + a + '. «' + elegido + '» sería dónde está.';
+    }
+    if (sk === 'molde') {
+      if (t === 'caso') return (m.situacion === 'wohin' ? 'Hacia dónde va → Akkusativ: ' : 'Dónde está → Dativ: ') + a + '.';
+      if (t === 'forma') return m.sustantivo && GEN_S[m.genero] ? m.sustantivo + ' es ' + GEN_S[m.genero] + ' y aquí va en ' + (m.situacion === 'wohin' ? 'Akkusativ' : CASO_N[m.caso] || 'Dativ') + ': ' + a + '.' : null;
+      if (m.conector && m.efecto) return '«' + m.conector + '» ' + m.efecto + ': ' + a + '.';
+    }
+    if (sk === 'verbo-dativ' || sk === 'verbo-akkusativ') {
+      var obj = m.dat || m.objeto;
+      if (t === 'caso' || t === 'forma') return '«' + m.lema + '» pide ' + caso + ': ' + obj + '.';
+      // Los verbos distractores salen del otro grupo: el elegido pide el otro caso.
+      if (t === 'verbo') return '«' + tp.verbo_elegido + '» pide ' + (m.caso === 'Dat' ? 'Akkusativ' : 'Dativ') + ', no ' + caso + '. Con ' + obj + ' va «' + m.verbo + '»' + (m.verbo !== m.lema ? ' (' + m.lema + ')' : '') + ': ' + a + '.';
+    }
+    if (sk === 'decl-articulo') {
+      if (t === 'caso') return 'Aquí va ' + caso + (m.motivo ? ' porque ' + motivoCorto(m.motivo) : '') + (m.sustantivo ? ': ' + a + ' ' + sinArt(m.sustantivo) : '') + '.';
+      if (t === 'genero') return m.sustantivo && GEN_N[m.genero] ? sinArt(m.sustantivo) + ' es ' + GEN_N[m.genero] + ': ' + a + ' ' + sinArt(m.sustantivo) + '.' : null;
+      return null;
+    }
+    if (sk === 'decl-adjetivo') {
+      var tras = m.determinante ? 'Después de «' + m.determinante + '»' : 'Sin artículo';
+      var gen = GEN_S[m.genero] || '', ej = m.palabra ? ' (' + m.palabra + ')' : '';
+      var igual = (m.genero === 'f' || m.genero === 'n' || m.genero === 'pl') && (m.caso === 'Nom' || m.caso === 'Akk');
+      if (t === 'caso' && !igual) return 'Aquí va ' + caso + (m.motivo ? ' porque ' + motivoCorto(m.motivo) : '') + ': ' + (m.palabra || a) + '.';
+      if (t === 'caso' || t === 'grupo' || t === 'terminacion' || t === 'genero') {
+        if (!gen) return null;
+        if (t === 'genero') return sinArt(m.sustantivo) + ' es ' + gen + ': ' + tras.charAt(0).toLowerCase() + tras.slice(1) + ' y en ' + caso + ', el adjetivo termina en ' + a + ej + '.';
+        return tras + ', ' + (gen === 'plural' ? 'en plural' : gen) + ' y ' + caso + ', el adjetivo termina en ' + a + ej + '.';
+      }
+      return null;
+    }
+    if (sk === 'mover') {
+      if (t === 'sin-inversion') return 'Si la frase empieza con otra cosa, el verbo conjugado sigue 2.º y el sujeto va después de él.';
+      if (t === 'verbo-final') return 'En una oración principal el verbo conjugado no va al final: va 2.º.';
+    }
+    if (sk === 'clasificar') {
+      if (t === 'sub-como-principal') return m.clave ? '«' + m.clave + '» lleva el verbo conjugado al final de su frase.' : null;
+      if (t === 'principal-como-sub') return 'Ninguna palabra lleva el verbo al final: en una oración principal va 2.º.';
+      if (t === 'coordinante') return m.clave ? '«' + m.clave + '» no cambia el orden: el verbo conjugado va 2.º.' : null;
+    }
+    if (/^pasado-/.test(sk)) {
+      var pa = ultima(a), pe = ultima(elegido), lema = m.lema || '';
+      if (t === 'auxiliar') return lema && m.aux ? '«' + lema + '» va con ' + m.aux + (m.aux_correcto ? ' (' + m.aux_correcto + ')' : '') + '.' : null;
+      if (t === 'persona') return m.sujeto ? 'Mira el sujeto «' + m.sujeto + '»: ' + a + '.' : null;
+      if (t === 'tiempo') return 'Es Präteritum correcto, pero este ejercicio pide Perfekt: ' + a + '.';
+      if (t === 'ge') {
+        var sep = pa.indexOf('ge') > 0;   // eingekauft, angerufen: el ge- va en medio
+        if (tp.cual === 'sobra') return /ieren$/.test(lema) ? 'Los verbos en -ieren no llevan ge-: ' + pa + '.' : 'Este participio no lleva ge-: ' + a + '.';
+        if (tp.cual === 'lugar' || (sep && pe.indexOf('ge') === 0)) return 'El ge- va en medio, entre la partícula y el verbo: ' + pa + ' (no ' + pe + ').';
+        return sep ? 'En verbos con partícula, el ge- va en medio: ' + pa + '.' : 'Este participio lleva ge-: ' + a + '.';
+      }
+      if (t === 'participio') {
+        if (lema && pe === lema) return '«' + lema + '» es el infinitivo; el participio es ' + pa + '.';
+        if (/t$/.test(pe) && /en$/.test(pa)) return '«' + lema + '» es irregular: su participio termina en -en, no en -t: ' + pa + '.';
+        if (/en$/.test(pe) && /t$/.test(pa)) return '«' + lema + '» es regular: su participio termina en -t: ' + pa + '.';
+        return 'El participio de «' + lema + '» es ' + pa + '.';
+      }
+      if (t === 'mezcla') return '«' + elegido + '» mezcla presente y pasado: va sólo ' + a + '.';
+      if (t === 'presente') return '«' + elegido + '» es presente; en pasado va: ' + a + '.';
+      if (t === 'vocal') { var u = (a.match(/[äöü]/) || [])[0]; var au = /äu/.test(a); return u ? 'Con du y er/sie/es la vocal cambia (' + (au ? 'au → äu' : UML[u] + ' → ' + u) + '): ' + a + '.' : 'Ojo con la vocal: ' + a + '.'; }
+      if (t === 'gerundio') return /\bgerade\b/.test(item.prompt || '') ? 'En alemán no hay gerundio: con «gerade» se usa el presente: ' + a + '.' : 'En alemán no hay gerundio: se usa el presente: ' + a + '.';
+      if (t === 'ahora') return 'Pasa ahora, no en el pasado: ' + a + '.';
+      if (t === 'orden') return 'El participio va al final de la frase: ' + a + '.';
+    }
+    return null;   // género: ya lo explica la pista de sufijo; otros tipos sin plantilla
+  };
+
   R.create = function (store, concepts, reglas) {
     reglas = reglas || {};
     var cmap = Object.create(null); (concepts || []).forEach(function (c) { cmap[c.id] = c; });
