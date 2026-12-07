@@ -79,7 +79,7 @@ Cada paso = prueba que falla + cambio acotado + `npm test` completo (≈ 2 min c
   - *Verificación:* script de la prueba sobre los 15.963 ítems.
   - *revisor-contenido:* no (sólo cambia qué cápsula existente se elige).
 
-- [ ] **Paso 4 · R04 · Color de género sólo con el sustantivo**
+- [x] **Paso 4 · R04 · Color de género sólo con el sustantivo**
   - *Qué cambia:* `src/ui/dgui-fmt.js` (`F.rich` pinta `der/die/das` sólo si la palabra siguiente es un sustantivo de género conocido y coincide: `der`+masculino, `die`+femenino, `das`+neutro); `src/ui/dgui-app.js` / `src/arranque.js` construyen el léxico de géneros desde los ítems de Género (`lemma` + artículo). Lo demás, sin color de género (la insignia de caso tras responder se mantiene).
   - *Prueba que falla primero:* en `tests/ui-pantallas.test.js` o `tests/ui-genero-color.test.js`: `an der Wand` y `Die Kinder` y `mit der ich` sin `g-der`/`g-die`; `der Tisch` con `g-der`; `die Wohnung` con `g-die`.
   - *Hecho cuando:* prueba verde; `audit-ux` sin hallazgos nuevos.

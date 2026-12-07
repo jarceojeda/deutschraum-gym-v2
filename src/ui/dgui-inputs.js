@@ -44,7 +44,7 @@
     var done = false, n = spec.options.length, optLang = F.langOf(item, 'options');
     var grid = h('div.options' + (n > 4 ? '.cols2' : n === 3 && spec.options.every(function (o) { return F.GENDER[String(o).toLowerCase()]; }) ? '.cols1' : n === 3 && spec.options.every(function (o) { return String(o).length <= 7; }) ? '.cols3' : n === 2 ? '.row2' : '.cols2'), { role: 'group', 'aria-label': 'Opciones', lang: optLang || null });
     spec.options.forEach(function (o, oi) {
-      var badge = F.genderBadge(o, false);
+      var badge = item && item.skill === 'genero' ? F.genderBadge(o, false) : null;   // color sólo cuando se elige el GÉNERO (no en un relativo «der»)
       var noun = !badge && /^(der|die|das)\s+\S/i.test(o);   // «der Name»: artículo con color y forma
       grid.appendChild(h('button.btn.opt' + (badge ? '.' + F.genderClass(o) : '') + (noun ? '.noun' : ''), { type: 'button', 'data-opt': o, 'data-k': String(oi + 1), onclick: function () { if (done) return; done = true; tapFx(cb); cb.onSubmit(o); } }, badge, h('span.lbl', noun ? F.rich(o) : o)));
     });

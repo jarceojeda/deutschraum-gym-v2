@@ -26,6 +26,8 @@
   function mount(root, ctx) {
     var win = ctx.win, doc = win.document, eng = ctx.engine, prefs = ctx.prefs, rules = D.rules.create(eng.store, ctx.concepts, ctx.reglas);
     U.doc = doc;
+    // Léxico de géneros (sustantivo → der/die/das) desde los ejercicios de Género: el color de género sale de aquí (R04).
+    (function () { var lex = {}; eng.store.all.forEach(function (it) { if (it.skill === 'genero' && it.lemma && F.GENDER[it.answer]) lex[it.lemma] = it.answer; }); F.setLexicon(lex); })();
     var S = { screen: 'home', module: prefs.get('module') || 'verben', size: prefs.get('size') || 10, session: null, cur: null, saveError: null, warnings: [] };
     var ret = D.retention.create(prefs, function () { return win.Date.now(); });
     var voice = D.voice.create(win, prefs);
@@ -169,7 +171,7 @@
         box.appendChild(h('div.p-big', h('span.blank', '___'), ' ', v.prompt));
       } else if (v.module === 'artikel') {
         var m = /^(der|die|das)\s+(.*)$/i.exec(v.prompt);
-        box.appendChild(h('div.p-big', m ? [F.genderBadge(m[1]), ' ', m[2]] : v.prompt));
+        box.appendChild(h('div.p-big', m ? [F.fits(m[1], m[2].split(/\s/)[0]) ? F.genderBadge(m[1]) : m[1], ' ', m[2]] : v.prompt));
       } else if (v.type === 'minimal-pair') {
         String(v.prompt).split('↔').forEach(function (line) { box.appendChild(h('div.p-big.p-sent.p-pair', sentNodes(line.trim()))); });
       } else {
@@ -319,7 +321,7 @@
       var s = S.session, item = f.item;
       S.cur.fb = f; cancelAuto();
       var body = [];
-      var ck = F.caseOf(item), ansNodes = F.rich(expectedText(item), { case: ck }), cb = ck ? F.caseBadge(ck) : null;
+      var ck = F.caseOf(item), ansNodes = F.rich(expectedText(item), { case: ck, noun: item.skill === 'genero' ? item.lemma : null }), cb = ck ? F.caseBadge(ck) : null;
       var say = voice.available() ? h('button.btn.icon.say', { type: 'button', id: 'say', 'aria-label': 'Escuchar en alemán', onclick: function () { var r = voice.speakItem(item); if (!r.ok) toast('No se pudo reproducir el audio.', 'warn'); } }, '🔊') : null;
       var autoOn = f.ok && prefs.get('auto') && !(f.out.finished || s.done()), ms = ctx.autoMs == null ? 1400 : ctx.autoMs;
       var par = f.extra && f.extra.rows ? paradigmNode(f.extra.rows) : null;
@@ -419,7 +421,7 @@
         failed.slice(0, 8).forEach(function (id) {
           var it = eng.store.byId[id], ck = F.caseOf(it), line = rules.oneLine(it), cap = rules.capsule(it);
           blocks.push(h('div.sum-card.fail', { 'data-id': id },
-            h('div.fail-p', it.prompt.replace(/_{2,}/g, '___')), h('div.fail-a', F.rich(expectedText(it), { case: ck }), ck ? F.caseBadge(ck) : null),
+            h('div.fail-p', it.prompt.replace(/_{2,}/g, '___')), h('div.fail-a', F.rich(expectedText(it), { case: ck, noun: it.skill === 'genero' ? it.lemma : null }), ck ? F.caseBadge(ck) : null),
             line ? h('div.fail-l', line) : null,
             h('button.btn.secondary.fail-b', { type: 'button', 'data-rule': id, onclick: function () { openRule(it); } }, cap ? 'Ver regla' : 'Ver tema')));
         });

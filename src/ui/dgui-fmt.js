@@ -1,7 +1,8 @@
 /* dgui-fmt.js — color + forma para género (der ● die ◆ das ⬢, plural ▲) y caso (N/A/D/G con letra).
  * Nunca solo color: cada insignia lleva forma o letra y la palabra escrita. El caso sólo se pinta cuando ya se conoce
- * (tras responder) para no filtrar la respuesta. Nota: der/die/das se pintan por su género nominativo; en otros casos
- * (p. ej. «der» dativo femenino) el color sigue siendo el de la palabra, no el del caso. */
+ * (tras responder) para no filtrar la respuesta. El color de género de der/die/das sale del SUSTANTIVO (léxico F.LEX, armado con
+ * los ejercicios de Género): sólo se pinta si el artículo coincide con el género del sustantivo que sigue («der Tisch»).
+ * «an der Wand», «Die Kinder», «mit der ich…» van sin color (C-B02): nunca se deduce el género de la forma escrita. */
 (function (g) {
   'use strict';
   var U = g.DGUI.util, h = U.h, F = {};
@@ -39,12 +40,30 @@
     if (item.module === 'verben' || item.module === 'artikel' || item.module === 'deklination' || item.module === 'praepositionen' || item.module === 'konnektoren' || item.module === 'satzbau') return 'de';
     return null;
   };
+  F.LEX = Object.create(null);
+  F.setLexicon = function (map) { F.LEX = Object.create(null); Object.keys(map || {}).forEach(function (k) { F.LEX[k] = map[k]; }); };
+  // ¿El artículo der/die/das es el del género del sustantivo? (sustantivo desconocido o plural: no se sabe → false)
+  F.fits = function (art, noun) { return !!noun && F.LEX[noun] === String(art).toLowerCase(); };
+  var WORD = /^([^\wäöüÄÖÜß]*)([\wäöüÄÖÜß]+)([^\wäöüÄÖÜß]*)$/;
+  // Sustantivo que acompaña al artículo en la posición i: salta hasta 2 adjetivos («der kleine Tisch»); se corta en puntuación.
+  function nounAfter(toks, i) {
+    var m0 = WORD.exec(toks[i]); if (m0 && m0[3]) return null;
+    for (var j = i + 1, adj = 0; j < toks.length; j++) {
+      if (!toks[j].trim()) continue;
+      var m = WORD.exec(toks[j]); if (!m || m[1]) return null;
+      if (/^[A-ZÄÖÜ]/.test(m[2])) return m[2];
+      if (adj < 2 && /^[a-zäöüß]+(e|en|er|es|em)$/.test(m[2]) && !m[3] && !F.GENDER[m[2]]) { adj++; continue; }
+      return null;
+    }
+    return undefined;   // no hay nada después (respuesta suelta)
+  }
   F.rich = function (text, o) {
     o = o || {}; var out = [], toks = String(text == null ? '' : text).split(/(\s+)/), marked = false;
-    toks.forEach(function (t) {
-      var m = /^([^\wäöüÄÖÜß]*)([\wäöüÄÖÜß]+)([^\wäöüÄÖÜß]*)$/.exec(t);
+    toks.forEach(function (t, ti) {
+      var m = WORD.exec(t);
       if (!m) { out.push(t); return; }
-      var core = m[2], b = F.GENDER[core.toLowerCase()] ? F.genderBadge(core) : null;
+      var core = m[2], b = null;
+      if (F.GENDER[core.toLowerCase()]) { var nn = nounAfter(toks, ti); if (nn === undefined) nn = o.noun || null; if (F.fits(core, nn)) b = F.genderBadge(core); }
       if (o.case && CASE_FORMS.test(core)) { b = h('span.ctok.' + F.CASE[o.case].cls, core, h('sup', { 'aria-hidden': 'true' }, F.CASE[o.case].letter)); marked = true; }
       if (b) out.push(m[1], b, m[3]); else out.push(t);
     });
