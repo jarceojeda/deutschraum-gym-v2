@@ -74,6 +74,7 @@ test('pantalla: prep-031 dos veces con «zur = zu der» a la vista → «Mi prog
   const dom = abrirApp({ ajustes: { auto: false } }); const w = dom.window, d = w.document;
   for (let k = 0; k < 2; k++) {
     w.DGUI.app.start({ kind: 'ids', ids: ['prep-031'] });
+    d.querySelector('#ver-pista').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));   // la pista con la respuesta, abierta
     d.querySelector('[data-opt="zur"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   }
   const st = w.DGUI.engine.state().items['prep-031'];

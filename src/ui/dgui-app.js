@@ -161,7 +161,7 @@
     function sentNodes(text) {
       return String(text).split(/_{2,}/).reduce(function (acc, sg, i) { if (i) acc.push(h('span.blank', '___')); acc.push(F.rich(sg)); return acc; }, []);
     }
-    function promptNode(v, item) {
+    function promptNode(v, item, tras) {   // tras = ya se respondió (feedback): la pista se muestra siempre
       var box = h('div.qbody'), pl = F.langOf(item, 'prompt'); if (pl) box.setAttribute('lang', pl);   // lector de pantalla: voz alemana o española según el texto
       var parts = String(v.prompt).split(' · ');
       if (v.module === 'verben' && parts.length === 3) {
@@ -181,7 +181,11 @@
       if (v.module === 'verben' && ctx.verbos && ctx.verbos[parts[0]]) box.appendChild(h('div.p-es', { 'data-verb-es': parts[0] }, '= ' + ctx.verbos[parts[0]]));   // significado del verbo (todas las habilidades)
       if (v.type === 'order' && item.translation) box.appendChild(h('div.p-tr', '“' + item.translation + '”'));
       if (v.showTranslation && v.translation) box.appendChild(h('div.p-tr', '“' + v.translation + '”'));
-      if (v.hint) box.appendChild(h('div.p-hint', v.hint));
+      if (v.hint && !tras && pistaRevela(item, v.hint)) {
+        // R08: la pista contiene la respuesta → sólo a pedido; abrirla cuenta como ayuda (S.cur.pistaVista)
+        var vp = h('button.btn.ghost.ver-pista', { type: 'button', id: 'ver-pista', onclick: function () { if (S.cur) S.cur.pistaVista = true; vp.parentNode.replaceChild(h('div.p-hint', v.hint), vp); } }, 'Ver pista');
+        box.appendChild(vp);
+      } else if (v.hint) box.appendChild(h('div.p-hint', v.hint));
       return box;
     }
     /* ---------- tablas de referencia que se retiran (Deklination) ---------- */
@@ -247,7 +251,7 @@
       var spec = again ? again.spec : D.variants.pick(item, v, { store: eng.store, rnd: ctx.rnd, mode: S.mode, last: S.lastSpec, level: ladderLevel(item) });
       if (again && again.prefill != null) spec = Object.assign({}, spec, { prefill: again.prefill });
       S.lastSpec = spec;
-      S.cur = { view: v, item: item, spec: spec, fb: null };
+      S.cur = { view: v, item: item, spec: spec, fb: null, pistaVista: !!(again && S.cur && S.cur.pistaVista) };   // «Casi»: se conserva si la pista ya se abrió
       var inp = I.mount(spec, item, { rnd: ctx.rnd, tap: function () { buzz(HAP.tap); }, onSubmit: function (resp, extra) { submit(resp, extra); }, onGiveUp: giveUp });
       var tags = h('div.tags', S.kind === 'module' ? null : h('span.tag.mod', modName(v.module)), h('span.tag', D.rules.skillLabel(v.skill)), h('span.tag', v.level), v.retry ? h('span.tag.retry', 'Otra vez') : null);
       var tinfo = tableInfo(item), withTable = !!tinfo && tinfo.level !== 'ninguna';
@@ -255,7 +259,7 @@
       var cap = rules.capsule(item), auto = !!cap && prefs.get('ruleFirst') !== false && !dominated(item) && !withTable;
       var slot = h('div.why-slot'), open = auto, showAll = !!tinfo && tinfo.level === 'completa';
       // R07: ¿hubo ayuda visible que revela la respuesta antes de responder? (regla abierta, tabla completa, pista que contiene la respuesta)
-      S.cur.ayuda = function () { return (open && !!cap) || (withTable && showAll) || pistaRevela(item, v.hint); };
+      S.cur.ayuda = function () { return (open && !!cap) || (withTable && showAll) || !!S.cur.pistaVista; };
       var why = h('button.btn.secondary.why', { type: 'button', id: 'why', 'aria-expanded': 'false', onclick: function () {
         if (!cap) { toast('Todavía no hay regla escrita para este tema.'); return; }
         open = !open; paint();
@@ -351,7 +355,7 @@
       var next = h('button.btn.primary.big', { type: 'button', id: 'next', onclick: go }, f.out.finished || s.done() ? 'Ver resumen' : 'Siguiente');
       var pause = autoOn ? h('button.btn.secondary', { type: 'button', id: 'pause', onclick: function () { cancelAuto(); var bar = root.querySelector('.autobar'); if (bar) bar.parentNode.removeChild(bar); this.parentNode.removeChild(this); } }, '⏸ Pausar') : null;
       var dock = h('div.dock-in', h('div.row', f.ok ? pause : h('button.btn.secondary', { type: 'button', id: 'rule', onclick: function () { openRule(item); } }, 'Ver regla'), next));
-      var q = h('div.qcard.still', promptNode(f.view, item));
+      var q = h('div.qcard.still', promptNode(f.view, item, true));
       sessionFrame([q].concat(body), dock);
       var nb = root.querySelector('#next'); if (nb && nb.focus) nb.focus({ preventScroll: true });
       if (autoOn) S.timer = win.setTimeout(go, ms);

@@ -111,7 +111,7 @@ Cada paso = prueba que falla + cambio acotado + `npm test` completo (≈ 2 min c
   - *Verificación:* Node + jsdom. Lo que se siente en el tren, sólo Jorge.
   - *revisor-contenido:* no (textos de interfaz; se revisan a ojo).
 
-- [ ] **Paso 8 · R08 · Pistas con la respuesta, a pedido**
+- [x] **Paso 8 · R08 · Pistas con la respuesta, a pedido**
   - *Qué cambia:* `src/ui/dgui-app.js` (`promptNode`: si la pista contiene la respuesta, en vez de mostrarla aparece «Ver pista»; tocarla la muestra y marca `ayuda`; después de responder la pista se ve en el feedback). La traducción **no** se oculta (G-B05: puede ser necesaria para decidir).
   - *Prueba que falla primero:* e2e jsdom: en `prep-031` no se ve «zur = zu der» antes de responder; tras «Ver pista» sí, y el acierto se registra como asistido; en un ítem cuya pista no contiene la respuesta, la pista se ve como hoy.
   - *Hecho cuando:* prueba verde; `audit-ux` sin hallazgos (botón ≥ 48 px).
