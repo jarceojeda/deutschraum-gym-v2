@@ -253,7 +253,9 @@
       var tinfo = tableInfo(item), withTable = !!tinfo && tinfo.level !== 'ninguna';
       // la tabla es la ayuda principal de Deklination: con tabla visible la regla no se abre sola (queda en «¿Por qué?») para que quepa en pantalla
       var cap = rules.capsule(item), auto = !!cap && prefs.get('ruleFirst') !== false && !dominated(item) && !withTable;
-      var slot = h('div.why-slot'), open = auto;
+      var slot = h('div.why-slot'), open = auto, showAll = !!tinfo && tinfo.level === 'completa';
+      // R07: ¿hubo ayuda visible que revela la respuesta antes de responder? (regla abierta, tabla completa, pista que contiene la respuesta)
+      S.cur.ayuda = function () { return (open && !!cap) || (withTable && showAll) || pistaRevela(item, v.hint); };
       var why = h('button.btn.secondary.why', { type: 'button', id: 'why', 'aria-expanded': 'false', onclick: function () {
         if (!cap) { toast('Todavía no hay regla escrita para este tema.'); return; }
         open = !open; paint();
@@ -262,7 +264,6 @@
       paint();
       var tslot = h('div.tbl-slot');
       if (withTable) {
-        var showAll = tinfo.level === 'completa';
         (function paintT() {
           U.clear(tslot);
           tslot.appendChild(tableNode(tinfo, { masked: showAll ? [] : TB.maskedRows(tinfo.loc, tinfo.table) }));
@@ -275,7 +276,7 @@
     function submit(resp, extra) {
       var s = S.session, item = S.cur.item, v = S.cur.view, spec = S.cur.spec;
       var out;
-      try { out = s.answer(resp, { mode: S.mode }); } catch (e) { toast('Error: ' + e.message); return; }
+      try { out = s.answer(resp, { mode: S.mode, ayuda: !!(S.cur.ayuda && S.cur.ayuda()), kind: spec && spec.kind }); } catch (e) { toast('Error: ' + e.message); return; }
       S.answeredAny = true;
       noteSave(out);
       if (out.almost) { buzz(HAP.warn); return question('Casi. Revisa una letra e inténtalo otra vez.', { spec: spec, prefill: typeof resp === 'string' ? resp : '' }); }
@@ -283,6 +284,15 @@
       buzz(ok ? HAP.ok : HAP.bad);
       feedback({ ok: ok, out: out, item: item, view: v, resp: resp, gaveUp: false, extra: extra, spec: spec });
     }
+    // ¿La pista contiene la respuesta? («zur = zu der» en prep-031, «über + Akk» en gx-prep-zeit-022)
+    function pistaRevela(item, hint) {
+      if (!hint || item.type === 'order' || item.type === 'minimal-pair') return false;
+      var a = U.nfc(String(item.answer || '')).toLowerCase().trim(); if (!a) return false;
+      var t = U.nfc(String(hint)).toLowerCase(), i = t.indexOf(a), re = /[a-zäöüß0-9]/;
+      while (i >= 0) { if (!re.test(t.charAt(i - 1) || ' ') && !re.test(t.charAt(i + a.length) || ' ')) return true; i = t.indexOf(a, i + 1); }
+      return false;
+    }
+    api.pistaRevela = pistaRevela;
     function noteSave(out) {
       if (out.saveError) { if (!S.saveError) buzz(HAP.warn); S.saveError = out.saveError; } else if (S.saveError) S.saveError = null;
     }
@@ -406,7 +416,7 @@
       blocks.push(h('div.sum-score', h('div.sum-big', sm.correct + '/' + sm.answered), h('div.sum-sub', sm.answered ? pct + ' % de aciertos al primer intento' : 'Sin respuestas esta vez')));
       if (info.streak > 0 && sm.answered > 0) blocks.push(h('div.sum-card.streak', { id: 'streak-card' }, h('strong', 'Racha: ' + info.streak + (info.streak === 1 ? ' día' : ' días')), info.perdonado ? h('span.hint', ' · perdoné un día que faltaste (1 por semana)') : null));
       info.badges.forEach(function (b) { blocks.push(h('div.sum-card.badge', { 'data-badge': b.id }, h('strong', 'Logro: ' + b.title), h('span.hint', ' · ' + b.detail))); });
-      if (sm.newUnits > 0) blocks.push(h('div.sum-card.learn', h('strong', 'Hoy aprendiste ' + sm.newUnits + (sm.newUnits === 1 ? ' cosa' : ' cosas') + ' que ayer no sabías.')));
+      if (sm.newUnits > 0) blocks.push(h('div.sum-card.learn', h('strong', 'Acertaste por primera vez ' + sm.newUnits + (sm.newUnits === 1 ? ' cosa.' : ' cosas.'))));
       if (sm.rescued && sm.rescued.length) {
         blocks.push(h('div.sum-card.rescue', h('strong', 'Rescataste ' + sm.rescued.length + (sm.rescued.length === 1 ? ' ejercicio' : ' ejercicios') + ' que fallabas.'),
           h('ul', sm.rescued.slice(0, 6).map(function (id) { var it = eng.store.byId[id]; return h('li', it ? it.prompt + ' → ' + expectedText(it) : id); }))));
@@ -494,7 +504,7 @@
       var per = {}; eng.store.modules().forEach(function (m) {
         var total = 0, seen = 0, mast = 0, lem = {}; (eng.store.unitsByModule[m] || []).forEach(function (u) {
           total++; var us = st.units[u.unit]; if (us && us.n > 0) seen++;
-          if (us && us.s === 'r' && us.r >= 2) { mast++; if (u.lemma) lem[u.lemma] = true; }
+          if (eng.unidadDominada(u.unit)) { mast++; if (u.lemma) lem[u.lemma] = true; }   // R07: la misma definición que el motor
         }); per[m] = { total: total, seen: seen, mast: mast, lemmas: Object.keys(lem).length };
       });
       var acc = stats.answered ? Math.round(100 * stats.correct / stats.answered) : null;
@@ -513,7 +523,7 @@
       shell('Mi progreso', [iconBtn('Volver', '←', home), brand('Mi progreso', (stats.sessions || 0) + ((stats.sessions || 0) === 1 ? ' sesión' : ' sesiones'))], null,
         [h('div.pg-grid', stat((per.wortschatz || {}).mast || 0, 'palabras dominadas', 'pg-words'), stat((per.verben || {}).lemmas || 0, 'verbos con un tiempo dominado', 'pg-verbs'), stat(acc == null ? '—' : acc + ' %', 'aciertos', 'pg-acc'), stat(stats.rescued || 0, 'errores rescatados', 'pg-rescued')),
           h('h2.sec-h', 'Tu semana · ' + week + (week === 1 ? ' ejercicio' : ' ejercicios')), bars,
-          h('p.hint', 'Racha: ' + (ret.current().streak || 0) + ' día(s) · mejor: ' + (ret.state().best || 0) + '. «Dominado» = repasado con éxito 2 veces.'),
+          h('p.hint', 'Racha: ' + (ret.current().streak || 0) + ' día(s) · mejor: ' + (ret.state().best || 0) + '. «Dominado» = acertado a la primera, sin ayuda a la vista y rápido (hasta 4 s eligiendo, 8 s escribiendo o armando) en 3 días distintos.'),
           h('h2.sec-h', 'Por módulo'), mods],
         [h('div.dock-in', h('button.btn.primary.big', { type: 'button', onclick: home }, 'Listo'))]);
     }

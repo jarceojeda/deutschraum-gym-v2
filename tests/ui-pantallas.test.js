@@ -285,10 +285,10 @@ test('el tema guardado y el progreso sobreviven a recargar la página', () => {
   assert.equal(b.eng.state().sessionCounter, 1);
 });
 
-test('el resumen muestra «aprendiste», rescatados y errores por tipo tras una segunda sesión', () => {
+test('el resumen muestra «por primera vez», rescatados y errores por tipo tras una segunda sesión', () => {
   const u = boot(9);
   playSession(u, 'artikel', 10, () => true);
-  assert.ok(/Hoy aprendiste \d+ cosas? que ayer no sabías/.test(u.q('.sum-card.learn').textContent));
+  assert.ok(/Acertaste por primera vez \d+ cosas?\./.test(u.q('.sum-card.learn').textContent));
 });
 
 /* ---------- Bloque B: pantalla de inicio ---------- */

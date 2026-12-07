@@ -104,7 +104,7 @@ Cada paso = prueba que falla + cambio acotado + `npm test` completo (≈ 2 min c
 
 ### Bloque B · Evidencia honesta
 
-- [ ] **Paso 7 · R07 + R09 · Una sola definición de «dominado» y la ayuda cuenta como ayuda**
+- [x] **Paso 7 · R07 + R09 · Una sola definición de «dominado» y la ayuda cuenta como ayuda**
   - *Qué cambia:* `src/engine/engine.js` (`answer(resp, {mode, ayuda, kind})`: con `ayuda` el acierto se califica 1 en el repaso (como «casi»), no suma días rápidos; para respuestas construidas —letras, fichas, texto— «rápido» es ≤ 8 s (la calibración de T5c), para elegir ≤ 4 s; `engine.dominado(id)` = último intento correcto + acierto sin ayuda y rápido en ≥ 3 días distintos (DISEÑO P1); `engine.unidadDominada(unit)`); `src/ui/dgui-app.js` (la pantalla informa `ayuda` = tabla completa visible, cápsula abierta antes de responder o pista con la respuesta; «Mi progreso» y el resumen usan **sólo** `engine.dominado`; «Hoy aprendiste… que ayer no sabías» → «Primera vez correcta: N»; el texto de progreso explica la definición real).
   - *Prueba que falla primero:* `tests/dominio.test.js` (motor, reloj controlado): dos aciertos seguidos con ayuda → no dominado y nota 1; tres días rápidos sin ayuda → dominado; un fallo después → deja de estarlo; respuesta construida en 6 s cuenta como rápida, elección en 6 s no; progreso antiguo (sin campos nuevos) carga. e2e: `prep-031` dos veces con la pista visible → «Mi progreso» muestra 0 dominados.
   - *Hecho cuando:* pruebas verdes **y simulaciones con `sim/thresholds.js` intactos**. Si una simulación cae, **parar y explicar**.
