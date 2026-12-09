@@ -64,7 +64,7 @@
 - [x] **Paso 4 · Declinación**
   - decl-articulo, decl-adjetivo, adjektivendung-* (las 122 pistas en inglés pasan a español), kasus-*, genitiv-*, n-deklination y dativ-plural.
   - Las 68 explicaciones genéricas se vuelven concretas.
-- [ ] **Paso 5 · Verbos y pasado**
+- [x] **Paso 5 · Verbos y pasado**
   - Präsens/Präteritum (¿cambia la vocal con esta persona?), Partizip II (separable, inseparable, -ieren), auxiliar (cambio de lugar o de estado), pasado-*, Futur/Passiv/Konjunktiv II e Imperativ.
 - [ ] **Paso 6 · Artículos y limpieza de reglas**
   - Género (terminación o «se memoriza»), plural, indefinido, man/mir.

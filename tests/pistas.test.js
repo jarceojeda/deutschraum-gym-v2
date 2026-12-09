@@ -429,3 +429,72 @@ test('paso 4 (revisor) · la preposición de dos casos no decide: lo dice el ver
 test('paso 4 (revisor) · preposiciones con otra opción también válida: esa opción se retira', () => {
   const it = TODOS.find((i) => i.id.endsWith('quiz-u05-012')); assert.ok(!it.options.includes('um') && it.options.includes('gegen'));
 });
+
+/* ================= Paso 5 · Verbos y pasado ================= */
+const SK5 = { praesens: 1571, praeteritum: 1565, konjunktiv2: 414, plusquamperfekt: 360, futur: 360, 'partizip-ii': 263, hilfsverb: 263, passiv: 222, 'passiv-praeteritum': 222, imperativ: 189,
+  'pasado-conjugar-presente': 390, 'pasado-conjugar-perfekt': 390, 'pasado-pieza': 66, 'pasado-auxiliar': 66, 'pasado-participio': 66, 'pasado-conjugar-preteritum': 42, 'pasado-molde': 39, 'pasado-siete': 14, 'pasado-gerundio': 14 };
+const ITEMS5 = TODOS.filter((i) => i.module === 'verben' && i.skill in SK5);
+
+test('paso 5: cobertura esperada por habilidad (6.516 ítems)', () => {
+  for (const [sk, n] of Object.entries(SK5)) assert.equal(ITEMS5.filter((i) => i.skill === sk).length, n, sk);
+  assert.equal(ITEMS5.length, 6516);
+});
+test('paso 5: TODOS los ítems traen nivel 1 y nivel 2', () => {
+  const w = app();
+  for (const it of ITEMS5) {
+    assert.ok(R(w).pregunta(it), 'sin nivel 1: ' + it.id);
+    assert.ok(R(w).reglaAplicada(it), 'sin nivel 2: ' + it.id + ' (' + it.skill + ')');
+  }
+});
+test('paso 5: el nivel 1 no contiene la respuesta; ≤ 90; el 2 ≤ 160; NFC; sin undefined/jerga/inglés', () => {
+  const w = app();
+  for (const it of ITEMS5) {
+    const p = R(w).pregunta(it), q = R(w).reglaAplicada(it), bajo = p.toLowerCase();
+    const prop = (it.lemma || '').toLowerCase();   // el lema ya está en el enunciado: si coincide con la respuesta (haben/sein) no es una filtración
+    for (const a of it.accept) if (a.toLowerCase() !== prop) assert.ok(!new RegExp('(^|[^a-zäöüß])' + escRe(a) + '([^a-zäöüß]|$)').test(bajo), it.id + ' contiene «' + a + '»: ' + p);
+    assert.ok(p.length <= 90, it.id + ' (' + p.length + '): ' + p);
+    assert.ok(q.length <= 160, it.id + ' nivel 2 (' + q.length + '): ' + q);
+    for (const t of [p, q]) {
+      assert.equal(t, t.normalize('NFC'), 'NFC ' + it.id);
+      assert.doesNotMatch(t, /undefined|null|NaN|\[object/, it.id);
+      assert.doesNotMatch(t, /\b(accusative|dative|nominative|genitive|masculine|feminine|neuter)\b/i, 'inglés ' + it.id);
+      assert.doesNotMatch(t, /MEMORY|ALARMA|REUSE|ADUSO|Satzklammer|trigger/, 'jerga ' + it.id);
+    }
+  }
+});
+test('paso 5: el nivel 2 muestra la forma correcta del ítem (menos en pasado-*, que explica la regla)', () => {
+  const w = app();
+  for (const it of ITEMS5.filter((i) => !/^pasado-/.test(i.skill) && i.skill !== 'hilfsverb')) assert.ok(R(w).reglaAplicada(it).includes(it.answer), it.id + ' · ' + R(w).reglaAplicada(it));
+});
+test('paso 5: presente — vocal que cambia, verbos irregulares y -t/-d (casos concretos)', () => {
+  const w = app(), f = (re) => ITEMS5.find((i) => i.skill === 'praesens' && re.test(i.prompt));
+  assert.match(R(w).pregunta(f(/^fahren · praesens · du/)), /cambia la vocal con «du»/); assert.match(R(w).reglaAplicada(f(/^fahren · praesens · du/)), /cambia la vocal.*«fährst»/);
+  assert.match(R(w).pregunta(f(/^sein · praesens · ich/)), /muy irregular/);
+  assert.match(R(w).pregunta(f(/^arbeiten · praesens · du/)), /-t o -d/); assert.match(R(w).reglaAplicada(f(/^arbeiten · praesens · du/)), /una -e/);
+  assert.match(R(w).pregunta(f(/^machen · praesens · wir/)), /terminación lleva «wir»/);
+});
+test('paso 5: Partizip II — -ieren, prefijo inseparable, separable y ge-', () => {
+  const w = app(), f = (l) => ITEMS5.find((i) => i.skill === 'partizip-ii' && i.lemma === l);
+  assert.match(R(w).reglaAplicada(f('kritisieren')), /-ieren no llevan «ge-»/);
+  assert.match(R(w).reglaAplicada(f('erhalten')), /inseparable/);
+  assert.match(R(w).reglaAplicada(f('aufräumen')), /entre el prefijo y el verbo/);
+  assert.match(R(w).reglaAplicada(f('sagen')), /regular/); assert.match(R(w).reglaAplicada(f('geben')), /fuerte/);
+});
+test('paso 5: pasado — el nivel 1 conserva el significado del verbo y la regla del nivel 2 sale de su ítem (molde con su propio participio)', () => {
+  const w = app();
+  const c = ITEMS5.find((i) => i.skill === 'pasado-conjugar-perfekt'); assert.match(R(w).pregunta(c), /^«.+»/);
+  const m = ITEMS5.find((i) => i.skill === 'pasado-molde' && /Suppe gekocht/.test(i.answer)); assert.match(R(w).reglaAplicada(m), /gekocht/); assert.doesNotMatch(R(w).reglaAplicada(m), /gekauft/);
+});
+test('paso 5 · pantalla: un verbo de «verben» muestra el nivel 1 y «Ver regla» el nivel 2 como ayuda', () => {
+  const id = ITEMS5.find((i) => i.skill === 'praesens' && /^fahren · praesens · du/.test(i.prompt)).id;
+  const w = abrir(id), d = w.document;
+  assert.match(d.querySelector('#pista-n1').textContent, /cambia la vocal/);
+  assert.equal(d.querySelector('#pista-n2'), null);
+  click(d.querySelector('#ver-regla'));
+  assert.match(d.querySelector('#pista-n2').textContent, /fährst/);
+});
+test('paso 5 · pantalla: pasado conserva el significado del verbo en el nivel 1', () => {
+  const id = ITEMS5.find((i) => i.skill === 'pasado-conjugar-perfekt').id;
+  const w = abrir(id), d = w.document;
+  assert.match(d.querySelector('#pista-n1').textContent, /«ir/);
+});
