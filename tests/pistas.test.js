@@ -46,7 +46,7 @@ test('nivel 1 ≤ 90 caracteres y nivel 2 ≤ 160; NFC; sin undefined/null; nada
 test('el nivel 1 es propio del ítem: nombra su verbo y es distinto entre marcos', () => {
   const w = app(), vistos = new Set();
   for (const it of MOLDES) {
-    const verbo = /^«([^»]+)»/.exec(it.explanation)[1];
+    const verbo = /^«([^»]+)»/.exec(it.explanation)[1].split(' …')[0];
     assert.ok(R(w).pregunta(it).includes('«' + verbo + '»'), it.id);
     vistos.add(R(w).pregunta(it));
   }

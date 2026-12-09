@@ -183,7 +183,8 @@
     var m = item.meta;
     if (item.skill === 'molde' && m && m.uso === 'donde' && (m.situacion === 'wo' || m.situacion === 'wohin')) {
       var v = verboDe(item);
-      return v ? '¿«' + v + '» dice dónde está algo o hacia dónde va?' : null;
+      v = v.split(' …')[0];   // «hänge … an» → «hänge»
+      return v ? '¿«' + v + '» dice que algo está en un lugar o que se mueve a otro?' : null;
     }
     return null;
   };
