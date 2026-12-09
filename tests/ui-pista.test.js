@@ -7,26 +7,34 @@ afterEach(cerrarTodas);
 const click = (el) => el.dispatchEvent(new el.ownerDocument.defaultView.MouseEvent('click', { bubbles: true }));
 function abrir(id) { const w = abrirApp({ ajustes: { auto: false, ruleFirst: false } }).window; w.DGUI.app.start({ kind: 'ids', ids: [id] }); return w; }
 
-test('prep-031: «zur = zu der» no se ve antes de responder; hay un botón «Ver pista»', () => {
+// R08 sigue vigente para los ítems que aún no tienen pista en dos niveles (docs/PLAN-PISTAS.md): partículas, p. ej. «mal suaviza el imperativo».
+const ID = 'd244-part-005', PISTA = /mal suaviza el imperativo/;
+test('sin nivel 1 (aún): la pista con la respuesta no se ve antes de responder; hay un botón «Ver pista»', () => {
+  const w = abrir(ID), d = w.document;
+  assert.doesNotMatch(d.querySelector('.qcard').textContent, PISTA);
+  assert.ok(d.querySelector('#ver-pista'));
+});
+test('prep-031 (ya con dos niveles): ni «zur = zu der» ni «Ver pista»; el nivel 1 es una pregunta', () => {
   const w = abrir('prep-031'), d = w.document;
   assert.doesNotMatch(d.querySelector('.qcard').textContent, /zur = zu der/);
-  assert.ok(d.querySelector('#ver-pista'));
+  assert.equal(d.querySelector('#ver-pista'), null);
+  assert.ok(d.querySelector('#pista-n1'));
 });
 
 test('sin abrir la pista, acertar NO cuenta como asistido', () => {
-  const w = abrir('prep-031'), d = w.document;
-  click(d.querySelector('[data-opt="zur"]'));
-  assert.equal(w.DGUI.engine.state().items['prep-031'].ay, undefined);
-  assert.match(d.body.textContent, /zur = zu der/, 'después de responder la pista sí se ve');
+  const w = abrir(ID), d = w.document;
+  click(d.querySelector('[data-opt="mal"]'));
+  assert.equal(w.DGUI.engine.state().items[ID].ay, undefined);
+  assert.match(d.body.textContent, PISTA, 'después de responder la pista sí se ve');
 });
 
 test('al tocar «Ver pista» aparece y el acierto queda como asistido', () => {
-  const w = abrir('prep-031'), d = w.document;
+  const w = abrir(ID), d = w.document;
   click(d.querySelector('#ver-pista'));
-  assert.match(d.querySelector('.qcard').textContent, /zur = zu der/);
+  assert.match(d.querySelector('.qcard').textContent, PISTA);
   assert.equal(d.querySelector('#ver-pista'), null);
-  click(d.querySelector('[data-opt="zur"]'));
-  assert.equal(w.DGUI.engine.state().items['prep-031'].ay, 1);
+  click(d.querySelector('[data-opt="mal"]'));
+  assert.equal(w.DGUI.engine.state().items[ID].ay, 1);
 });
 
 test('una pista que no contiene la respuesta se sigue viendo como siempre', () => {

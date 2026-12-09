@@ -54,7 +54,7 @@
     - que «Ver regla» sí cuente;
     - la primera vez por tema;
     - y que `check-pwa` y `audit-ux` estén en verde (botones ≥ 48 px).
-- [ ] **Paso 2 · Preposiciones**
+- [x] **Paso 2 · Preposiciones**
   - Piezas, molde, wechsel-*, praep-wahl, praep-zeit, kontraktion, praep-artikel y verb-praeposition.
   - Verbos con Dativ/Akkusativ; Trampa.
   - La pista deja de repetir la traducción.

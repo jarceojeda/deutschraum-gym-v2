@@ -177,22 +177,80 @@
      Nivel 1 = la pregunta que decide (no contiene la respuesta). Nivel 2 = la regla aplicada a esta frase (sí la deja a la vista).
      Un ítem puede traer `pista1` / `pista2` en el JSON y entonces esas mandan. */
   function verboDe(item) { var m = /^«([^»]+)»/.exec(String(item.explanation || '')); return m ? m[1] : ''; }
+  var DOS_VIAS = { an: 1, auf: 1, hinter: 1, 'in': 1, neben: 1, 'über': 1, unter: 1, vor: 1, zwischen: 1 };
+  // Primer sustantivo (con mayúscula) que sigue al hueco: «Ich komme ___ Montag.» → Montag. Sin datos → null.
+  function sustDespues(item) {
+    var t = String(item.prompt || '').split(/_{2,}/)[1]; if (t == null) return null;
+    var w = t.match(/[A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]+/g); return w ? w[0] : null;
+  }
+  function tagPart(item, i) { return String(item.errorTag || '').split(':')[i] || ''; }
+  // Formas declinadas → forma de diccionario (para no delatar el caso con la terminación) y sustantivos que sólo se usan en plural.
+  var NOMBRE_BASE = { Busses: 'Bus', Wetters: 'Wetter', Regens: 'Regen', Monaten: 'Monate', 'Büchern': 'Bücher' };
+  var NOMBRE_PLURAL = { 'Bücher': 1, Kinder: 1, Frauen: 1, Ferien: 1, Monate: 1 };
+  function conNombre(base, con, sin) {
+    var n = sustDespues(base); if (!n) return sin;
+    n = NOMBRE_BASE[n] || n;
+    if (NOMBRE_PLURAL[n]) con = con.replace('de qué género es %', 'si % es singular o plural').replace('el género de %', 'si % es singular o plural');
+    return con.replace('%', '«' + n + '»');
+  }
+  var CASO_L = { Dat: 'Dativ', Akk: 'Akkusativ', Gen: 'Genitiv', Nom: 'Nominativ' };
+  // Nivel 1 de las preposiciones, los verbos con Dativ/Akkusativ y las piezas: la pregunta que decide, con lo que trae el ítem.
+  function preguntaPrep(item, m) {
+    switch (item.skill) {
+      case 'piezas':
+        if (!m || !m.base || !m.sustantivo) return null;
+        if (m.base === 'bis' && /^bis z/.test(item.answer || '')) return '¿Hasta dónde llega? Fíjate en «' + m.sustantivo + '».';
+        if (/^(nach|zu) Hause$/.test(item.answer || '')) return '¿Dice hacia dónde vas o dónde estás?';
+        return (DOS_VIAS[m.base] ? '¿La acción dice dónde está algo o hacia dónde va?' : '¿Qué preposición y qué caso pide este sentido?') +
+          (!m.genero ? '' : m.genero === 'pl' ? ' Mira que el sustantivo es plural.' : ' Mira el género de «' + m.sustantivo + '».');
+      case 'wechsel-wo': case 'wechsel-wohin':
+        return conNombre(item, '¿El verbo dice dónde está algo o hacia dónde va? ¿Y el género de %?', '¿El verbo dice dónde está algo o hacia dónde va?');
+      case 'praep-wahl': return conNombre(item, '¿Qué relación hay con %: lugar, tiempo, medio, compañía, destino…?', '¿Qué relación expresa la frase: lugar, tiempo, medio, compañía, destino…?');
+      case 'kontraktion': return conNombre(item, '¿Qué preposición y qué artículo de % se juntan en una sola palabra?', '¿Qué preposición y qué artículo se juntan en una sola palabra?');
+      case 'praep-artikel': { var pr = tagPart(item, 1); if (!pr) return null; return conNombre(item, '¿Qué caso pide «' + pr + '» y de qué género es %?', '¿Qué caso pide «' + pr + '»?'); }
+      case 'praep-zeit': return conNombre(item, '¿Qué tipo de tiempo es %: día, mes, hora, duración, límite o inicio?', '¿Qué tipo de tiempo expresa la frase: día, mes, hora, duración, límite o inicio?');
+      case 'verb-praeposition': { var vm = /^(.+) \+ ___$/.exec(item.hint || ''), v = vm ? vm[1] : tagPart(item, 1); return v ? '¿Con qué preposición se usa «' + v + '»? Se aprende junto con el verbo.' : null; }
+      case 'verb-praeposition-artikel': { var am = /^(.+) \+ (Dativ|Akkusativ)$/.exec(item.hint || ''); if (!am) return null; return conNombre(item, '¿Qué caso pide «' + am[1] + '» y de qué género es %?', '¿Qué caso pide «' + am[1] + '»?'); }
+      case 'verbo-dativ': case 'verbo-akkusativ':
+        return m && m.lema ? '¿«' + m.lema + '» actúa directo sobre alguien o algo (wen/was) o se dirige a alguien (wem)?' : null;
+    }
+    return null;
+  }
+  function reglaPrep(item, m) {
+    if (item.skill === 'piezas' && /^(nach|zu) Hause$/.test(item.answer || '')) return 'Expresiones fijas: «nach Hause» = hacia casa; «zu Hause» = en casa.';
+    if (item.skill === 'piezas' && m && m.base === 'bis' && /^bis z/.test(item.answer || '')) return '«bis» va con «zu» + Dativ (se une: zum, zur): ' + item.answer + '.';
+    if (item.skill === 'piezas' && m && m.base && m.caso && !GEN_S[m.genero]) return '«' + m.base + '» pide ' + CASO_L[m.caso] + ': ' + item.answer + '.';
+    if (item.skill === 'piezas' && m && m.base && m.sustantivo && m.caso && GEN_S[m.genero]) {
+      var via = DOS_VIAS[m.base] ? ' (' + (m.caso === 'Dat' ? 'dónde está' : 'hacia dónde va') + ')' : '';
+      return '«' + m.base + '» pide ' + CASO_L[m.caso] + via + '; «' + m.sustantivo + '» es ' + GEN_S[m.genero] + ': ' + item.answer + '.';
+    }
+    if ((item.skill === 'wechsel-wo' || item.skill === 'wechsel-wohin') && sustDespues(item) && item.answer)
+      return (item.skill === 'wechsel-wo' ? 'Dónde está algo → Dativ: ' : 'Hacia dónde va algo → Akkusativ: ') + item.answer + ' ' + sustDespues(item) + '.';
+    if (item.skill === 'praep-zeit' && item.hint && /_{2,}/.test(item.prompt || '') && item.answer) { var fr = String(item.prompt).replace(/_{2,}/, item.answer); return item.hint.replace(/\.$/, '') + ': ' + fr.charAt(0).toUpperCase() + fr.slice(1); }
+    if (item.skill === 'verbo-dativ' && m && m.lema && m.dat) return '«' + m.lema + '» pide Dativ (¿wem?): ' + m.dat + '.';
+    if (item.skill === 'verbo-akkusativ' && m && m.lema && m.objeto) return '«' + m.lema + '» lleva Akkusativ (¿wen? ¿was?): ' + m.objeto + '.';
+    return null;
+  }
+  var CON_EXPLICACION = { 'wechsel-wo': 1, 'wechsel-wohin': 1, 'praep-wahl': 1, kontraktion: 1, 'praep-artikel': 1, 'praep-zeit': 1, 'verb-praeposition': 1, 'verb-praeposition-artikel': 1 };
   R.pregunta = function (item) {
     if (!item) return null;
     if (item.pista1) return item.pista1;
     var m = item.meta;
     if (item.skill === 'molde' && m && m.uso === 'donde' && (m.situacion === 'wo' || m.situacion === 'wohin')) {
       var v = verboDe(item);
+      if (!v) return null;
       v = v.split(' …')[0];   // «hänge … an» → «hänge»
-      return v ? '¿«' + v + '» dice que algo está en un lugar o que se mueve a otro?' : null;
+      return '¿«' + v + '» dice que algo está en un lugar o que se mueve a otro?';
     }
-    return null;
+    return preguntaPrep(item, m);
   };
   R.reglaAplicada = function (item) {
     if (!item) return null;
     if (item.pista2) return item.pista2;
     var m = item.meta;
     if (item.skill === 'molde' && m && m.uso === 'donde' && verboDe(item) && item.explanation) return item.explanation;
+    var r = reglaPrep(item, m); if (r) return r;
+    if ((CON_EXPLICACION[item.skill] || item.pista1) && item.explanation) return item.explanation;
     return null;
   };
   // «Ver primera letra» (Wortschatz, modo Escribir). El artículo no se regala: es justo lo que se aprende. Pronunciación no aplica.

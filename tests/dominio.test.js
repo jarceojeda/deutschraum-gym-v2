@@ -76,11 +76,11 @@ test('progreso antiguo (sin campos nuevos) carga y responde sin errores', () => 
   assert.equal(b.eng.state().items[ID].ay, 1);
 });
 
-test('pantalla: prep-031 dos veces con «zur = zu der» a la vista → «Mi progreso» muestra 0 dominados', () => {
+test('pantalla: prep-031 dos veces con la regla (nivel 2) a la vista → «Mi progreso» muestra 0 dominados', () => {
   const dom = abrirApp({ ajustes: { auto: false } }); const w = dom.window, d = w.document;
   for (let k = 0; k < 2; k++) {
     w.DGUI.app.start({ kind: 'ids', ids: ['prep-031'] });
-    d.querySelector('#ver-pista').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));   // la pista con la respuesta, abierta
+    d.querySelector('#ver-regla').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));   // la regla aplicada (nivel 2), abierta
     d.querySelector('[data-opt="zur"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   }
   const st = w.DGUI.engine.state().items['prep-031'];

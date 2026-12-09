@@ -182,13 +182,13 @@
       if (v.module === 'verben' && ctx.verbos && ctx.verbos[parts[0]]) box.appendChild(h('div.p-es', { 'data-verb-es': parts[0] }, '= ' + ctx.verbos[parts[0]]));   // significado del verbo (todas las habilidades)
       if (v.type === 'order' && item.translation) box.appendChild(h('div.p-tr', '“' + item.translation + '”'));
       if (v.showTranslation && v.translation) box.appendChild(h('div.p-tr', '“' + v.translation + '”'));
-      if (v.hint && !tras && pistaRevela(item, v.hint)) {
+      var p1 = !tras && D.rules.pregunta(item);   // con pista en dos niveles, la pista vieja (que repetía la traducción o daba la respuesta) ya no se muestra antes de responder
+      if (p1) { /* nivel 1 más abajo */ } else if (v.hint && !tras && pistaRevela(item, v.hint)) {
         // R08: la pista contiene la respuesta → sólo a pedido; abrirla cuenta como ayuda (S.cur.pistaVista)
         var vp = h('button.btn.ghost.ver-pista', { type: 'button', id: 'ver-pista', onclick: function () { if (S.cur) S.cur.pistaVista = true; vp.parentNode.replaceChild(h('div.p-hint', v.hint), vp); } }, 'Ver pista');
         box.appendChild(vp);
       } else if (v.hint && !(v.showTranslation && v.translation && v.hint.indexOf('«' + v.translation + '»') >= 0)) box.appendChild(h('div.p-hint', v.hint));   // R12: no repetir la traducción
       // Pista en dos niveles (PLAN-PISTAS): el nivel 1 (la pregunta que decide) se ve siempre y NO es ayuda; «Ver regla» abre el nivel 2 y SÍ lo es.
-      var p1 = !tras && D.rules.pregunta(item);
       if (p1) {
         var p2 = D.rules.reglaAplicada(item);
         box.appendChild(h('div.p-hint.p-pista', { id: 'pista-n1' }, p1));

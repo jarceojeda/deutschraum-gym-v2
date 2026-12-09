@@ -138,3 +138,102 @@ test('Por toques (no Escribir) no hay «Ver primera letra»', () => {
   const w = abrir('wz-md009-38-produccion', { auto: false, entry: 'touch' });
   assert.equal(w.document.querySelector('#ver-letra'), null);
 });
+
+/* ================= Paso 2 · Preposiciones, verbos con Dativ/Akkusativ y Trampa ================= */
+const TODOS = fs.readdirSync(path.join(RAIZ, 'content')).flatMap((t) => {
+  const d = path.join(RAIZ, 'content', t);
+  return fs.statSync(d).isDirectory() ? fs.readdirSync(d).filter((f) => f.endsWith('.json')).map((f) => path.join('content', t, f)) : [];
+}).flatMap((f) => { try { const j = JSON.parse(fs.readFileSync(path.join(RAIZ, f), 'utf8')); return j.kind === 'items' ? j.items : []; } catch { return []; } });
+const PASO2 = ['piezas', 'praep-wahl', 'wechsel-wo', 'wechsel-wohin', 'kontraktion', 'praep-artikel', 'praep-zeit', 'verb-praeposition', 'verb-praeposition-artikel', 'verbo-dativ', 'verbo-akkusativ', 'trampa'];
+const ITEMS2 = TODOS.filter((i) => PASO2.includes(i.skill));
+
+test('paso 2: cada habilidad cubierta existe y suma los ítems esperados', () => {
+  const n = (s) => ITEMS2.filter((i) => i.skill === s).length;
+  assert.deepEqual(PASO2.map(n), [214, 45, 37, 37, 32, 24, 25, 38, 28, 30, 30, 53]);
+});
+test('paso 2: TODOS los ítems cubiertos traen nivel 1 y nivel 2', () => {
+  const w = app();
+  for (const it of ITEMS2) {
+    assert.ok(R(w).pregunta(it), 'sin nivel 1: ' + it.id);
+    assert.ok(R(w).reglaAplicada(it), 'sin nivel 2: ' + it.id);
+  }
+});
+test('paso 2: el nivel 1 nunca contiene la respuesta, una forma aceptada ni una opción correcta; ≤ 90; el 2, ≤ 160', () => {
+  const w = app();
+  for (const it of ITEMS2) {
+    const p = R(w).pregunta(it), q = R(w).reglaAplicada(it), bajo = p.toLowerCase();
+    assert.equal(w.DGUI.app.pistaRevela(it, p), false, 'revela la respuesta: ' + it.id + ' · ' + p);
+    for (const a of it.accept) assert.ok(!new RegExp('(^|[^a-zäöüß])' + a.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-zäöüß]|$)').test(bajo), it.id + ' contiene «' + a + '»: ' + p);
+    assert.ok(p.length <= 90, it.id + ' (' + p.length + '): ' + p);
+    assert.ok(q.length <= 160, it.id + ' nivel 2 (' + q.length + '): ' + q);
+    for (const t of [p, q]) {
+      assert.equal(t, t.normalize('NFC'), 'NFC ' + it.id);
+      assert.doesNotMatch(t, /undefined|null|NaN|\[object/, it.id);
+      assert.doesNotMatch(t, /\b(accusative|dative|nominative|genitive|masculine|feminine)\b/i, 'inglés ' + it.id);
+      assert.doesNotMatch(t, /MEMORY|ALARMA|REUSE|ADUSO|Satzklammer|trigger/, 'jerga ' + it.id);
+    }
+  }
+});
+test('paso 2: el nivel 1 no repite la traducción ni el significado («Pista: «…»»)', () => {
+  const w = app();
+  for (const it of ITEMS2) {
+    const p = R(w).pregunta(it);
+    assert.doesNotMatch(p, /^Pista:/, it.id);
+    if (it.translation) assert.ok(!p.includes(it.translation.replace(/\.$/, '')), 'repite la traducción: ' + it.id);
+  }
+});
+test('paso 2: el nivel 1 es propio del ítem (nombra su sustantivo, verbo o preposición) en la gran mayoría', () => {
+  const w = app();
+  const propio = ITEMS2.filter((it) => /«[^»]+»/.test(R(w).pregunta(it)) || it.skill === 'trampa').length;
+  assert.ok(propio / ITEMS2.length >= 0.95, 'sólo ' + propio + ' de ' + ITEMS2.length + ' nombran algo del ítem');
+});
+test('paso 2: la regla larga correcta del tipo: ningún ítem de caso muestra el nivel 1 de otro tipo', () => {
+  const w = app();
+  for (const it of ITEMS2.filter((i) => /^wechsel-wo/.test(i.skill))) assert.match(R(w).pregunta(it), /dónde está algo o hacia dónde va/, it.id);
+  for (const it of ITEMS2.filter((i) => i.skill === 'kontraktion')) assert.match(R(w).pregunta(it), /se juntan en una sola palabra/, it.id);
+  for (const it of ITEMS2.filter((i) => /^verbo-(dativ|akkusativ)$/.test(i.skill))) assert.match(R(w).pregunta(it), new RegExp('«' + it.meta.lema + '»'), it.id);
+});
+test('paso 2 · pantalla: la pista vieja (que repetía la traducción o daba la respuesta) ya no se ve; el nivel 1 sí', () => {
+  const w = abrir('pz-mit-dem-handy'), d = w.document;
+  assert.doesNotMatch(d.querySelector('.qcard').textContent, /Pista:|con el celular»/);
+  assert.match(d.querySelector('#pista-n1').textContent, /«Handy»/);
+  assert.equal(d.querySelector('#ver-pista'), null);
+  click(d.querySelector('[data-opt="mit dem Handy"]'));
+  assert.equal(w.DGUI.engine.state().items['pz-mit-dem-handy'].ay, undefined, 'sólo con el nivel 1 no es ayudado');
+});
+test('paso 2 · pantalla: «Ver regla» muestra el nivel 2 y cuenta como ayuda (verbo con Dativ)', () => {
+  const w = abrir('vd-begegnen-1'), d = w.document;
+  assert.match(d.querySelector('#pista-n1').textContent, /«begegnen»/);
+  click(d.querySelector('#ver-regla'));
+  assert.match(d.querySelector('#pista-n2').textContent, /Dativ/);
+  click(d.querySelector('[data-opt="begegne meiner Nachbarin"]'));
+  assert.equal(w.DGUI.engine.state().items['vd-begegnen-1'].ay, 1);
+});
+test('paso 2 · motor: pista1 y pista2 del JSON llegan al ítem (Trampa)', () => {
+  const w = abrir('tr-001'), d = w.document;
+  assert.match(d.querySelector('#pista-n1').textContent, /posición/);
+  assert.equal(w.DGUI.app.pistaRevela({ answer: 'x', hint: '' }, ''), false);
+});
+test('paso 2 · el nivel 1 no nombra sustantivos declinados que delaten el caso (Kindern, Busses, Monaten…) ni pregunta el género de un plural', () => {
+  const w = app();
+  for (const it of ITEMS2) {
+    const p = R(w).pregunta(it);
+    assert.doesNotMatch(p, /«(Kindern|Busses|Wetters|Regens|Monaten|Büchern|Stühlen|Häusern)»/, it.id + ' · ' + p);
+    assert.doesNotMatch(p, /género de «(Frauen|Ferien|Kinder|Bücher|Monate)»/, it.id + ' · ' + p);
+  }
+  assert.match(R(w).pregunta(ITEMS2.find((i) => i.id === 'pz-von-den-kindern')), /es plural/);
+});
+test('paso 2 · «nach/zu Hause» y «bis zum/zur»: el nivel 1 pregunta lo que decide', () => {
+  const w = app(), por = (id) => ITEMS2.find((i) => i.id === id);
+  assert.match(R(w).pregunta(por('pz-nach-hause')), /hacia dónde vas o dónde estás/);
+  assert.match(R(w).reglaAplicada(por('pz-zu-hause')), /nach Hause.*hacia casa.*zu Hause.*en casa/);
+  assert.match(R(w).pregunta(por('pz-bis-zum-bahnhof')), /Hasta dónde llega/);
+});
+test('paso 2 · las explicaciones genéricas de d244 (u16-022/023) ahora hablan de su ítem', () => {
+  const w = app();
+  for (const id of ['d244-decl-source-quiz-u16-022', 'd244-decl-source-quiz-u16-023']) {
+    const it = TODOS.find((i) => i.id === id);
+    assert.doesNotMatch(it.explanation, /dos casos más frecuentes/, id);
+    assert.ok(R(w).reglaAplicada(it).includes(id.endsWith('022') ? 'über' : 'vor'), id);
+  }
+});

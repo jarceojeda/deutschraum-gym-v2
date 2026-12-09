@@ -16,6 +16,9 @@ export function inicioConTiempo(frase) {
 }
 
 const TEXTOS = {
+  // plan de pistas, paso 2: la explicación que traían era una frase genérica sin relación con el ítem
+  'd244-decl-source-quiz-u16-022': { explanation: 'über + Weihnachten = durante las fiestas: «über Weihnachten fahren wir…».' },
+  'd244-decl-source-quiz-u16-023': { explanation: 'vor + Dativ: vor dem Essen (antes de la comida).' },
   'tr-001': { explanation: 'En una afirmación (oración principal), el verbo conjugado va en 2.ª posición: si empiezas con «Heute», sigue el verbo.' },
   'tr-033': { explanation: 'Wohin? (hacia dónde va algo) → Akkusativ: el libro termina sobre la mesa.' },
 };
