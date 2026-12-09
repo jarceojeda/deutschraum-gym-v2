@@ -11,7 +11,8 @@ const CAMPOS = ['id', 'module', 'level', 'type', 'skill', 'prompt', 'answer', 'a
 function revisarItems(doc) {
   const errs = [], ids = new Set();
   for (const it of doc.items || []) {
-    for (const c of CAMPOS) if (it[c] === undefined || it[c] === '') errs.push({ code: 'campo-faltante', id: it.id, msg: `falta «${c}»` });
+    const par = it.type === 'minimal-pair';   // el par mínimo lleva su respuesta dentro de «wo» y «wohin»
+    for (const c of par ? ['id', 'module', 'level', 'type', 'skill', 'prompt', 'wo', 'wohin'] : CAMPOS) if (it[c] === undefined || it[c] === '') errs.push({ code: 'campo-faltante', id: it.id, msg: `falta «${c}»` });
     if (ids.has(it.id)) errs.push({ code: 'id-repetido', id: it.id, msg: 'id repetido' }); ids.add(it.id);
     if (!['A1', 'A2', 'B1'].includes(it.level)) errs.push({ code: 'nivel-invalido', id: it.id, msg: 'nivel A1, A2 o B1' });
   }

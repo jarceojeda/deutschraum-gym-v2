@@ -621,5 +621,5 @@ test('ampliación 4: el comparativo y el superlativo dicen qué cambia (-er, Uml
   assert.match(r('superlativ', 'schnellsten'), /-sten/); assert.match(r('superlativ', 'interessantesten'), /-esten/); assert.match(r('superlativ', 'größten'), /-ß/);
 });
 test('ampliación 4: wechsel-pair explica Wohin → Akkusativ y Wo → Dativ con las respuestas del par', () => {
-  const w = app(), it = TODOS.find((i) => i.skill === 'wechsel-pair'); assert.match(R(w).reglaAplicada(it), /Akkusativ[^.]*«an die».*Dativ[^.]*«an der»/);
+  const w = app(), it = TODOS.find((i) => i.skill === 'wechsel-pair' && i.wohin.answer === 'an die'); assert.match(R(w).reglaAplicada(it), /Akkusativ[^.]*«an die».*Dativ[^.]*«an der»/);
 });
