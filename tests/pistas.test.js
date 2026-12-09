@@ -534,3 +534,50 @@ test('paso 5 (revisor) · pasado: el nivel 2 del conjugar trae regla, «sie (plu
   const m = ITEMS5.find((i) => i.skill === 'pasado-molde' && i.meta.marco === 'pasado-habe'); assert.doesNotMatch(R(w).pregunta(m), /al final/);
   const c = ITEMS5.find((i) => i.skill === 'pasado-conjugar-presente' && i.meta.sujeto === 'ich'); assert.match(R(w).reglaAplicada(c), /lleva -e/);
 });
+
+/* ---- paso 6: artículos (género, plural, indefinido), reglas sin jerga y pistas de tema ocultas ---- */
+const ITEMS6 = TODOS.filter((i) => i.module === 'artikel');
+test('paso 6: artículos — cobertura esperada (1.523 ítems) y todos traen nivel 1 y 2', () => {
+  const w = app(), n = (s) => ITEMS6.filter((i) => i.skill === s).length;
+  assert.equal(n('genero'), 668); assert.equal(n('plural'), 407); assert.equal(n('indefinido'), 448); assert.equal(ITEMS6.length, 1523);
+  for (const it of ITEMS6) { assert.ok(R(w).pregunta(it), 'sin nivel 1: ' + it.id); assert.ok(R(w).reglaAplicada(it), 'sin nivel 2: ' + it.id); }
+});
+test('paso 6: artículos — nivel 1 sin la respuesta, ≤ 90; nivel 2 ≤ 160; NFC; sin jerga ni undefined', () => {
+  const w = app();
+  for (const it of ITEMS6) {
+    const p = R(w).pregunta(it), q = R(w).reglaAplicada(it);
+    for (const a of it.accept) if (a !== it.lemma) assert.ok(!new RegExp('(^|[^a-zäöüß])' + escRe(a.toLowerCase()) + '([^a-zäöüß]|$)').test(p.toLowerCase()), it.id + ' contiene «' + a + '»: ' + p);   // plural igual al singular: el lema ya está en el enunciado
+    assert.ok(p.length <= 90, it.id + ' (' + p.length + '): ' + p); assert.ok(q.length <= 160, it.id + ' nivel 2 (' + q.length + '): ' + q);
+    for (const t of [p, q]) { assert.equal(t, t.normalize('NFC')); assert.doesNotMatch(t, /undefined|null|NaN|\[object|MEMORY|ALARMA|REUSE|trigger/, it.id); }
+  }
+});
+test('paso 6: género — sólo afirma una regla de terminación si coincide con el artículo', () => {
+  const w = app(), g = (l) => ITEMS6.find((i) => i.skill === 'genero' && i.lemma === l);
+  assert.match(R(w).reglaAplicada(g('Freundin')), /lo más común es «die», pero hay excepciones/); assert.match(R(w).reglaAplicada(g('Wohnung')), /-ung → die/); assert.match(R(w).reglaAplicada(g('Name')), /No hay una terminación/);
+  for (const it of ITEMS6.filter((i) => i.skill === 'genero')) { const m = /Terminación -(\S+) → (der|die|das)/.exec(R(w).reglaAplicada(it)); if (m) assert.equal(m[2], it.answer, it.id); }
+});
+test('paso 6: plural — nivel 2 coherente con la transformación real', () => {
+  const w = app(), r = (l) => R(w).reglaAplicada(ITEMS6.find((i) => i.skill === 'plural' && i.lemma === l));
+  assert.match(r('Freundin'), /-innen/); assert.match(r('Stadt'), /cambia la vocal/); assert.match(r('Foto'), /-s/); assert.match(r('Partner'), /no añade nada/);
+});
+test('paso 6: indefinido — nivel 2 según el género', () => {
+  const w = app(), it = ITEMS6.find((i) => i.skill === 'indefinido' && i.answer === 'eine');
+  assert.match(R(w).reglaAplicada(it), /femenino/);
+});
+test('paso 6: las reglas de lecciones-v1 no traen jerga ni numeración en el título', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(RAIZ, 'content/lecciones-v1/reglas.json'), 'utf8')), txt = JSON.stringify(d.datos, (k, v) => (k === 'fuentes' ? undefined : v));   // los nombres de los archivos de origen no se ven en pantalla
+  assert.doesNotMatch(txt, /MEMORY|ALARMA|REUSE|ADUSO|trigger|cheat sheet|chunk/i);
+  for (const e of Object.values(d.datos).flat().filter((x) => x && typeof x === 'object')) if (e.titulo) assert.doesNotMatch(e.titulo, /^\s*\d+(\.\d+)*\s*[·.\-:]\s*/, e.titulo);
+});
+test('paso 6: Wortschatz de-es no muestra la pista de tema; el contexto (traducción) sí', () => {
+  const de = TODOS.find((i) => i.module === 'wortschatz' && i.skill === 'de-es' && i.hint);
+  const w = abrir(de.id), d = w.document; assert.equal(d.querySelector('.p-hint'), null, 'pista de tema visible');
+  const ctx = TODOS.find((i) => i.module === 'wortschatz' && i.skill !== 'de-es' && i.hint && !/^[a-z ]+$/.test(i.hint));
+  if (ctx) { const w2 = abrir(ctx.id); assert.ok(w2.document.querySelector('.p-hint, #ver-pista, .p-pista'), 'contexto sin pista'); }
+});
+test('paso 6 (revisor) · género: días y meses sin texto roto; plural con Umlaut en mayúscula tiene explicación', () => {
+  const w = app(), g = ITEMS6.find((i) => i.skill === 'genero' && i.lemma === 'Montag');
+  if (g) assert.equal(R(w).reglaAplicada(g), 'Los días de la semana y los meses son «der»: der Montag.');
+  const a = ITEMS6.find((i) => i.skill === 'plural' && i.lemma === 'Apfel'); if (a) assert.match(R(w).reglaAplicada(a), /vocal/);
+  for (const it of ITEMS6) assert.doesNotMatch(R(w).reglaAplicada(it), /mess|Los día /, it.id);
+});

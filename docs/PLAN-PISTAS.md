@@ -66,7 +66,7 @@
   - Las 68 explicaciones genéricas se vuelven concretas.
 - [x] **Paso 5 · Verbos y pasado**
   - Präsens/Präteritum (¿cambia la vocal con esta persona?), Partizip II (separable, inseparable, -ieren), auxiliar (cambio de lugar o de estado), pasado-*, Futur/Passiv/Konjunktiv II e Imperativ.
-- [ ] **Paso 6 · Artículos y limpieza de reglas**
+- [x] **Paso 6 · Artículos y limpieza de reglas**
   - Género (terminación o «se memoriza»), plural, indefinido, man/mir.
   - Quitar la jerga y la numeración de las 107 reglas, sin recortar contenido.
   - Wortschatz (decisión de Jorge, 2026-12-09): ocultar en pantalla las 270 pistas de tema de de-es («personas identidad y documentos»); los datos quedan intactos. Las 222 pistas de «contexto» (la traducción) se quedan.

@@ -182,8 +182,9 @@
       if (v.module === 'verben' && ctx.verbos && ctx.verbos[parts[0]]) box.appendChild(h('div.p-es', { 'data-verb-es': parts[0] }, '= ' + ctx.verbos[parts[0]]));   // significado del verbo (todas las habilidades)
       if (v.type === 'order' && item.translation) box.appendChild(h('div.p-tr', '“' + item.translation + '”'));
       if (v.showTranslation && v.translation) box.appendChild(h('div.p-tr', '“' + v.translation + '”'));
+      var temaOculto = item.module === 'wortschatz' && item.skill === 'de-es';   // paso 6: la pista de tema («comida y bebidas…») no ayuda a traducir: no se muestra (los datos quedan)
       var p1 = !tras && D.rules.pregunta(item);   // con pista en dos niveles, la pista vieja (que repetía la traducción o daba la respuesta) ya no se muestra antes de responder
-      if (p1) { /* nivel 1 más abajo */ } else if (v.hint && !tras && pistaRevela(item, v.hint)) {
+      if (p1 || temaOculto) { /* nivel 1 más abajo, o pista de tema oculta */ } else if (v.hint && !tras && pistaRevela(item, v.hint)) {
         // R08: la pista contiene la respuesta → sólo a pedido; abrirla cuenta como ayuda (S.cur.pistaVista)
         var vp = h('button.btn.ghost.ver-pista', { type: 'button', id: 'ver-pista', onclick: function () { if (S.cur) S.cur.pistaVista = true; vp.parentNode.replaceChild(h('div.p-hint', v.hint), vp); } }, 'Ver pista');
         box.appendChild(vp);

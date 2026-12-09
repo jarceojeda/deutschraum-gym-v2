@@ -565,6 +565,62 @@
     var regla = /^(pasado-pieza|pasado-auxiliar|pasado-participio|pasado-siete|pasado-gerundio)$/.test(item.skill) ? item.explanation.replace(/^«[^»]+» = [^.]+\.\s*/, '') : '';
     return recorta(regla || item.explanation, 160);
   }
+
+  /* Artículos (paso 6 del plan de pistas): género, plural e indefinido. Sólo se afirma una regla si coincide con la respuesta del ítem. */
+  var GEN_REGLAS = [   // [terminación, artículo, nota]
+    ['ung', 'die'], ['heit', 'die'], ['keit', 'die'], ['schaft', 'die'], ['ion', 'die'], ['tät', 'die'], ['ie', 'die'], ['ik', 'die'], ['ur', 'die'], ['in', 'die'], ['anz', 'die'], ['enz', 'die'], ['ei', 'die'],
+    ['ling', 'der'], ['ismus', 'der'], ['ment', 'das'], ['ant', 'der'], ['ent', 'der'], ['ist', 'der'], ['or', 'der'], ['us', 'der'],
+    ['chen', 'das'], ['lein', 'das'], ['um', 'das'], ['e', 'die']
+  ];
+  var DER_FIJO = /^(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag|Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)$/;
+  var DEBIL = ['e', 'ie', 'ur', 'in', 'ei', 'or', 'us', 'ent', 'ant', 'um', 'ik'];   // terminaciones con excepciones frecuentes: se dicen como «lo más común», no como regla
+  function reglaGenero(lema, art) {   // → { fin, art } sólo si la regla existe Y coincide con el artículo del ítem
+    if (DER_FIJO.test(lema)) return art === 'der' ? { fin: 'día de la semana o mes', art: 'der', fijo: true } : null;
+    var l = lema.toLowerCase();
+    for (var i = 0; i < GEN_REGLAS.length; i++) { var r = GEN_REGLAS[i]; if (l.length > r[0].length + 2 && l.slice(-r[0].length) === r[0]) return r[1] === art ? { fin: '-' + r[0], art: art, debil: DEBIL.indexOf(r[0]) >= 0 } : null; }
+    return null;
+  }
+  function umlautFuera(t) { return t.replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/Ä/g, 'A').replace(/Ö/g, 'O').replace(/Ü/g, 'U'); }
+  function preguntaArticulo(item) {
+    var l = item.lemma, sk = item.skill; if (!l) return null;
+    if (sk === 'genero') {
+      var vp = String(item.hint || '').replace(/^Pista:\s*/, '').replace(/[«»]/g, '').trim(), g = vp ? '«' + vp + '». ' : '', q = '¿Cómo termina «' + l + '»? ¿Esa terminación da el género o hay que memorizarlo?';
+      if ((g + q).length <= 90) return g + q; return q.length <= 90 ? q : '¿Cómo termina la palabra? ¿Esa terminación da el género o se memoriza?';
+    }
+    if (sk === 'plural') { var ar = /^(der|die|das) /.exec(item.prompt || ''); return ar ? corto('«' + ar[1] + ' ' + l + '»: ¿su plural añade -n, -e, -er, -s o no cambia? ¿Lleva Umlaut?', '«' + ar[1] + ' ' + l + '»: ¿cómo se forma su plural?') : null; }
+    if (sk === 'indefinido') { var m = /^(der|die|das) (\S+)/.exec(item.hint || ''); return m ? '«' + m[1] + ' ' + m[2] + '»: ¿qué artículo indefinido le toca? Piensa en el género.' : null; }
+    return null;
+  }
+  function reglaArticulo(item) {
+    var l = item.lemma, sk = item.skill, a = String(item.answer || ''); if (!l) return null;
+    if (sk === 'genero') {
+      if (item.explanation && item.explanation.length <= 160) return item.explanation;
+      var r = reglaGenero(l, a);
+      if (!r) return 'No hay una terminación que lo diga: «' + l + '» se aprende con su artículo: ' + a + ' ' + l + '.';
+      if (r.fijo) return 'Los días de la semana y los meses son «der»: der ' + l + '.';
+      if (r.debil) return 'Con -' + r.fin.slice(1) + ' lo más común es «' + a + '», pero hay excepciones: ' + a + ' ' + l + '.';
+      return 'Terminación ' + r.fin + ' → ' + a + ': ' + a + ' ' + l + '.';
+    }
+    if (sk === 'plural') {
+      var ar = /^(der|die|das) /.exec(item.prompt || ''), A = '«' + l + '» → «' + a + '»', b = umlautFuera(a), lu = umlautFuera(l);
+      if (a === l) return A + ': en -er, -el, -en el plural no añade nada (algunas sólo ponen Umlaut: Bruder → Brüder).';
+      if (/in$/.test(l) && a === l + 'nen') return A + ': las palabras en -in duplican la n (-innen).';
+      if (a === l + 's') return A + ': -s, típico de palabras extranjeras o acabadas en vocal (Auto → Autos).';
+      if (a === l + 'n' || a === l + 'en') return A + ': ' + (ar && ar[1] === 'die' ? 'las femeninas suelen hacer el plural con -n o -en, pero no todas (Stadt → Städte).' : 'los masculinos débiles (Name, Kunde) añaden -n o -en.');
+      if (/(um|a|o)$/.test(l) && b === lu.replace(/(um|a|o)$/, '') + 'en') return A + ': en palabras de origen latino o griego (-um, -a, -o) el final cambia a -en.';
+      if (a === l + 'se') return A + ': la -s final se duplica y se añade -e (Bus → Busse).';
+      if (a === l + 'e') return A + ': se añade -e.';
+      if (b === lu + 'e' || b === lu + 'er') return A + ': cambia la vocal (a, o, u → ä, ö, ü) y se añade ' + (b === lu + 'e' ? '-e' : '-er') + '.';
+      if (a === l + 'er') return A + ': se añade -er.';
+      if (b === lu) return A + ': sólo cambia la vocal (a, o, u → ä, ö, ü).';
+      return A + '.';
+    }
+    if (sk === 'indefinido') {
+      var m = /^(der|die|das) (\S+)/.exec(item.hint || ''); if (!m) return null;
+      return '«' + m[1] + ' ' + m[2] + '» es ' + (m[1] === 'der' ? 'masculino' : m[1] === 'die' ? 'femenino' : 'neutro') + ': el indefinido es «' + a + '» (' + a + ' ' + m[2] + ').';
+    }
+    return null;
+  }
   var CON_EXPLICACION = { 'wechsel-wo': 1, 'wechsel-wohin': 1, 'praep-wahl': 1, kontraktion: 1, 'praep-artikel': 1, 'praep-zeit': 1, 'verb-praeposition': 1, 'verb-praeposition-artikel': 1, 'konnektor-wahl': 1, 'als-wenn-ob': 1, 'aber-sondern': 1, 'adverb-konnektor': 1, doppelkonnektor: 1, 'transform-weil': 1, 'transform-deshalb': 1 };
   R.pregunta = function (item) {
     if (!item) return null;
@@ -576,7 +632,7 @@
       v = v.split(' …')[0];   // «hänge … an» → «hänge»
       return '¿«' + v + '» dice que algo está en un lugar o que se mueve a otro?';
     }
-    return preguntaPrep(item, m) || preguntaOrden(item, m) || preguntaDecl(item, m) || (item.module === 'verben' ? preguntaVerbo(item) : null) || (/^pasado-/.test(item.skill) ? preguntaPasado(item, m) : null);
+    return preguntaPrep(item, m) || preguntaOrden(item, m) || preguntaDecl(item, m) || (item.module === 'verben' ? preguntaVerbo(item) : null) || (/^pasado-/.test(item.skill) ? preguntaPasado(item, m) : null) || (item.module === 'artikel' ? preguntaArticulo(item) : null);
   };
   R.reglaAplicada = function (item) {
     if (!item) return null;
@@ -584,7 +640,7 @@
     var m = item.meta;
     if (item.skill === 'molde' && m && m.uso === 'donde' && verboDe(item) && item.explanation) return item.explanation;
     if (item.skill === 'molde' && m && m.uso === 'conectores' && item.explanation) return item.explanation;
-    var r = reglaPrep(item, m) || reglaOrden(item, m) || reglaDecl(item) || (item.module === 'verben' ? reglaVerbo(item) : null) || reglaPasado(item); if (r) return r;
+    var r = reglaPrep(item, m) || reglaOrden(item, m) || reglaDecl(item) || (item.module === 'verben' ? reglaVerbo(item) : null) || reglaPasado(item) || (item.module === 'artikel' ? reglaArticulo(item) : null); if (r) return r;
     if (item.module === 'konnektoren' && CON_EXPLICACION[item.skill] && item.explanation && /^(konnektor-wahl|als-wenn-ob|aber-sondern|adverb-konnektor|doppelkonnektor)$/.test(item.skill)) {
       var ej = item.explanation.replace(/\.$/, '') + ': «' + fraseCompleta(item) + '».';
       return ej.length <= 160 ? ej : item.explanation;
