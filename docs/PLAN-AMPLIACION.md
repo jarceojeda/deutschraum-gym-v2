@@ -16,4 +16,4 @@ Petición de Jorge (2026-12-09): **toda combinación módulo × nivel debe tener
 - [ ] **Cierre.** `npm test`, `audit-contenido`, `build`, `check-pwa`, `audit-ux`; `qa-auditor`; `revisor-contenido` sobre lo nuevo; recuento módulo × nivel ≥ 150 en todas; `docs/ESTADO.md`; 🧪 Jorge prueba en el Pixel.
 
 ## Avance (2026-12-09)
-- Paso 1, 2, 3 y 4 hechos en lo esencial; falta el Cierre y rebajar el nivel inflado de 16 ejercicios de Preposiciones B1 (ver `docs/ESTADO.md`).
+- Pasos 1–4 hechos; Cierre en curso (auditoría final y prueba en el Pixel).
