@@ -61,7 +61,7 @@
 - [x] **Paso 3 · Conectores y orden de la frase**
   - konnektoren-molde, weil/denn/deshalb/wenn/dass/ob/obwohl/trotzdem, clasificar, mover y nebensatz-*.
   - Mapa de reglas corregido (las subordinadas usan la regla «el verbo va al final»).
-- [ ] **Paso 4 · Declinación**
+- [x] **Paso 4 · Declinación**
   - decl-articulo, decl-adjetivo, adjektivendung-* (las 122 pistas en inglés pasan a español), kasus-*, genitiv-*, n-deklination y dativ-plural.
   - Las 68 explicaciones genéricas se vuelven concretas.
 - [ ] **Paso 5 · Verbos y pasado**

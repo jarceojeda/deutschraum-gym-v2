@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 import { aplicar as aplicarAuditoria } from './correcciones-2026-12.js';
 import { aplicarPistas } from './pistas-trampas.js';
+import { aplicarDeclinacion } from './pistas-declinacion.js';
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const opcion = (n, def) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : def; };
@@ -140,6 +141,7 @@ function migrar() {
     }
     aplicarAuditoria(origen, (k) => { informe.correcciones[k] = (informe.correcciones[k] || 0) + 1; });   // R02 (auditorías 2026-12)
     aplicarPistas(origen, (k) => { informe.correcciones[k] = (informe.correcciones[k] || 0) + 1; });       // plan de pistas, paso 2
+    aplicarDeclinacion(origen, (k) => { informe.correcciones[k] = (informe.correcciones[k] || 0) + 1; });  // plan de pistas, paso 4
     const porTema = new Map();
     for (const it of origen) {
       if (PERSONAL.test(JSON.stringify(it))) { informe.personales++; informe.avisos.push('dato personal en ' + it.id + ' (descartado)'); continue; }

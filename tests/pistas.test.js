@@ -325,3 +325,91 @@ test('paso 3 (revisor) · el nivel 2 de conectores trae la frase del ítem como 
   assert.match(R(w).reglaAplicada(it), /«Er ist nicht krank, sondern müde\.»/);
   assert.match(R(w).reglaAplicada(ITEMS3.find((i) => i.skill === 'doppelkonnektor')), /«[^»]*sowohl[^»]*als auch[^»]*»/);
 });
+
+/* ================= Paso 4 · Declinación ================= */
+const SK4 = { 'decl-articulo': 92, 'decl-adjetivo': 72, 'adjektivendung-weak': 44, 'adjektivendung-mixed': 44, 'adjektivendung-strong': 34,
+  'kasus-article': 81, 'kasus-possessive_article': 17, 'kasus-adjective': 14, 'kasus-predicate_noun': 1, 'kasus-personal_pronoun': 10, 'kasus-possessive_pronoun': 5,
+  'kasus-dative_plural': 1, 'kasus-two_way_preposition': 14, 'genitiv-noun': 26, 'genitiv-article': 13, 'genitiv-prep': 12, 'n-deklination': 63, 'dativ-plural': 38 };
+const ITEMS4 = TODOS.filter((i) => i.skill in SK4);
+const escRe = (a) => a.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+test('paso 4: cobertura esperada por habilidad (581 ítems)', () => {
+  for (const [sk, n] of Object.entries(SK4)) assert.equal(ITEMS4.filter((i) => i.skill === sk).length, n, sk);
+  assert.equal(ITEMS4.length, 581);
+});
+test('paso 4: TODOS los ítems traen nivel 1 y nivel 2', () => {
+  const w = app();
+  for (const it of ITEMS4) {
+    assert.ok(R(w).pregunta(it), 'sin nivel 1: ' + it.id);
+    assert.ok(R(w).reglaAplicada(it), 'sin nivel 2: ' + it.id + ' (' + it.skill + ')');
+  }
+});
+test('paso 4: el nivel 1 no contiene la respuesta ni formas aceptadas; ≤ 90; el 2 ≤ 160; NFC; sin undefined/jerga/inglés', () => {
+  const w = app();
+  for (const it of ITEMS4) {
+    const p = R(w).pregunta(it), q = R(w).reglaAplicada(it), bajo = p.toLowerCase();
+    assert.equal(w.DGUI.app.pistaRevela(it, p), false, 'revela: ' + it.id + ' · ' + p);
+    for (const a of it.accept) assert.ok(!new RegExp('(^|[^a-zäöüß])' + escRe(a) + '([^a-zäöüß]|$)').test(bajo), it.id + ' contiene «' + a + '»: ' + p);
+    assert.ok(p.length <= 90, it.id + ' (' + p.length + '): ' + p);
+    assert.ok(q.length <= 160, it.id + ' nivel 2 (' + q.length + '): ' + q);
+    for (const t of [p, q]) {
+      assert.equal(t, t.normalize('NFC'), 'NFC ' + it.id);
+      assert.doesNotMatch(t, /undefined|null|NaN|\[object/, it.id);
+      assert.doesNotMatch(t, /\b(accusative|dative|nominative|genitive|masculine|feminine|neuter)\b/i, 'inglés ' + it.id);
+      assert.doesNotMatch(t, /MEMORY|ALARMA|REUSE|ADUSO|Satzklammer|trigger|alcance A1|Goethe|telc|Compara la terminación/, 'jerga ' + it.id);
+    }
+  }
+});
+test('paso 4: el nivel 1 de los casos nunca nombra el caso correcto (Nominativ/Akkusativ/Dativ/Genitiv) en decl-* y kasus-*', () => {
+  const w = app();
+  for (const it of ITEMS4.filter((i) => /^(decl-|kasus-)/.test(i.skill))) assert.doesNotMatch(R(w).pregunta(it), /\b(Nominativ|Akkusativ|Dativ|Genitiv)\b/, it.id);
+});
+test('paso 4: ya no queda inglés ni explicaciones de gestión en las pistas y explicaciones de Declinación', () => {
+  for (const it of ITEMS4) for (const t of [it.hint || '', it.explanation || '']) {
+    assert.doesNotMatch(t, /\b(accusative|dative|nominative|genitive|masculine|feminine|neuter)\b/i, 'inglés ' + it.id);
+    assert.doesNotMatch(t, /Fuera del alcance|Compara la terminación|no exigible en A1|Goethe\/telc|Repaso comparativo|Declinación completa del adjetivo: A2/, 'gestión ' + it.id);
+  }
+});
+test('paso 4: adjektivendung-* en español («Dativ plural», «Akkusativ masculino»)', () => {
+  const l = ITEMS4.filter((i) => /^adjektivendung-/.test(i.skill));
+  assert.ok(l.some((i) => /Dativ plural/.test(i.explanation)));
+  assert.ok(l.some((i) => /Akkusativ masculino/.test(i.explanation)));
+  assert.ok(l.some((i) => /Nominativ femenino/.test(i.hint)));
+});
+test('paso 4: el nivel 1 es propio del ítem (nombra su verbo/preposición/sustantivo) en decl-articulo y decl-adjetivo', () => {
+  const w = app();
+  const l = ITEMS4.filter((i) => i.skill === 'decl-articulo' && i.meta.via);
+  assert.ok(l.length > 50);
+  for (const it of l) assert.ok(R(w).pregunta(it).includes('«' + it.meta.via + '»'), it.id);
+  const vistos = new Set(ITEMS4.filter((i) => i.skill === 'decl-articulo').map((i) => R(w).pregunta(i)));
+  assert.ok(vistos.size >= 30, 'poca variedad: ' + vistos.size);
+});
+test('paso 4: nivel 1 de plurales no pregunta el género y los sustantivos declinados no delatan el caso', () => {
+  const w = app();
+  for (const it of ITEMS4.filter((i) => (i.skill === 'decl-articulo' || i.skill === 'decl-adjetivo') && i.meta.genero === 'pl')) {
+    assert.match(R(w).pregunta(it), /plural/, it.id); assert.doesNotMatch(R(w).pregunta(it), /género/, it.id);
+  }
+});
+test('paso 4: los pronombres y artículos de kasus reciben una explicación concreta con su respuesta', () => {
+  const w = app();
+  const e = (re) => ITEMS4.find((i) => re.test(i.prompt));
+  assert.match(R(w).reglaAplicada(e(/Kannst du ____ hören/)), /Akkusativ: «mich»/);
+  assert.match(R(w).reglaAplicada(e(/Ich danke _____\. \(Sie/)), /Dativ: «Ihnen»/);
+  assert.match(R(w).reglaAplicada(e(/Sylvia kommt/)), /«von» \+ «dem» se juntan.*«vom»/);
+  assert.match(R(w).reglaAplicada(e(/Der Film ist _____/)), /no lleva terminación/);
+  assert.match(R(w).reglaAplicada(e(/Er hängt das Bild an _____ Wand/)), /Akkusativ/);
+});
+test('paso 4 · pantalla: decl-articulo muestra el nivel 1 y «Ver regla» el nivel 2 como ayuda', () => {
+  const id = ITEMS4.find((i) => i.skill === 'decl-articulo' && i.meta.fun === 'dverbo').id;
+  const w = abrir(id), d = w.document;
+  assert.match(d.querySelector('#pista-n1').textContent, /objeto directo/);
+  assert.equal(d.querySelector('#pista-n2'), null);
+  click(d.querySelector('#ver-regla'));
+  assert.match(d.querySelector('#pista-n2').textContent, /Dativ/);
+});
+test('paso 4 · pantalla: un adjektivendung muestra el nivel 1 propio y no la pista vieja en inglés', () => {
+  const id = ITEMS4.find((i) => i.skill === 'adjektivendung-weak').id;
+  const w = abrir(id), d = w.document;
+  assert.match(d.querySelector('#pista-n1').textContent, /antes del adjetivo/);
+  assert.doesNotMatch(d.querySelector('.qcard').textContent, /dative|accusative|nominative/);
+});
