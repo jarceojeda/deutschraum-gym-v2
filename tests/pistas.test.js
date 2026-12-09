@@ -145,7 +145,8 @@ const TODOS = fs.readdirSync(path.join(RAIZ, 'content')).flatMap((t) => {
   return fs.statSync(d).isDirectory() ? fs.readdirSync(d).filter((f) => f.endsWith('.json')).map((f) => path.join('content', t, f)) : [];
 }).flatMap((f) => { try { const j = JSON.parse(fs.readFileSync(path.join(RAIZ, f), 'utf8')); return j.kind === 'items' ? j.items : []; } catch { return []; } });
 const PASO2 = ['piezas', 'praep-wahl', 'wechsel-wo', 'wechsel-wohin', 'kontraktion', 'praep-artikel', 'praep-zeit', 'verb-praeposition', 'verb-praeposition-artikel', 'verbo-dativ', 'verbo-akkusativ', 'trampa'];
-const ITEMS2 = TODOS.filter((i) => PASO2.includes(i.skill));
+const BASE = TODOS.filter((i) => !i.id.startsWith('ax-'));   // el contenido de la ampliación (ids «ax-») lo cubre el test global del paso 4 de la ampliación; los pasos 2–6 cuentan exacto lo anterior
+const ITEMS2 = BASE.filter((i) => PASO2.includes(i.skill));
 
 test('paso 2: cada habilidad cubierta existe y suma los ítems esperados', () => {
   const n = (s) => ITEMS2.filter((i) => i.skill === s).length;
@@ -242,7 +243,7 @@ test('paso 2 · las explicaciones genéricas de d244 (u16-022/023) ahora hablan 
 const SK3 = { 'konnektor-wahl': 73, 'als-wenn-ob': 12, 'aber-sondern': 8, 'adverb-konnektor': 6, doppelkonnektor: 6, 'transform-weil': 12, 'transform-deshalb': 12,
   denn: 12, weil: 12, 'weil-vorn': 12, deshalb: 12, wenn: 8, 'wenn-vorn': 8, obwohl: 6, 'obwohl-vorn': 6, trotzdem: 6, dass: 8, ob: 5, damit: 4, 'nebensatz-b1': 8,
   clasificar: 181, mover: 268, 'nebensatz-weil': 20, 'nebensatz-wenn': 16, 'nebensatz-obwohl': 16, 'nebensatz-damit': 12, 'nebensatz-nachdem': 12 };
-const ITEMS3 = TODOS.filter((i) => (i.skill === 'molde' && i.module === 'konnektoren') || (i.skill in SK3 && ['konnektoren', 'satzbau'].includes(i.module)));
+const ITEMS3 = BASE.filter((i) => (i.skill === 'molde' && i.module === 'konnektoren') || (i.skill in SK3 && ['konnektoren', 'satzbau'].includes(i.module)));
 
 test('paso 3: cobertura esperada por habilidad (moldes de conectores, conectores, nebensatz-*, clasificar y mover)', () => {
   assert.equal(ITEMS3.filter((i) => i.skill === 'molde').length, 60);
@@ -330,7 +331,7 @@ test('paso 3 (revisor) · el nivel 2 de conectores trae la frase del ítem como 
 const SK4 = { 'decl-articulo': 92, 'decl-adjetivo': 72, 'adjektivendung-weak': 44, 'adjektivendung-mixed': 44, 'adjektivendung-strong': 34,
   'kasus-article': 81, 'kasus-possessive_article': 17, 'kasus-adjective': 14, 'kasus-predicate_noun': 1, 'kasus-personal_pronoun': 10, 'kasus-possessive_pronoun': 5,
   'kasus-dative_plural': 1, 'kasus-two_way_preposition': 14, 'genitiv-noun': 26, 'genitiv-article': 13, 'genitiv-prep': 12, 'n-deklination': 63, 'dativ-plural': 38 };
-const ITEMS4 = TODOS.filter((i) => i.skill in SK4);
+const ITEMS4 = BASE.filter((i) => i.skill in SK4);
 const escRe = (a) => a.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 test('paso 4: cobertura esperada por habilidad (581 ítems)', () => {
@@ -433,7 +434,7 @@ test('paso 4 (revisor) · preposiciones con otra opción también válida: esa o
 /* ================= Paso 5 · Verbos y pasado ================= */
 const SK5 = { praesens: 1571, praeteritum: 1565, konjunktiv2: 414, plusquamperfekt: 360, futur: 360, 'partizip-ii': 263, hilfsverb: 263, passiv: 222, 'passiv-praeteritum': 222, imperativ: 189,
   'pasado-conjugar-presente': 390, 'pasado-conjugar-perfekt': 390, 'pasado-pieza': 66, 'pasado-auxiliar': 66, 'pasado-participio': 66, 'pasado-conjugar-preteritum': 42, 'pasado-molde': 39, 'pasado-siete': 14, 'pasado-gerundio': 14 };
-const ITEMS5 = TODOS.filter((i) => i.module === 'verben' && i.skill in SK5);
+const ITEMS5 = BASE.filter((i) => i.module === 'verben' && i.skill in SK5);
 
 test('paso 5: cobertura esperada por habilidad (6.516 ítems)', () => {
   for (const [sk, n] of Object.entries(SK5)) assert.equal(ITEMS5.filter((i) => i.skill === sk).length, n, sk);
@@ -536,7 +537,7 @@ test('paso 5 (revisor) · pasado: el nivel 2 del conjugar trae regla, «sie (plu
 });
 
 /* ---- paso 6: artículos (género, plural, indefinido), reglas sin jerga y pistas de tema ocultas ---- */
-const ITEMS6 = TODOS.filter((i) => i.module === 'artikel');
+const ITEMS6 = BASE.filter((i) => i.module === 'artikel');
 test('paso 6: artículos — cobertura esperada (1.523 ítems) y todos traen nivel 1 y 2', () => {
   const w = app(), n = (s) => ITEMS6.filter((i) => i.skill === s).length;
   assert.equal(n('genero'), 668); assert.equal(n('plural'), 407); assert.equal(n('indefinido'), 448); assert.equal(ITEMS6.length, 1523);
@@ -580,4 +581,45 @@ test('paso 6 (revisor) · género: días y meses sin texto roto; plural con Umla
   if (g) assert.equal(R(w).reglaAplicada(g), 'Los días de la semana y los meses son «der»: der Montag.');
   const a = ITEMS6.find((i) => i.skill === 'plural' && i.lemma === 'Apfel'); if (a) assert.match(R(w).reglaAplicada(a), /vocal/);
   for (const it of ITEMS6) assert.doesNotMatch(R(w).reglaAplicada(it), /mess|Los día /, it.id);
+});
+
+/* ---- ampliación, paso 1: terminaciones de los verbos regulares fuera del presente ---- */
+test('ampliación 1: la consulta trae las terminaciones de Präteritum, Perfekt, Futur, Konjunktiv II, Imperativ y Passiv', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(RAIZ, 'content/consulta/terminaciones.json'), 'utf8')).items, t = (id) => d.find((l) => l.id === id).texto;
+  assert.equal(d.length, 6);
+  for (const e of ['-te', '-test', '-ten', '-tet']) assert.ok(t('lec-term-praeteritum').includes(e), e);
+  for (const e of ['habe', 'hast', 'hat', 'habt', 'ge-', 'hatte']) assert.ok(t('lec-term-perfekt').includes(e), e);
+  for (const e of ['werde', 'wirst', 'wird', 'werden', 'werdet']) assert.ok(t('lec-term-futur').includes(e), e);
+  for (const e of ['würde', 'würdest', 'würden', 'würdet', 'hätte', 'wäre']) assert.ok(t('lec-term-konj2').includes(e), e);
+  for (const e of ['Mach', 'Macht', 'Machen Sie']) assert.ok(t('lec-term-imperativ').includes(e), e);
+  assert.ok(t('lec-term-passiv').includes('wird gemacht') && t('lec-term-passiv').includes('wurde gemacht'));
+  const idx = JSON.parse(fs.readFileSync(path.join(RAIZ, 'content/consulta/indice.json'), 'utf8'));
+  assert.ok(idx.archivos.includes('consulta/terminaciones.json')); assert.ok(idx.grupos.some((g) => g.id === 'terminaciones' && g.lecciones.length === 6));
+});
+test('ampliación 1: el nivel 2 de Präteritum regular dice la terminación concreta de cada persona', () => {
+  const w = app(), r = (re) => R(w).reglaAplicada(ITEMS5.find((i) => i.skill === 'praeteritum' && re.test(i.prompt)));
+  assert.match(r(/^lernen · praeteritum · du/), /-test/); assert.match(r(/^lernen · praeteritum · wir/), /-ten/); assert.match(r(/^lernen · praeteritum · ihr/), /-tet/);
+  assert.match(r(/^arbeiten · praeteritum · du/), /-e \+ -test/);
+  const k = ITEMS5.find((i) => i.skill === 'konjunktiv2' && /^lernen · konjunktiv2 · du/.test(i.prompt)); assert.match(R(w).reglaAplicada(k), /würdest/);
+});
+
+/* ---- ampliación, paso 4: toda habilidad de gramática tiene nivel 1 y nivel 2 (Wortschatz es vocabulario y no lleva pista de regla) ---- */
+test('ampliación 4: TODO ítem de gramática (todos los módulos menos wortschatz) trae nivel 1 y nivel 2, en tamaño y sin fugas', () => {
+  const w = app(), gram = TODOS.filter((i) => i.module !== 'wortschatz');
+  assert.ok(gram.length >= 11082);
+  for (const it of gram) {
+    const p = R(w).pregunta(it), q = R(w).reglaAplicada(it);
+    assert.ok(p, 'sin nivel 1: ' + it.id + ' (' + it.module + '/' + it.skill + ')'); assert.ok(q, 'sin nivel 2: ' + it.id + ' (' + it.module + '/' + it.skill + ')');
+    assert.ok(p.length <= 90, it.id + ' N1 ' + p.length + ': ' + p); assert.ok(q.length <= 160, it.id + ' N2 ' + q.length + ': ' + q);
+    for (const t of [p, q]) { assert.equal(t, t.normalize('NFC'), it.id); assert.doesNotMatch(t, /undefined|null|NaN|\[object|MEMORY|ALARMA|REUSE|trigger/, it.id); }
+    if (it.type === 'cloze') for (const a of (it.accept || []).filter((x) => x.length > 2)) assert.ok(!new RegExp('(^|[^a-zäöüß])' + escRe(a.toLowerCase()) + '([^a-zäöüß]|$)').test(p.toLowerCase()) || a.toLowerCase() === (it.lemma || '').toLowerCase(), it.id + ' N1 contiene «' + a + '»: ' + p);
+  }
+});
+test('ampliación 4: el comparativo y el superlativo dicen qué cambia (-er, Umlaut, forma propia)', () => {
+  const w = app(), r = (s, ans) => R(w).reglaAplicada(TODOS.find((i) => i.module === 'deklination' && i.skill === s && i.answer === ans));
+  assert.match(r('komparativ', 'schneller'), /se añade -er/); assert.match(r('komparativ', 'schwächer'), /cambia la vocal/); assert.match(r('komparativ', 'müder'), /sólo se añade -r/);
+  assert.match(r('superlativ', 'schnellsten'), /-sten/); assert.match(r('superlativ', 'interessantesten'), /-esten/); assert.match(r('superlativ', 'größten'), /-ß/);
+});
+test('ampliación 4: wechsel-pair explica Wohin → Akkusativ y Wo → Dativ con las respuestas del par', () => {
+  const w = app(), it = TODOS.find((i) => i.skill === 'wechsel-pair'); assert.match(R(w).reglaAplicada(it), /Akkusativ[^.]*«an die».*Dativ[^.]*«an der»/);
 });

@@ -480,7 +480,10 @@
         if (!l || !p) return null; var fl = f.toLowerCase();
         if (MIXTO_V.test(l) || MODAL_V.test(v)) return '«' + l + '» es mixto: cambia la vocal pero lleva -te: ' + A + '.';
         if (v === 'haben') return '«haben» es regular, pero pierde la -b-: ' + A + '.';
-        if (fl.indexOf(st.toLowerCase() + 'te') === 0 || fl.indexOf(st.toLowerCase() + 'ete') === 0) return 'Verbo regular: raíz + -te + la terminación de «' + p + '»: ' + A + '.';
+        if (fl.indexOf(st.toLowerCase() + 'te') === 0 || fl.indexOf(st.toLowerCase() + 'ete') === 0) {
+          var PT = { ich: '-te', du: '-test', er: '-te', sie: '-ten', wir: '-ten', ihr: '-tet' }, et = fl.indexOf(st.toLowerCase() + 'ete') === 0, te = PT[SJ(p)];
+          return te ? 'Verbo regular: raíz + ' + (et ? '-e + ' : '') + te + ' (con «' + p + '»): ' + A + '.' : 'Verbo regular: raíz + -te + la terminación de «' + p + '»: ' + A + '.';
+        }
         return '«' + l + '» es fuerte: cambia la vocal de la raíz y no lleva -te: ' + A + '.';
       }
       case 'partizip-ii': {
@@ -501,7 +504,7 @@
         return '«' + l + '» lleva objeto, es reflexivo o no cambia de lugar ni de estado: va con «haben».';
       case 'konjunktiv2':
         if (!l || !p) return null;
-        return /^würd/.test(a) ? '«würde» + infinitivo, con la terminación de «' + p + '»: ' + A + '.' : '«' + l + '» tiene forma propia en Konjunktiv II: ' + A + '.';
+        return /^würd/.test(a) ? '«würde» + infinitivo; con «' + p + '» queda «' + a.split(' ')[0] + '»: ' + A + '.' : '«' + l + '» tiene forma propia en Konjunktiv II: ' + A + '.';
       case 'plusquamperfekt': return l ? 'Auxiliar en Präteritum (hatte/war) + participio: ' + A + '.' : null;
       case 'futur': return p ? '«werden» (conjugado) + infinitivo al final: ' + A + '.' : null;
       case 'passiv': return p ? '«werden» (conjugado) + participio II: ' + A + '.' : null;
@@ -621,6 +624,79 @@
     }
     return null;
   }
+
+  /* Ampliación (PLAN-AMPLIACION, paso 4): habilidades que aún no tenían pistas. Nivel 1 = la pregunta que decide; nivel 2 = la regla aplicada. */
+  var SATZ_N1 = {
+    'aussagesatz': '¿Qué pieza abre la frase? ¿Qué verbo conjugado va justo después, en 2.ª posición?',
+    'w-frage': '¿Qué palabra pregunta? ¿Qué va justo después: el verbo o el sujeto?',
+    'ja-nein-frage': '¿Se contesta con sí o no? ¿Qué va entonces en 1.ª posición?',
+    'tekamolo': '¿Qué piezas hay: cuándo, por qué, cómo y dónde? ¿En qué orden van?',
+    'perfekt': '¿Qué auxiliar va en 2.ª posición? ¿Qué forma del verbo queda al final?',
+    'modal': '¿Qué modal va en 2.ª posición? ¿Dónde queda el otro verbo?',
+    'trennbar': '¿El verbo es separable? ¿Dónde queda su prefijo?',
+    'zuinf': '¿Qué verbo va con «zu»? ¿Dónde va el infinitivo?',
+    'indfrage': '¿Es «ob» o una palabra W? ¿Dónde queda el verbo conjugado?',
+    'relativ': '¿A quién se refiere el relativo? ¿Dónde va el verbo de esa subordinada?',
+    'passiv': '¿Qué auxiliar va en 2.ª posición? ¿Qué forma del verbo queda al final?',
+    'konj2': '¿Qué forma lleva la condición? ¿Y la consecuencia: würde + infinitivo?',
+    'objekte': '¿Hay un pronombre? ¿Qué va primero: la persona o la cosa?',
+    'vergleich': '¿Se compara con «als» o se dice el más…? ¿Cómo cambia el adjetivo?',
+    'umformen': '¿Qué pieza pasa al primer lugar? ¿Qué va justo después?'
+  };
+  var SATZ_N2 = {
+    'aussagesatz': 'En una oración enunciativa el verbo conjugado va en 2.ª posición (la 2.ª pieza, no siempre la 2.ª palabra).',
+    'tekamolo': 'Orden neutro: Wann (cuándo) → Warum (por qué) → Wie (cómo) → Wo/Wohin (dónde).',
+    'umformen': 'Si abre otra pieza, el verbo sigue en 2.ª posición y el sujeto pasa detrás.',
+    'konj2': 'Condición con «wenn» + forma propia (hätte, wäre); consecuencia con «würde» + infinitivo.',
+    'objekte': 'Con dos sustantivos va primero el Dativ; con un pronombre, el pronombre va antes.',
+    'vergleich': 'Comparativo: adjetivo + -er + «als». Superlativo: «am» + adjetivo + -sten.'
+  };
+  function primeraPal(f) { return String(f || '').split(/\s+/)[0].replace(/[,.?!]$/, ''); }
+  function umlautQuita(t) { return t.replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u'); }
+  function preguntaMas(item) {
+    var m = item.module, sk = item.skill, a = String(item.answer || '');
+    if (m === 'satzbau') return SATZ_N1[sk] || null;
+    if (m === 'deklination') {
+      if (sk === 'komparativ') return '¿Qué adjetivo se compara? ¿Añade -er, cambia la vocal o tiene forma propia?';
+      if (sk === 'superlativ') return '¿Qué adjetivo? ¿Lleva -sten o -esten, cambia la vocal o tiene forma propia?';
+      if (sk === 'relativpronomen') return '¿A qué palabra se refiere el relativo? ¿Qué función cumple en su frase?';
+      if (sk === 'transform') { var t = /^([^→]+)→\s*([^·:]+)/.exec(item.prompt || ''); return t ? '¿Qué cambia al pasar de «' + t[1].trim() + '» a «' + t[2].trim() + '»?' : '¿Qué cambia: el artículo, el adjetivo o el sustantivo?'; }
+      if (sk === 'indefinitpronomen') return '¿Habla de una persona concreta o de la gente en general?';
+      if (sk === 'personalpronomen') return '¿Qué verbo hay y qué caso pide la persona?';
+    }
+    if (m === 'konnektoren') {
+      if (sk === 'partikel') return '¿Qué matiz da esta palabrita: suaviza, pide acuerdo o muestra sorpresa?';
+      if (sk === 'adverb-gradpartikel') return '¿Qué hace la palabra: pide con cortesía, limita o marca el tiempo?';
+    }
+    if (m === 'praepositionen' && sk === 'wechsel-pair') return '¿Hay movimiento hacia el lugar o sólo se está en él? Eso decide el caso.';
+    return null;
+  }
+  function reglaMas(item) {
+    var m = item.module, sk = item.skill, a = String(item.answer || ''), e = item.explanation || '';
+    if (m === 'satzbau') {
+      if (sk === 'w-frage') return 'La palabra W abre la frase («' + primeraPal(a) + '») y el verbo conjugado va justo detrás.';
+      if (sk === 'ja-nein-frage') return 'Sin palabra W, el verbo conjugado abre la frase: «' + primeraPal(a) + '…».';
+      if (SATZ_N2[sk]) return SATZ_N2[sk];
+      var h = String(item.hint || '').trim(); return h && h.length <= 160 ? h.charAt(0).toUpperCase() + h.slice(1) + (/[.?!]$/.test(h) ? '' : '.') : null;
+    }
+    if (m === 'deklination') {
+      var b = String(item.hint || '').trim();
+      if (sk === 'komparativ' && b) return b + ' → ' + a + ': ' + (a === b + 'er' ? 'se añade -er' : a === b + 'r' ? 'termina en -e: sólo se añade -r' : umlautQuita(a) === b + 'er' || umlautQuita(a) === umlautQuita(b) + 'er' ? 'cambia la vocal (a, o, u → ä, ö, ü) y se añade -er' : /er$/.test(a) && umlautQuita(a).slice(0, 2) === b.slice(0, 2) ? 'se añade -er y el adjetivo se acorta' : 'forma propia: se aprende') + ' (+ als).';
+      if (sk === 'superlativ' && b) return 'am ' + a + ': ' + (a === b + 'sten' ? 'se añade -sten' : a === b + 'esten' ? 'se añade -esten (la raíz termina en -t, -d, -s o -z)' : (umlautQuita(a) === b + 'ten' && /ß$/.test(b)) || a === b + 'ten' ? 'la raíz termina en -ß: se añade sólo -ten' + (a === b + 'ten' ? '' : ' y cambia la vocal (o → ö)') : umlautQuita(a) === b + 'sten' || umlautQuita(a) === b + 'esten' ? 'cambia la vocal (a, o, u → ä, ö, ü) y se añade -(e)sten' : 'forma propia: se aprende') + '.';
+      if (sk === 'relativpronomen') return e && e.length <= 160 ? e : null;
+      if (sk === 'transform') {
+        var d = /:\s*(.+)$/.exec(item.prompt || ''); if (!d) return null;
+        var ws = d[1].trim().replace(/[.?!]$/, '').split(/\s+/), wa = a.replace(/[.?!]$/, '').split(/\s+/);
+        var quit = ws.filter(function (x) { return wa.indexOf(x) < 0; }), pon = wa.filter(function (x) { return ws.indexOf(x) < 0; });
+        if (!quit.length && !pon.length) return null;
+        return (quit.length && pon.length ? 'Se cambia «' + quit.join(' ') + '» por «' + pon.join(' ') + '»' : pon.length ? 'Se añade «' + pon.join(' ') + '»' : 'Se quita «' + quit.join(' ') + '»') + ': «' + a + '».';
+      }
+      if (sk === 'indefinitpronomen' || sk === 'personalpronomen') return e && e.length <= 160 ? e : null;
+    }
+    if (m === 'konnektoren' && (sk === 'partikel' || sk === 'adverb-gradpartikel')) return e && e.length <= 160 ? e.charAt(0).toUpperCase() + e.slice(1) : null;
+    if (m === 'praepositionen' && sk === 'wechsel-pair' && item.wo && item.wohin) return '¿Wohin? → Akkusativ («' + item.wohin.answer + '»). ¿Wo? → Dativ («' + item.wo.answer + '»).';
+    return null;
+  }
   var CON_EXPLICACION = { 'wechsel-wo': 1, 'wechsel-wohin': 1, 'praep-wahl': 1, kontraktion: 1, 'praep-artikel': 1, 'praep-zeit': 1, 'verb-praeposition': 1, 'verb-praeposition-artikel': 1, 'konnektor-wahl': 1, 'als-wenn-ob': 1, 'aber-sondern': 1, 'adverb-konnektor': 1, doppelkonnektor: 1, 'transform-weil': 1, 'transform-deshalb': 1 };
   R.pregunta = function (item) {
     if (!item) return null;
@@ -632,7 +708,7 @@
       v = v.split(' …')[0];   // «hänge … an» → «hänge»
       return '¿«' + v + '» dice que algo está en un lugar o que se mueve a otro?';
     }
-    return preguntaPrep(item, m) || preguntaOrden(item, m) || preguntaDecl(item, m) || (item.module === 'verben' ? preguntaVerbo(item) : null) || (/^pasado-/.test(item.skill) ? preguntaPasado(item, m) : null) || (item.module === 'artikel' ? preguntaArticulo(item) : null);
+    return preguntaPrep(item, m) || preguntaOrden(item, m) || preguntaDecl(item, m) || (item.module === 'verben' ? preguntaVerbo(item) : null) || (/^pasado-/.test(item.skill) ? preguntaPasado(item, m) : null) || (item.module === 'artikel' ? preguntaArticulo(item) : null) || preguntaMas(item);
   };
   R.reglaAplicada = function (item) {
     if (!item) return null;
@@ -640,7 +716,7 @@
     var m = item.meta;
     if (item.skill === 'molde' && m && m.uso === 'donde' && verboDe(item) && item.explanation) return item.explanation;
     if (item.skill === 'molde' && m && m.uso === 'conectores' && item.explanation) return item.explanation;
-    var r = reglaPrep(item, m) || reglaOrden(item, m) || reglaDecl(item) || (item.module === 'verben' ? reglaVerbo(item) : null) || reglaPasado(item) || (item.module === 'artikel' ? reglaArticulo(item) : null); if (r) return r;
+    var r = reglaPrep(item, m) || reglaOrden(item, m) || reglaDecl(item) || (item.module === 'verben' ? reglaVerbo(item) : null) || reglaPasado(item) || (item.module === 'artikel' ? reglaArticulo(item) : null) || reglaMas(item); if (r) return r;
     if (item.module === 'konnektoren' && CON_EXPLICACION[item.skill] && item.explanation && /^(konnektor-wahl|als-wenn-ob|aber-sondern|adverb-konnektor|doppelkonnektor)$/.test(item.skill)) {
       var ej = item.explanation.replace(/\.$/, '') + ': «' + fraseCompleta(item) + '».';
       return ej.length <= 160 ? ej : item.explanation;

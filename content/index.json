@@ -473,6 +473,33 @@
    "nucleo": false,
    "defecto": true,
    "propio": true
+  },
+  {
+   "archivo": "consulta/terminaciones.json",
+   "tema": "consulta",
+   "kind": "leccion",
+   "n": 6,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "ampliacion/konnektoren.json",
+   "tema": "ampliacion",
+   "kind": "items",
+   "n": 215,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
+   "archivo": "ampliacion/praepositionen-deklination.json",
+   "tema": "ampliacion",
+   "kind": "items",
+   "n": 87,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
   }
  ]
 }
