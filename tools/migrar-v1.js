@@ -9,6 +9,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { aplicar as aplicarAuditoria } from './correcciones-2026-12.js';
+import { aplicarPistas } from './pistas-trampas.js';
+import { aplicarDeclinacion } from './pistas-declinacion.js';
+import { limpiarReglas } from './limpiar-reglas.js';
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const opcion = (n, def) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : def; };
@@ -138,6 +141,8 @@ function migrar() {
       for (const [k, v] of Object.entries(tmp)) if (k.startsWith('A4')) informe.correcciones[k] = (informe.correcciones[k] || 0) + v;
     }
     aplicarAuditoria(origen, (k) => { informe.correcciones[k] = (informe.correcciones[k] || 0) + 1; });   // R02 (auditorías 2026-12)
+    aplicarPistas(origen, (k) => { informe.correcciones[k] = (informe.correcciones[k] || 0) + 1; });       // plan de pistas, paso 2
+    aplicarDeclinacion(origen, (k) => { informe.correcciones[k] = (informe.correcciones[k] || 0) + 1; });  // plan de pistas, paso 4
     const porTema = new Map();
     for (const it of origen) {
       if (PERSONAL.test(JSON.stringify(it))) { informe.personales++; informe.avisos.push('dato personal en ' + it.id + ' (descartado)'); continue; }
@@ -154,6 +159,7 @@ function migrar() {
 
   for (const r of ARCHIVOS_REFERENCIA) {
     const datos = aNFC(leer(r.v1));
+    if (r.nombre === 'reglas') limpiarReglas(datos, (k) => { informe.correcciones[k] = (informe.correcciones[k] || 0) + 1; });   // plan de pistas, paso 6
     if (r.tema === 'verbos-es') {   // el motor usa «sich bewerben» (corrección A1): el significado debe colgar de la misma forma
       datos.verbos['sich bewerben'] = 'postularse';
       datos.verbos = Object.fromEntries(Object.entries(datos.verbos).sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0)));

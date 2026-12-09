@@ -16,6 +16,9 @@ export function inicioConTiempo(frase) {
 }
 
 const TEXTOS = {
+  // plan de pistas, paso 2: la explicación que traían era una frase genérica sin relación con el ítem
+  'd244-decl-source-quiz-u16-022': { explanation: 'über + Weihnachten = durante las fiestas: «über Weihnachten fahren wir…».' },
+  'd244-decl-source-quiz-u16-023': { explanation: 'vor + Dativ: vor dem Essen (antes de la comida).' },
   'tr-001': { explanation: 'En una afirmación (oración principal), el verbo conjugado va en 2.ª posición: si empiezas con «Heute», sigue el verbo.' },
   'tr-033': { explanation: 'Wohin? (hacia dónde va algo) → Akkusativ: el libro termina sobre la mesa.' },
 };
@@ -24,6 +27,16 @@ export function aplicar(items, nota = () => {}) {
   for (const it of items) {
     const t = TEXTOS[it.id];
     if (t) for (const [k, v] of Object.entries(t)) if (it[k] !== v) { it[k] = v; nota('R02 texto ' + it.id); }
+    // plan de pistas, paso 3: el enunciado de «Ordena: weil (verbo al final)» ya daba la regla; ahora sólo dice qué conector usar
+    if (it.module === 'konnektoren' && it.type === 'order' && typeof it.prompt === 'string') {
+      const np = it.prompt.replace(/ \([^)]*\)$/, '').replace(/^(Ordena: (?:deshalb|trotzdem)) en posición 1 \+ verbo$/, '$1');
+      if (np !== it.prompt) { it.prompt = np; nota('Pistas paso 3: enunciado sin la regla'); }
+    }
+    // paso 3 (revisor): «hatte/war + Partizip II al final» sugería «hatte gegessen»; «con inversión» era jerga; los «-vorn» se piden con el mismo enunciado
+    if (it.module === 'satzbau' && it.skill === 'nebensatz-nachdem' && typeof it.hint === 'string' && it.hint.includes('(hatte/war + Partizip II al final)')) { it.hint = it.hint.replace('(hatte/war + Partizip II al final)', '(participio + hatte/war, al final)'); nota('Pistas paso 3: nachdem sin ambigüedad'); }
+    if (it.module === 'konnektoren' && typeof it.explanation === 'string' && it.explanation.includes('la principal con inversión')) { it.explanation = it.explanation.replace('la principal con inversión', 'si abre la frase, la principal empieza con el verbo'); nota('Pistas paso 3: sin «inversión»'); }
+    if (it.module === 'konnektoren' && typeof it.explanation === 'string' && it.explanation.includes('consecuencia con inversión')) { it.explanation = it.explanation.replace('consecuencia con inversión', 'consecuencia, con el verbo justo después'); nota('Pistas paso 3: sin «inversión»'); }
+    if (it.module === 'konnektoren' && it.type === 'order' && /-vorn$/.test(it.skill) && it.prompt !== 'Ordena: la subordinada va primero') { it.prompt = 'Ordena: la subordinada va primero'; nota('Pistas paso 3: enunciado -vorn unificado'); }
     if (it.id === 'gx-art-pl-noun-die-bank-banco') {
       // «die Bank» = banco (asiento: die Bänke) o banco (institución: die Banken): sin contexto valen los dos.
       for (const f of ['Banken', 'Bänke']) if (!it.accept.includes(f)) { it.accept.push(f); nota('R02 Bank acepta ' + f); }

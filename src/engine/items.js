@@ -67,7 +67,7 @@ function normalizeItem(raw) {
     type: raw.type, skill: raw.skill, pool: raw.pool,
     poolId: raw.module + ':' + raw.pool,
     skillId: raw.module + ':' + raw.skill,
-    prompt: nf(raw.prompt), hint: nf(raw.hint || ''), translation: nf(raw.translation || ''), explanation: nf(raw.explanation || ''),
+    prompt: nf(raw.prompt), hint: nf(raw.hint || ''), pista1: nf(raw.pista1 || ''), pista2: nf(raw.pista2 || ''), translation: nf(raw.translation || ''), explanation: nf(raw.explanation || ''),
     answer: raw.answer == null ? null : nf(raw.answer),
     accept: nfa(raw.accept), options: nfa(raw.options), tiles: nfa(raw.tiles),
     lemma: raw.lemma ? nf(raw.lemma) : null, errorTag: raw.errorTag || null,

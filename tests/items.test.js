@@ -71,3 +71,12 @@ test('P5 detección comparando la forma du/er con el infinitivo: fahren/sein/hab
   assert.deepEqual(store.unitInfo['verben|einhalten|praesens'].items.filter(i => store.unitInfo['verben|einhalten|praesens'].infIds[i.id]).map(i => i.person).sort(), ['sie_Sie', 'wir']);
   const n = Object.values(store.unitInfo).filter(u => u.hard).length; assert.ok(n > 150 && n < 260, 'unidades difíciles: ' + n);
 });
+
+test('pistas en dos niveles: pista1 y pista2 del JSON llegan al ítem del motor (NFC) y, si faltan, quedan vacías', () => {
+  const base = { id: 'p1', module: 'satzbau', level: 'A1', type: 'cloze', skill: 'trampa', pool: 'p', prompt: 'p', answer: 'a', accept: ['a'], options: ['a', 'b'] };
+  const con = I.normalizeItem({ ...base, pista1: 'Männer: ¿género?', pista2: 'Regla.' });
+  assert.equal(con.pista1, 'Männer: ¿género?', 'NFC');
+  assert.equal(con.pista2, 'Regla.');
+  const sin = I.normalizeItem(base);
+  assert.equal(sin.pista1, ''); assert.equal(sin.pista2, '');
+});

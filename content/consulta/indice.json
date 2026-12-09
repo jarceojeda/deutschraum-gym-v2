@@ -14,7 +14,8 @@
   "pasado/leccion.json",
   "consulta/orden-conectores.json",
   "consulta/pasado.json",
-  "consulta/casos-objetos.json"
+  "consulta/casos-objetos.json",
+  "consulta/terminaciones.json"
  ],
  "grupos": [
   {
@@ -177,6 +178,37 @@
     {
      "id": "lec-pas-cual",
      "titulo": "Qué tiempo usar"
+    }
+   ]
+  },
+  {
+   "id": "terminaciones",
+   "titulo": "Terminaciones de los verbos",
+   "detalle": "Cómo se conjuga un verbo regular en cada tiempo",
+   "lecciones": [
+    {
+     "id": "lec-term-praeteritum",
+     "titulo": "Präteritum: -te, -test, -ten"
+    },
+    {
+     "id": "lec-term-perfekt",
+     "titulo": "Perfekt y Plusquamperfekt"
+    },
+    {
+     "id": "lec-term-futur",
+     "titulo": "Futur: werden + infinitivo"
+    },
+    {
+     "id": "lec-term-konj2",
+     "titulo": "Konjunktiv II: würde, hätte, wäre"
+    },
+    {
+     "id": "lec-term-imperativ",
+     "titulo": "Imperativ: -e, -t, -en"
+    },
+    {
+     "id": "lec-term-passiv",
+     "titulo": "Passiv: werden + participio"
     }
    ]
   }

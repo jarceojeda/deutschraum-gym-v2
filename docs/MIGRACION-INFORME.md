@@ -44,9 +44,22 @@ Generado por `node tools/migrar-v1.js` (no editar a mano: se vuelve a generar).
 - A3 treten: ya aceptaba haben y sein (sin cambios)
 - A4 espacio doble en enunciados — 12 ítems
 - A4 «!.» en pistas — 2 ítems
+- Pistas nivel 1 de Trampa — 53 ítems
+- Pistas paso 3: enunciado -vorn unificado — 14 ítems
+- Pistas paso 3: enunciado sin la regla — 93 ítems
+- Pistas paso 3: nachdem sin ambigüedad — 12 ítems
+- Pistas paso 3: sin «inversión» — 9 ítems
+- Pistas paso 4: adjektivendung en español — 244 ítems
+- Pistas paso 4: el enunciado ya no dice el caso
+- Pistas paso 4: explicación concreta (kasus) — 138 ítems
+- Pistas paso 4: opción que también era válida, retirada — 7 ítems
+- Pistas paso 6: jerga fuera de las reglas — 105 ítems
+- Pistas paso 6: título sin numeración — 88 ítems
 - R02 Bank acepta Bänke
 - R02 Bank traducción
 - R02 orden: inicio con adverbio de tiempo — 30 ítems
+- R02 texto d244-decl-source-quiz-u16-022
+- R02 texto d244-decl-source-quiz-u16-023
 - R02 texto tr-001
 - R02 texto tr-033
 

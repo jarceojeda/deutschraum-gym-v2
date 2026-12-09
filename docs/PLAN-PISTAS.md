@@ -54,23 +54,23 @@
     - que «Ver regla» sí cuente;
     - la primera vez por tema;
     - y que `check-pwa` y `audit-ux` estén en verde (botones ≥ 48 px).
-- [ ] **Paso 2 · Preposiciones**
+- [x] **Paso 2 · Preposiciones**
   - Piezas, molde, wechsel-*, praep-wahl, praep-zeit, kontraktion, praep-artikel y verb-praeposition.
   - Verbos con Dativ/Akkusativ; Trampa.
   - La pista deja de repetir la traducción.
-- [ ] **Paso 3 · Conectores y orden de la frase**
+- [x] **Paso 3 · Conectores y orden de la frase**
   - konnektoren-molde, weil/denn/deshalb/wenn/dass/ob/obwohl/trotzdem, clasificar, mover y nebensatz-*.
   - Mapa de reglas corregido (las subordinadas usan la regla «el verbo va al final»).
-- [ ] **Paso 4 · Declinación**
+- [x] **Paso 4 · Declinación**
   - decl-articulo, decl-adjetivo, adjektivendung-* (las 122 pistas en inglés pasan a español), kasus-*, genitiv-*, n-deklination y dativ-plural.
   - Las 68 explicaciones genéricas se vuelven concretas.
-- [ ] **Paso 5 · Verbos y pasado**
+- [x] **Paso 5 · Verbos y pasado**
   - Präsens/Präteritum (¿cambia la vocal con esta persona?), Partizip II (separable, inseparable, -ieren), auxiliar (cambio de lugar o de estado), pasado-*, Futur/Passiv/Konjunktiv II e Imperativ.
-- [ ] **Paso 6 · Artículos y limpieza de reglas**
+- [x] **Paso 6 · Artículos y limpieza de reglas**
   - Género (terminación o «se memoriza»), plural, indefinido, man/mir.
   - Quitar la jerga y la numeración de las 107 reglas, sin recortar contenido.
   - Wortschatz (decisión de Jorge, 2026-12-09): ocultar en pantalla las 270 pistas de tema de de-es («personas identidad y documentos»); los datos quedan intactos. Las 222 pistas de «contexto» (la traducción) se quedan.
-- [ ] **Cierre**
+- [x] **Cierre**
   - `npm test`, `audit-contenido`, `build`, `check-pwa` y `audit-ux` con totales; `qa-auditor` una vez; `docs/ESTADO.md`; PR.
   - 🧪 Jorge prueba en el Pixel: ¿con la pregunta del nivel 1 puede deducir la regla?
 

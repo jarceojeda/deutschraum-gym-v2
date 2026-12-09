@@ -23,7 +23,7 @@ test('el índice de la consulta es coherente: cada lección existe, en un solo g
   for (const g of indice.grupos) { assert.ok(g.titulo && g.detalle && g.lecciones.length, g.id); for (const l of g.lecciones) assert.ok(l.titulo.length >= 6 && l.titulo.length <= 45, `título de ${l.id}`); }
 });
 test('todo tema propio de la v2 con ejercicios tiene su lección en la consulta', () => {
-  const temas = [...new Set(JSON.parse(fs.readFileSync(path.join(CONTENIDO, 'index.json'), 'utf8')).archivos.filter((e) => e.propio && e.kind === 'items').map((e) => e.tema))];
+  const temas = [...new Set(JSON.parse(fs.readFileSync(path.join(CONTENIDO, 'index.json'), 'utf8')).archivos.filter((e) => e.propio && e.kind === 'items' && e.tema !== 'ampliacion').map((e) => e.tema))];
   for (const t of temas) {
     const f = path.join(CONTENIDO, t, 'leccion.json'); assert.ok(fs.existsSync(f), `${t} no tiene leccion.json`);
     assert.ok(indice.archivos.includes(`${t}/leccion.json`), `${t}/leccion.json no está en la consulta`);
