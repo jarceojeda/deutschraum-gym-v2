@@ -58,7 +58,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}.tag{font-size:12px;color:var(--muted);background:var(--surface-2);border-radius:999px;padding:3px 10px;font-weight:700}.tag.retry{color:var(--warn);background:var(--warn-bg)}
 .p-big{font-size:31px;font-weight:800;line-height:1.2;overflow-wrap:anywhere;letter-spacing:-.02em}.p-sent{font-size:23px;font-weight:700}.p-sub{font-size:18px;color:var(--muted);margin-top:4px;font-weight:600}
 .p-tr{color:var(--muted);margin-top:8px;font-style:italic}.p-hint{color:var(--muted);margin-top:6px;font-size:15px}
-.ver-pista{margin-top:6px}
+.ver-pista,.ver-regla,.ver-letra{margin-top:6px}.p-pista{color:var(--ink);font-weight:600}
 .blank{display:inline-block;min-width:2.2ch;border-bottom:3px solid var(--module,var(--brand));color:transparent;margin:0 4px;user-select:none}
 .art{display:inline;font-weight:850;color:var(--c);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--c) 55%,transparent);text-decoration-thickness:3px;text-underline-offset:.2em;text-decoration-skip-ink:none}   /* el artículo es parte de la frase: sólo su color y un subrayado fino, sin caja aparte */
 .art .shape{display:inline-block;font-size:max(12px,.5em);line-height:1;vertical-align:.12em;margin-right:.22em;opacity:.85}.g-der{--c:var(--der)}.g-die{--c:var(--die)}.g-das{--c:var(--das)}.g-pl{--c:var(--plural)}

@@ -187,6 +187,22 @@
         var vp = h('button.btn.ghost.ver-pista', { type: 'button', id: 'ver-pista', onclick: function () { if (S.cur) S.cur.pistaVista = true; vp.parentNode.replaceChild(h('div.p-hint', v.hint), vp); } }, 'Ver pista');
         box.appendChild(vp);
       } else if (v.hint && !(v.showTranslation && v.translation && v.hint.indexOf('«' + v.translation + '»') >= 0)) box.appendChild(h('div.p-hint', v.hint));   // R12: no repetir la traducción
+      // Pista en dos niveles (PLAN-PISTAS): el nivel 1 (la pregunta que decide) se ve siempre y NO es ayuda; «Ver regla» abre el nivel 2 y SÍ lo es.
+      var p1 = !tras && D.rules.pregunta(item);
+      if (p1) {
+        var p2 = D.rules.reglaAplicada(item);
+        box.appendChild(h('div.p-hint.p-pista', { id: 'pista-n1' }, p1));
+        if (p2) {
+          if (S.cur && S.cur.reglaVista) box.appendChild(h('div.p-hint.p-regla', { id: 'pista-n2' }, p2));
+          else { var vr = h('button.btn.ghost.ver-regla', { type: 'button', id: 'ver-regla', onclick: function () { if (S.cur) S.cur.reglaVista = true; vr.parentNode.replaceChild(h('div.p-hint.p-regla', { id: 'pista-n2' }, p2), vr); } }, 'Ver regla'); box.appendChild(vr); }
+        }
+      }
+      // Vocabulario: sin pista. Sólo al escribir hay «Ver primera letra», y cuenta como ayuda (S.cur.letraVista).
+      var ltr = !tras && S.cur && S.cur.spec && S.cur.spec.kind === 'text' ? D.rules.primeraLetra(item) : null;
+      if (ltr) {
+        if (S.cur.letraVista) box.appendChild(h('div.p-hint.p-letra', { id: 'letra-pista' }, 'Empieza con «' + ltr + '»'));
+        else { var vl = h('button.btn.ghost.ver-letra', { type: 'button', id: 'ver-letra', onclick: function () { S.cur.letraVista = true; vl.parentNode.replaceChild(h('div.p-hint.p-letra', { id: 'letra-pista', lang: 'de' }, 'Empieza con «' + ltr + '»'), vl); } }, 'Ver primera letra'); box.appendChild(vl); }
+      }
       return box;
     }
     /* ---------- tablas de referencia que se retiran (Deklination) ---------- */
@@ -252,15 +268,15 @@
       var spec = again ? again.spec : D.variants.pick(item, v, { store: eng.store, rnd: ctx.rnd, mode: S.mode, last: S.lastSpec, level: ladderLevel(item) });
       if (again && again.prefill != null) spec = Object.assign({}, spec, { prefill: again.prefill });
       S.lastSpec = spec;
-      S.cur = { view: v, item: item, spec: spec, fb: null, pistaVista: !!(again && S.cur && S.cur.pistaVista) };   // «Casi»: se conserva si la pista ya se abrió
+      S.cur = { view: v, item: item, spec: spec, fb: null, pistaVista: !!(again && S.cur && S.cur.pistaVista), reglaVista: !!(again && S.cur && S.cur.reglaVista), letraVista: !!(again && S.cur && S.cur.letraVista) };   // «Casi»: se conserva si la pista ya se abrió
       var inp = I.mount(spec, item, { rnd: ctx.rnd, tap: function () { buzz(HAP.tap); }, onSubmit: function (resp, extra) { submit(resp, extra); }, onGiveUp: giveUp });
       var tags = h('div.tags', S.kind === 'module' ? null : h('span.tag.mod', modName(v.module)), h('span.tag', D.rules.skillLabel(v.skill)), h('span.tag', v.level), v.retry ? h('span.tag.retry', 'Otra vez') : null);
       var tinfo = tableInfo(item), withTable = !!tinfo && tinfo.level !== 'ninguna';
       // la tabla es la ayuda principal de Deklination: con tabla visible la regla no se abre sola (queda en «¿Por qué?») para que quepa en pantalla
-      var cap = rules.capsule(item), auto = !!cap && prefs.get('ruleFirst') !== false && !dominated(item) && !withTable;
+      var cap = rules.capsule(item), auto = !!cap && prefs.get('ruleFirst') !== false && !dominated(item) && !withTable && !(D.rules.pregunta(item) && D.rules.temaVisto(eng.state().tags, item));   // con pista en dos niveles, la regla larga se abre sola sólo la 1.ª vez por tema
       var slot = h('div.why-slot'), open = auto, showAll = !!tinfo && tinfo.level === 'completa';
       // R07: ¿hubo ayuda visible que revela la respuesta antes de responder? (regla abierta, tabla completa, pista que contiene la respuesta)
-      S.cur.ayuda = function () { return (open && !!cap) || (withTable && showAll) || !!S.cur.pistaVista; };
+      S.cur.ayuda = function () { return (open && !!cap) || (withTable && showAll) || !!S.cur.pistaVista || !!S.cur.reglaVista || !!S.cur.letraVista; };
       var why = h('button.btn.secondary.why', { type: 'button', id: 'why', 'aria-expanded': 'false', onclick: function () {
         if (!cap) { toast('Todavía no hay regla escrita para este tema.'); return; }
         open = !open; paint();
