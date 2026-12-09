@@ -69,6 +69,7 @@
 - [ ] **Paso 6 · Artículos y limpieza de reglas**
   - Género (terminación o «se memoriza»), plural, indefinido, man/mir.
   - Quitar la jerga y la numeración de las 107 reglas, sin recortar contenido.
+  - Wortschatz (decisión de Jorge, 2026-12-09): ocultar en pantalla las 270 pistas de tema de de-es («personas identidad y documentos»); los datos quedan intactos. Las 222 pistas de «contexto» (la traducción) se quedan.
 - [ ] **Cierre**
   - `npm test`, `audit-contenido`, `build`, `check-pwa` y `audit-ux` con totales; `qa-auditor` una vez; `docs/ESTADO.md`; PR.
   - 🧪 Jorge prueba en el Pixel: ¿con la pregunta del nivel 1 puede deducir la regla?
