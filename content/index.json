@@ -484,6 +484,15 @@
    "propio": true
   },
   {
+   "archivo": "ampliacion/grupos-pequenos.json",
+   "tema": "ampliacion",
+   "kind": "items",
+   "n": 36,
+   "nucleo": false,
+   "defecto": true,
+   "propio": true
+  },
+  {
    "archivo": "ampliacion/konnektoren.json",
    "tema": "ampliacion",
    "kind": "items",
