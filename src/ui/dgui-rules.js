@@ -173,6 +173,39 @@
     return null;   // género: ya lo explica la pista de sufijo; otros tipos sin plantilla
   };
 
+  /* Pistas en dos niveles (docs/PLAN-PISTAS.md). Sólo usan lo que trae el ítem; sin datos suficientes → null (nunca se inventa la causa).
+     Nivel 1 = la pregunta que decide (no contiene la respuesta). Nivel 2 = la regla aplicada a esta frase (sí la deja a la vista).
+     Un ítem puede traer `pista1` / `pista2` en el JSON y entonces esas mandan. */
+  function verboDe(item) { var m = /^«([^»]+)»/.exec(String(item.explanation || '')); return m ? m[1] : ''; }
+  R.pregunta = function (item) {
+    if (!item) return null;
+    if (item.pista1) return item.pista1;
+    var m = item.meta;
+    if (item.skill === 'molde' && m && m.uso === 'donde' && (m.situacion === 'wo' || m.situacion === 'wohin')) {
+      var v = verboDe(item);
+      return v ? '¿«' + v + '» dice dónde está algo o hacia dónde va?' : null;
+    }
+    return null;
+  };
+  R.reglaAplicada = function (item) {
+    if (!item) return null;
+    if (item.pista2) return item.pista2;
+    var m = item.meta;
+    if (item.skill === 'molde' && m && m.uso === 'donde' && verboDe(item) && item.explanation) return item.explanation;
+    return null;
+  };
+  // «Ver primera letra» (Wortschatz, modo Escribir). El artículo no se regala: es justo lo que se aprende. Pronunciación no aplica.
+  R.primeraLetra = function (item) {
+    if (!item || item.module !== 'wortschatz' || item.skill === 'pronunciacion' || item.type === 'order') return null;
+    var w = String(item.answer || '').trim().replace(/^(der|die|das)\s+(?=\S)/i, '');
+    return w ? Array.from(w)[0] : null;
+  };
+  // ¿Ya se practicó algo de este tema? (tema = lo que va antes de «:» en errorTag, p. ej. «molde»). `tags` = engine.state().tags
+  R.temaVisto = function (tags, item) {
+    var pre = String((item && item.errorTag) || '').split(':')[0]; if (!pre) return false;
+    return Object.keys(tags || {}).some(function (k) { return k.split(':')[0] === pre && tags[k] && tags[k].n > 0; });
+  };
+
   R.create = function (store, concepts, reglas) {
     reglas = reglas || {};
     var cmap = Object.create(null); (concepts || []).forEach(function (c) { cmap[c.id] = c; });

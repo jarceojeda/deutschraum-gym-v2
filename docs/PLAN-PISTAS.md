@@ -43,7 +43,7 @@
 - Todo texto nuevo lo revisa `revisor-contenido` (es un modelo, no una persona nativa).
 
 ## Pasos (una conversación por paso; cada uno con su commit, su PR y `npm test` en verde)
-- [ ] **Paso 1 · Base de la interfaz**
+- [x] **Paso 1 · Base de la interfaz**
   - El nivel 1 visible bajo la frase; el botón «Ver regla» abre el nivel 2 y marca la ayuda (S.cur.reglaVista).
   - La regla larga se abre sola sólo la primera vez por tema.
   - «Ver primera letra» en Wortschatz al escribir.
