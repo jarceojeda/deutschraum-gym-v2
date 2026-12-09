@@ -329,15 +329,17 @@
     var n = sustSolo(m.sustantivo || base);
     return n ? ' ¿Y el género de «' + n + '»?' : '';
   }
+  var P_ACC = /^(für|durch|gegen|ohne|um|entlang|wider)$/i, P_DAT = /^(mit|bei|von|aus|zu|nach|seit)$/i, P_2 = /^(in|an|auf|neben|unter|vor|hinter|über|zwischen)$/i;
+  function prepAntesDeclinacion(p) { var q = /(?:^|\s)(\S+)\s+(?:\S+\s+)?_{2,}/.exec(String(p || '')); if (!q) return ''; var a = q[1].toLowerCase(); return (P_ACC.test(a) || P_DAT.test(a) || P_2.test(a)) ? a : ''; }
   function preguntaDecl(item, m) {
     var sk = item.skill, tag = String(item.errorTag || '').split(':');
     if (sk === 'decl-articulo' && m && m.fun) {
       var g = generoQ(m);
       switch (m.fun) {
-        case 'suj': return '¿Quién o qué hace la acción en esta frase?' + g;
-        case 'akk': case 'dverbo': return m.via ? '¿«' + m.via + '» pide objeto directo (wen/was) o persona (wem)?' + g : null;
+        case 'suj': return '¿De quién o de qué se habla en esta frase?' + g;
+        case 'akk': case 'dverbo': { if (!m.via) return null; var qv = '¿«' + m.via + '» pide objeto directo (¿wen? ¿was?) o «a quién» (¿wem?)?'; return (qv + g).length <= 90 ? qv + g : qv; }
         case 'pakk': case 'pdat': return m.via ? '¿Qué caso pide «' + m.via + '»?' + g : null;
-        case 'wo': case 'wohin': return m.via ? '¿«' + m.via + '» dice dónde está algo o hacia dónde va?' + g : null;
+        case 'wo': case 'wohin': return '¿El verbo dice dónde está algo o hacia dónde va?' + g;
       }
       return null;
     }
@@ -351,11 +353,11 @@
     if (sk === 'genitiv-prep') { var q = /\(([^\s:)]+):/.exec(item.prompt || ''); return q ? '¿Qué caso pide «' + q[1] + '»? Mira también el género del sustantivo.' : null; }
     if (sk === 'n-deklination') {
       var n3 = nombreBase(item);
-      return n3 && noEsRespuesta(item, n3) ? '¿Es «' + n3 + '» el sujeto? Estos masculinos cambian en los demás casos.' : '¿Es el sujeto? Estos masculinos cambian en los demás casos.';
+      return n3 && noEsRespuesta(item, n3) ? '¿Es «' + n3 + '» el sujeto? Si no, ¿qué terminación lleva un masculino débil?' : '¿Es el sujeto? Si no, ¿qué terminación lleva un masculino débil?';
     }
     if (sk === 'dativ-plural') {
       var n4 = nombreBase(item);
-      return n4 && noEsRespuesta(item, n4) ? 'Dativ plural: ¿cómo termina ya «' + n4 + '»? ¿Hay que añadir algo?' : 'Dativ plural: ¿cómo termina ya el plural? ¿Hay que añadir algo?';
+      return n4 && noEsRespuesta(item, n4) ? '¿Cómo termina ya «' + n4 + '»? ¿Hay que añadir algo?' : '¿Cómo termina ya el plural? ¿Hay que añadir algo?';
     }
     if (/^kasus-/.test(sk)) {
       var tipo = tag[2], par = parPrompt(item), a = String(item.answer || '');
@@ -364,17 +366,21 @@
         var n5 = nombreBase(item);
         if (n5) return noEsRespuesta(item, n5) ? '¿Cambia «' + n5 + '» aquí? Mira qué papel tiene en la frase.' : '¿Cambia este sustantivo aquí? Mira qué papel tiene en la frase.';
         if (/^so \/ wie$/.test(a)) return '¿Qué dos palabras unen una comparación de igualdad?';
-        if (/superlativ/.test(par)) return '¿Es «lo más…»? Mira cómo se forma el superlativo.';
+        if (/superlativ/.test(par)) return '¿Hay un sustantivo después del hueco? Decide cómo se forma el superlativo.';
         if (/\bals\b/.test(item.prompt || '')) return '¿Hay un «als» después? Entonces el adjetivo se compara.';
         return '¿La palabra va sola, después del verbo? ¿Se declina aquí?';
       }
+      var pp = prepAntesDeclinacion(item.prompt);
+      if (pp && tag[1] !== 'genitive' && (tipo === 'article' || tipo === 'possessive_article' || tipo === 'adjective')) return P_2.test(pp) ? '¿«' + pp + '» dice dónde está algo o hacia dónde va?' : '¿Qué caso pide «' + pp + '»? Cada preposición pide siempre el mismo.';
+      if (tag[1] === 'genitive') { var pg = /^(Wegen|Trotz|Während|Statt|Außerhalb|Innerhalb)\b/.exec(item.prompt || ''); if (pg) return '¿Qué caso pide «' + pg[1].toLowerCase() + '»?'; var pv = /beschuldigt|bewusst/.exec(item.prompt || ''); if (pv) return '¿Qué caso pide «' + pv[0] + '»?'; }
+      if (tag[1] === 'nominative' && /^(Completa: )?Das ist\b/.test(item.prompt || '')) return '¿Qué verbo hay? Tras «sein», ¿qué caso va?';
       if (/^(für|durch|gegen|ohne|um|entlang|wider|mit|bei|von|aus|zu|nach|seit|laut)$/i.test(a)) return '¿Qué preposición va aquí? Cada una pide siempre el mismo caso.';
       if (/^(\w+) \+ (\w+)$/.test(par)) return '¿Qué preposición y qué artículo se juntan en una sola palabra?';
       switch (tipo) {
         case 'article': case 'possessive_article':
-          return tag[1] === 'genitive' ? '¿Hay una relación de posesión («de quién»)? Mira el sustantivo que sigue.' : '¿Qué papel tiene el sustantivo: sujeto, objeto directo o a quién va dirigido?';
+          return tag[1] === 'genitive' ? '¿Una cosa «de» otra, o de quién es? Mira el sustantivo que sigue.' : '¿Qué papel tiene el sustantivo: sujeto, objeto directo o a quién se dirige?';
         case 'personal_pronoun': return '¿El pronombre es sujeto, objeto directo o a quién va dirigido? Mira el verbo.';
-        case 'possessive_pronoun': return '¿De qué cosa se habla y qué papel tiene en la frase? El posesivo va solo.';
+        case 'possessive_pronoun': return '¿Qué cosa reemplaza el posesivo? ¿De qué género es y qué papel tiene?';
         case 'adjective': return '¿Qué palabra va antes del hueco? ¿Qué caso pide el sustantivo?';
         case 'predicate_noun': return '¿El sustantivo describe al sujeto o recibe la acción? Mira el verbo.';
         case 'dative_plural': { var n6 = nombreBase(item); return n6 && noEsRespuesta(item, n6) ? '¿Cómo termina ya «' + n6 + '»? Tras «den», el plural necesita una marca.' : null; }
@@ -384,7 +390,11 @@
     return null;
   }
   var DECL = /^(decl-articulo|decl-adjetivo|adjektivendung-(weak|mixed|strong)|kasus-.+|genitiv-(noun|article|prep)|n-deklination|dativ-plural)$/;
-  function reglaDecl(item) { return DECL.test(item.skill) && item.explanation ? item.explanation : null; }
+  function reglaDecl(item) {
+    if (!DECL.test(item.skill) || !item.explanation) return null;
+    // La preposición de dos casos no decide: lo dice el verbo.
+    return item.explanation.replace(/^Con «\w+» dices (dónde está o pasa algo \(¿wo\?\)|hacia dónde va algo \(¿wohin\?\))/, function (_, x) { return 'Si el verbo dice ' + x; });
+  }
   var CON_EXPLICACION = { 'wechsel-wo': 1, 'wechsel-wohin': 1, 'praep-wahl': 1, kontraktion: 1, 'praep-artikel': 1, 'praep-zeit': 1, 'verb-praeposition': 1, 'verb-praeposition-artikel': 1, 'konnektor-wahl': 1, 'als-wenn-ob': 1, 'aber-sondern': 1, 'adverb-konnektor': 1, doppelkonnektor: 1, 'transform-weil': 1, 'transform-deshalb': 1 };
   R.pregunta = function (item) {
     if (!item) return null;

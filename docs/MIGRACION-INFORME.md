@@ -50,7 +50,9 @@ Generado por `node tools/migrar-v1.js` (no editar a mano: se vuelve a generar).
 - Pistas paso 3: nachdem sin ambigüedad — 12 ítems
 - Pistas paso 3: sin «inversión» — 9 ítems
 - Pistas paso 4: adjektivendung en español — 244 ítems
+- Pistas paso 4: el enunciado ya no dice el caso
 - Pistas paso 4: explicación concreta (kasus) — 138 ítems
+- Pistas paso 4: opción que también era válida, retirada — 7 ítems
 - R02 Bank acepta Bänke
 - R02 Bank traducción
 - R02 orden: inicio con adverbio de tiempo — 30 ítems

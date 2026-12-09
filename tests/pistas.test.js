@@ -378,7 +378,7 @@ test('paso 4: adjektivendung-* en español («Dativ plural», «Akkusativ mascul
 });
 test('paso 4: el nivel 1 es propio del ítem (nombra su verbo/preposición/sustantivo) en decl-articulo y decl-adjetivo', () => {
   const w = app();
-  const l = ITEMS4.filter((i) => i.skill === 'decl-articulo' && i.meta.via);
+  const l = ITEMS4.filter((i) => i.skill === 'decl-articulo' && i.meta.via && !/^wo(hin)?$/.test(i.meta.fun));
   assert.ok(l.length > 50);
   for (const it of l) assert.ok(R(w).pregunta(it).includes('«' + it.meta.via + '»'), it.id);
   const vistos = new Set(ITEMS4.filter((i) => i.skill === 'decl-articulo').map((i) => R(w).pregunta(i)));
@@ -412,4 +412,20 @@ test('paso 4 · pantalla: un adjektivendung muestra el nivel 1 propio y no la pi
   const w = abrir(id), d = w.document;
   assert.match(d.querySelector('#pista-n1').textContent, /antes del adjetivo/);
   assert.doesNotMatch(d.querySelector('.qcard').textContent, /dative|accusative|nominative/);
+});
+
+test('paso 4 (revisor) · la preposición de dos casos no decide: lo dice el verbo; los casos por preposición, «sein» y genitivos sin posesión tienen su pregunta', () => {
+  const w = app(), id = (re) => ITEMS4.find((i) => re.test(i.prompt));
+  const wo = ITEMS4.find((i) => i.skill === 'decl-articulo' && i.meta.fun === 'wohin');
+  assert.match(R(w).pregunta(wo), /verbo dice dónde está algo/); assert.match(R(w).reglaAplicada(wo), /^Si el verbo dice hacia dónde va/);
+  assert.match(R(w).pregunta(id(/Ich fahre mit ___ Bus/)), /Qué caso pide «mit»/);
+  assert.match(R(w).pregunta(id(/^Completa: Das ist ____ Vater/)), /sein/);
+  assert.match(R(w).reglaAplicada(id(/^Completa: Das ist ____ Vater/)), /Tras «sein»/);
+  assert.match(R(w).pregunta(id(/Wegen _____ schlechten/)), /Qué caso pide «wegen»/);
+  assert.match(R(w).reglaAplicada(id(/Berlin ist nicht/)), /no tan… como/);
+  assert.doesNotMatch(R(w).pregunta(ITEMS4.find((i) => i.skill === 'dativ-plural')), /Dativ/);
+  assert.equal(ITEMS4.filter((i) => /^adjektivendung-/.test(i.skill) && /\((débil|mixta|fuerte)\)/.test(i.hint + i.explanation)).length, 0);
+});
+test('paso 4 (revisor) · preposiciones con otra opción también válida: esa opción se retira', () => {
+  const it = TODOS.find((i) => i.id.endsWith('quiz-u05-012')); assert.ok(!it.options.includes('um') && it.options.includes('gegen'));
 });
