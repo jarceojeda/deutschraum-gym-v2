@@ -400,43 +400,54 @@
      el nivel 1 pregunta qué decide (vocal, terminación, prefijo, auxiliar…) sin decir la forma; el nivel 2 aplica la regla a esa forma. */
   var PERSONA_V = { 'ich': 'ich', 'du': 'du', 'er / sie / es': 'er', 'wir': 'wir', 'ihr': 'ihr', 'sie / Sie': 'sie' };
   var TERM_V = { ich: '-e', du: '-st', er: '-t', wir: '-en', ihr: '-t', sie: '-en' };
-  var IRREG_V = /^(sein|haben|werden|wissen|dürfen|können|mögen|müssen|sollen|wollen)$/;
+  var IRREG_V = /^(sein|haben|werden|wissen|dürfen|können|mögen|möchten|müssen|sollen|wollen)$/;
+  var MIXTO_V = /(denken|kennen|nennen|rennen|bringen|wissen|senden|wenden)$/;
+  var MODAL_V = /^(dürfen|können|mögen|müssen|sollen|wollen)$/;
+  var SEIN_FIJO = /^(sein|bleiben|werden|passieren|geschehen)$/;
   function personaV(item) { var t = String(item.prompt || '').split(' · ')[2]; return t ? (PERSONA_V[t] || '') : ''; }
   function nucleo(item) {          // «abfahren» + «fahre ab» → «fahren»; «sich verspäten» → «verspäten»
     var l = String(item.lemma || '').replace(/^sich /, ''), a = String(item.answer || '').split(' ');
-    if (a.length > 1 && item.skill === 'praesens' || a.length > 1 && item.skill === 'praeteritum') { var pt = a[a.length - 1]; if (l.indexOf(pt) === 0) return l.slice(pt.length); }
+    if (a.length > 1) { var pt = a[a.length - 1]; if (l.indexOf(pt) === 0) return l.slice(pt.length); }
     return l;
   }
   function raiz(v) { return v.replace(/e?n$/, ''); }
   function primeraForma(item) { return String(item.answer || '').split(' ')[0]; }
   function corto(q, alt) { return q.length <= 90 ? q : alt; }
   function viejaPista(item) { return String(item.hint || '').replace(/^Pista:\s*/, '').trim(); }
+  function sinPunto(t) { return String(t).replace(/[.\s]+$/, ''); }
+  // ¿El lema ya empieza con ge- (gewinnen, gefallen, gehören…)? Entonces el participio no añade otro ge-.
+  function yaConGe(l, a) { return /^ge/.test(l) && /^ge/.test(a) && a.charAt(2) !== 'g'; }
+  function cambiaVocal(item, p) { var v = nucleo(item); return (p === 'du' || p === 'er') && !IRREG_V.test(v) && primeraForma(item).toLowerCase().indexOf(raiz(v).toLowerCase()) !== 0; }
   function preguntaVerbo(item) {
-    var sk = item.skill, l = item.lemma, p = personaV(item), v = nucleo(item), st = raiz(v), f = primeraForma(item).toLowerCase();
+    var sk = item.skill, l = item.lemma, p = personaV(item), v = nucleo(item), st = raiz(v), a = String(item.answer || '');
     switch (sk) {
       case 'praesens':
         if (!l || !p) return null;
+        if (IRREG_V.test(v) && (p === 'wir' || p === 'sie') && a.toLowerCase() === l.toLowerCase()) return '¿Qué terminación lleva «' + p + '»? ¿Coincide con el infinitivo?';
         if (IRREG_V.test(v)) return '¿«' + l + '» es muy irregular? Piensa cómo es con «' + p + '».';
+        if (cambiaVocal(item, p)) return '¿«' + l + '» cambia la vocal con «' + p + '»? Mira también la terminación.';
         if ((p === 'du' || p === 'er') && /[dt]$/.test(st)) return '¿«' + l + '» termina en -t o -d? Eso cambia la terminación de «' + p + '».';
-        if (p === 'du' && /[sßzx]$/.test(st)) return '¿«' + l + '» ya termina en -s o -ß? Mira la terminación de «du».';
+        if (p === 'du' && /[sßzx]$/.test(st)) return '¿«' + l + '» ya termina en -s, -ß, -z o -x? Mira la terminación de «du».';
         if (p === 'du' || p === 'er') return '¿«' + l + '» cambia la vocal con «' + p + '»? Mira también la terminación.';
-        return '¿Qué terminación lleva «' + p + '» en presente? Con él la vocal no cambia.';
+        return '¿Qué terminación lleva «' + p + '» en presente?';
       case 'praeteritum':
         if (!l || !p) return null;
-        return corto('¿«' + l + '» es regular (-te) o cambia la vocal? ¿Qué terminación lleva «' + p + '»?', '¿«' + l + '» es regular o cambia la vocal en Präteritum?');
+        return corto('¿«' + l + '» es regular (-te), fuerte o cambia la vocal pero lleva -te? ¿Y con «' + p + '»?', '¿«' + l + '» es regular, fuerte o mixto en Präteritum?');
       case 'partizip-ii': {
-        if (!l) return null; var a = String(item.answer || '');
-        if (/ieren$/.test(l)) return '¿Cómo termina «' + l + '»? ¿Lleva «ge-» ese tipo de verbo?';
-        if (!/^ge/.test(a) && !/^\S+ge/.test(a)) return corto('¿Empieza «' + l + '» con un prefijo que no se separa? ¿Lleva «ge-» entonces?', '¿Lleva «ge-» un verbo con este prefijo?');
+        if (!l) return null;
+        if (yaConGe(l, a)) return '¿Empieza «' + l + '» ya con «ge-»? Entonces, ¿se añade otro?';
+        if (/ieren$/.test(l) && /iert$/.test(a)) return '¿Cómo termina «' + l + '»? ¿Lleva «ge-» ese tipo de verbo?';
+        if (!/^ge/.test(a) && !sepGe(l, a)) return corto('¿Lleva «ge-» «' + l + '»? Fíjate en su prefijo (be-, er-, ver-…) o en si acaba en -ieren.', '¿Lleva «ge-» este verbo? Mira su prefijo.');
         if (!/^ge/.test(a)) return '¿Tiene «' + l + '» un prefijo que se separa? Entonces, ¿dónde va «ge-»?';
-        return corto('¿«' + l + '» es regular (-t) o fuerte (-en)? ¿Lleva «ge-» al inicio?', '¿«' + l + '» es regular o fuerte?');
+        return corto('¿«' + l + '» es regular (-t), fuerte (-en) o con otra vocal y -t? ¿Y «ge-»?', '¿«' + l + '» es regular, fuerte o mixto?');
       }
       case 'hilfsverb':
         if (!l) return null;
-        return item.hint ? '¿Qué significa «' + l + '» aquí? El sentido decide el auxiliar.' : '¿' + (String(item.answer) === l ? 'Este verbo' : '«' + l + '»') + ' expresa cambio de lugar o de estado?';
+        if (item.hint) return '¿Hay un trayecto o no? El sentido decide el auxiliar.';
+        return corto('¿' + (a === l ? 'Este verbo' : '«' + l + '»') + ' lleva objeto o es reflexivo? ¿O el sujeto cambia de lugar o de estado?', '¿' + (a === l ? 'Este verbo' : '«' + l + '»') + ' lleva objeto, o el sujeto cambia de lugar o de estado?');
       case 'konjunktiv2':
         if (!l || !p) return null;
-        return /^würd/.test(item.answer || '') ? '¿Qué forma de «werden» (Konjunktiv II) va con «' + p + '»? El verbo queda en infinitivo.' : '¿«' + l + '» tiene forma propia en Konjunktiv II? ¿Cómo es con «' + p + '»?';
+        return corto('¿«' + l + '» tiene forma propia en Konjunktiv II? Si no, ¿qué auxiliar va con «' + p + '»?', '¿«' + l + '» tiene forma propia en Konjunktiv II?');
       case 'plusquamperfekt': return l ? corto('¿«' + l + '» va con haben o con sein? Ese auxiliar va en Präteritum + participio.', '¿«' + l + '» va con haben o con sein en Perfekt?') : null;
       case 'futur': return p ? '¿Cómo es el auxiliar del futuro con «' + p + '»? El verbo queda en infinitivo.' : null;
       case 'passiv': return l && p ? '¿Cómo es el auxiliar del Passiv con «' + p + '»? Después va el participio.' : null;
@@ -451,29 +462,34 @@
     }
     return null;
   }
+  // Participio con prefijo separable: «aufräumen → aufgeräumt» (ge- en medio). «vergessen» (ver- no se separa) no cuenta.
+  function sepGe(l, a) { return !/^(be|emp|ent|er|ge|miss|ver|zer)/.test(l) && /^(?!ge)[a-zäöüß]+ge[a-zäöüß]+/.test(a); }
   function reglaVerbo(item) {
     var sk = item.skill, l = item.lemma, p = personaV(item), v = nucleo(item), st = raiz(v), a = String(item.answer || ''), f = primeraForma(item), A = '«' + a + '»';
     switch (sk) {
       case 'praesens':
         if (!l || !p) return null;
+        if (IRREG_V.test(v) && (p === 'wir' || p === 'sie') && a.toLowerCase() === l.toLowerCase()) return 'Con «' + p + '» coincide con el infinitivo: ' + A + '.';
         if (IRREG_V.test(v)) return '«' + l + '» es irregular y se aprende de memoria: con «' + p + '», ' + A + '.';
-        if ((p === 'du' || p === 'er') && f.toLowerCase().indexOf(st.toLowerCase()) !== 0) return '«' + l + '» cambia la vocal con du y er (y con «' + p + '» lleva ' + TERM_V[p] + '): ' + A + '.';
+        if (cambiaVocal(item, p)) return '«' + l + '» cambia la vocal con du y er: ' + A + '.';
         if ((p === 'du' || p === 'er') && /[dt]$/.test(st)) return '«' + l + '» acaba en -t/-d: con «' + p + '» se añade una -e para poder pronunciarlo: ' + A + '.';
-        if (p === 'du' && /[sßzx]$/.test(st)) return '«' + l + '» ya acaba en -s/-ß: con «du» sólo se añade -t: ' + A + '.';
+        if (p === 'du' && /[sßzx]$/.test(st)) return '«' + l + '» ya acaba en sonido s (-s, -ß, -z, -x): con «du» sólo se añade -t: ' + A + '.';
         if (p === 'ihr' && /[dt]$/.test(st)) return '«' + l + '» acaba en -t/-d: con «ihr» se añade -et: ' + A + '.';
         return 'Con «' + p + '» el presente lleva ' + TERM_V[p] + ' (la vocal no cambia): ' + A + '.';
       case 'praeteritum': {
         if (!l || !p) return null; var fl = f.toLowerCase();
-        if (IRREG_V.test(v) && !/^(haben|sein|werden)$/.test(v) && /te(st|n|t)?$/.test(fl)) return '«' + l + '» es un verbo corto muy usado en Präteritum: ' + A + '.';
+        if (MIXTO_V.test(l) || MODAL_V.test(v)) return '«' + l + '» es mixto: cambia la vocal pero lleva -te: ' + A + '.';
+        if (v === 'haben') return '«haben» es regular, pero pierde la -b-: ' + A + '.';
         if (fl.indexOf(st.toLowerCase() + 'te') === 0 || fl.indexOf(st.toLowerCase() + 'ete') === 0) return 'Verbo regular: raíz + -te + la terminación de «' + p + '»: ' + A + '.';
-        if (/te(st|n|t)?$/.test(fl) && !IRREG_V.test(v)) return '«' + l + '» es mixto: cambia la vocal pero lleva -te: ' + A + '.';
         return '«' + l + '» es fuerte: cambia la vocal de la raíz y no lleva -te: ' + A + '.';
       }
       case 'partizip-ii': {
         if (!l) return null;
-        if (/ieren$/.test(l)) return 'Los verbos en -ieren no llevan «ge-»: ' + A + '.';
-        if (!/^ge/.test(a) && !/^\S+ge/.test(a)) return 'Con prefijo inseparable (be-, er-, ver-…) no se añade «ge-»: ' + A + '.';
+        if (yaConGe(l, a)) return '«' + l + '» ya empieza con «ge-»: no se añade otro: ' + A + '.';
+        if (/ieren$/.test(l) && /iert$/.test(a)) return 'Los verbos en -ieren no llevan «ge-»: ' + A + '.';
+        if (!/^ge/.test(a) && !sepGe(l, a)) return 'Con prefijo inseparable (be-, er-, ver-…) no se añade «ge-»: ' + A + '.';
         if (!/^ge/.test(a)) return 'Con prefijo separable, «ge-» va entre el prefijo y el verbo: ' + A + '.';
+        if (MIXTO_V.test(l) || MODAL_V.test(l)) return '«' + l + '» es mixto: cambia la vocal y termina en -t: ' + A + '.';
         if (/t$/.test(a) && a.toLowerCase().indexOf('ge' + raiz(l.replace(/^sich /, '')).toLowerCase()) === 0) return '«' + l + '» es regular: ge- + raíz + -t: ' + A + '.';
         if (/t$/.test(a)) return '«' + l + '» es mixto: cambia la vocal y termina en -t: ' + A + '.';
         return '«' + l + '» es fuerte: ge- + raíz (a menudo con otra vocal) + -en: ' + A + '.';
@@ -481,7 +497,8 @@
       case 'hilfsverb':
         if (!l) return null;
         if (item.hint) return item.hint.length <= 160 ? item.hint : item.hint.replace(/ Valen las dos\.$/, '').slice(0, 160);
-        return a === 'sein' ? '«' + l + '» expresa cambio de lugar o de estado: va con «sein».' : '«' + l + '» no cambia de lugar ni de estado: va con «haben».';
+        if (a === 'sein') return SEIN_FIJO.test(l) ? '«' + l + '» es una excepción que se aprende: va con «sein».' : '«' + l + '» no lleva objeto y el sujeto cambia de lugar o de estado: va con «sein».';
+        return '«' + l + '» lleva objeto, es reflexivo o no cambia de lugar ni de estado: va con «haben».';
       case 'konjunktiv2':
         if (!l || !p) return null;
         return /^würd/.test(a) ? '«würde» + infinitivo, con la terminación de «' + p + '»: ' + A + '.' : '«' + l + '» tiene forma propia en Konjunktiv II: ' + A + '.';
@@ -490,42 +507,60 @@
       case 'passiv': return p ? '«werden» (conjugado) + participio II: ' + A + '.' : null;
       case 'passiv-praeteritum': return p ? 'Präteritum de «werden» (wurde…) + participio II: ' + A + '.' : null;
       case 'imperativ': {
-        var pi = String(item.prompt || '').split(' · ')[2], b = a.replace(/^[A-ZÄÖÜ]/, function (c) { return c.toLowerCase(); });
-        if (pi === 'du') return !IRREG_V.test(l) && b.toLowerCase().indexOf(raiz(l.replace(/^sich /, '')).toLowerCase()) !== 0 ? 'Con «du» va la raíz sin «du» ni -st; la e que cambia a i/ie en presente cambia también aquí: ' + A + '.' : 'Con «du» va la raíz del verbo, sin «du» ni -st: ' + A + '.';
+        var pi = String(item.prompt || '').split(' · ')[2], b = f.replace(/^[A-ZÄÖÜ]/, function (c) { return c.toLowerCase(); }), nuc = nucleo({ lemma: l, answer: a.toLowerCase(), skill: 'praesens' });
+        if (pi === 'du') {
+          if (/^(sein|werden)$/.test(l)) return '«' + l + '» es irregular en el imperativo: ' + A + '.';
+          return !IRREG_V.test(nuc) && b.indexOf(raiz(nuc).toLowerCase()) !== 0 ? 'Con «du» va la raíz sin «du» ni -st; la e que cambia a i/ie en presente cambia también aquí: ' + A + '.' : 'Con «du» va la raíz del verbo, sin «du» ni -st: ' + A + '.';
+        }
         if (pi === 'ihr') return 'Con «ihr» el imperativo es la forma del presente, sin «ihr»: ' + A + '.';
-        if (pi === 'sie / Sie') return 'Con «Sie» va el infinitivo y después «Sie»: ' + A + '.';
+        if (pi === 'sie / Sie') return l === 'sein' ? '«sein» es irregular: ' + A + '.' : a.split(' ').length > 2 ? 'Con «Sie» va el infinitivo y después «Sie»; el prefijo separable va al final: ' + A + '.' : 'Con «Sie» va el infinitivo y después «Sie»: ' + A + '.';
       }
     }
     return null;
   }
-  // Pasado: ítems con `meta` (conjugar, pieza, auxiliar, participio, siete, gerundio, molde). El nivel 2 es su explicación, acortada a 160.
+  // Pasado: ítems con `meta` (conjugar, pieza, auxiliar, participio, siete, gerundio, molde).
   function recorta(t, max) {
     if (t.length <= max) return t;
     var partes = t.split(/(?<=[.!?])\s+/), r = '';
     for (var i = 0; i < partes.length; i++) { if ((r ? r + ' ' : '') .length + partes[i].length > max) break; r = (r ? r + ' ' : '') + partes[i]; }
     return r || t.slice(0, max);
   }
+  function SJ(x) { return x === 'er/sie/es' ? 'er' : x === 'sie (plural)' ? 'sie' : x; }
   function preguntaPasado(item, m) {
-    if (!m) return null; var sk = item.skill, vp = viejaPista(item), l = m.lema || m.lema;
-    if (sk === 'pasado-molde') return m.pregunta || null;
-    if (sk === 'pasado-gerundio') return '¿Hay gerundio en alemán? ¿Qué tiempo se usa para «ahora mismo»?';
-    if (!vp || !(m.lema || l)) return null; var lema = m.lema;
-    if (sk === 'pasado-conjugar-presente') return corto(vp + '. ' + (m.sujeto === 'du' || m.sujeto === 'er' ? '¿Cambia la vocal con «' + m.sujeto + '»?' : '¿Qué terminación lleva «' + m.sujeto + '»?'), vp);
-    if (sk === 'pasado-conjugar-perfekt' || sk === 'pasado-auxiliar' || sk === 'pasado-pieza') return corto(vp + '. ¿«' + lema + '» cambia de lugar o de estado?', vp + '.');
-    if (sk === 'pasado-participio') return corto(vp + '. ' + (m.forma === 'separable' ? '¿Dónde va «ge-» en «' + lema + '»?' : m.forma === 'inseparable' ? '¿Lleva «ge-» un verbo con este prefijo?' : '¿«' + lema + '» es regular (-t) o fuerte (-en)?'), vp + '.');
-    if (sk === 'pasado-conjugar-preteritum' || sk === 'pasado-siete') return corto(vp + '. ¿Qué terminación lleva «' + m.sujeto + '» en Präteritum?', vp + '.');
+    if (!m) return null; var sk = item.skill, vp = viejaPista(item), lema = m.lema;
+    if (sk === 'pasado-molde') return m.marco === 'pasado-habe' || m.marco === 'pasado-bin' ? '¿Qué va en 2.ª posición y qué se queda para el final?' : (m.pregunta || null);
+    if (sk === 'pasado-gerundio') return '¿Qué tiempo del verbo expresa «ahora mismo» en alemán?';
+    if (!vp || !lema) return null;
+    var vq = sinPunto(vp);
+    if (sk === 'pasado-conjugar-presente') return corto(vq + '. ' + (SJ(m.sujeto) === 'du' || SJ(m.sujeto) === 'er' ? '¿Cambia la vocal con «' + SJ(m.sujeto) + '»?' : '¿Qué terminación lleva «' + SJ(m.sujeto) + '»?'), vq + '. ¿Y la terminación?');
+    if (sk === 'pasado-conjugar-perfekt' || sk === 'pasado-auxiliar' || sk === 'pasado-pieza') return corto(vq + '. ¿Haben o sein? ¿Cambia de lugar o de estado?', vq + '. ¿Haben o sein?');
+    if (sk === 'pasado-participio') return corto(vq + '. ' + (yaConGe(lema, item.answer) ? '¿Se añade otro «ge-»?' : m.forma === 'separable' ? '¿Dónde va «ge-» en «' + lema + '»?' : m.forma === 'inseparable' ? '¿Lleva «ge-» un verbo con este prefijo?' : '¿Regular, fuerte o con cambio de vocal y -t?'), vq + '. ¿Y «ge-»?');
+    if (sk === 'pasado-conjugar-preteritum' || sk === 'pasado-siete') return corto(vq + '. ¿Qué terminación lleva «' + SJ(m.sujeto) + '» en Präteritum?', vq + '. ¿Y la terminación?');
     return null;
   }
   function reglaPasado(item) {
     if (!/^pasado-/.test(item.skill) || !item.explanation) return null;
-    var m = item.meta || {}, pal = String(item.answer || '').split(' ').pop();
+    var m = item.meta || {}, pal = String(item.answer || '').split(' ').pop(), lema = m.lema, A = '«' + item.answer + '»';
     if (item.skill === 'pasado-molde' && m.marco) {
       var au = /\b(habe|bin)\b/.exec(item.prompt || '');
       if (m.marco === 'pasado-sep') return 'Prefijo separable: «ge-» va entre el prefijo y la raíz: «' + pal + '».';
       if (m.marco === 'pasado-insep') return 'Prefijo inseparable (be-, ver-, er-, -ieren…): sin «ge-»: «' + pal + '».';
       if (au) return au[1].charAt(0).toUpperCase() + au[1].slice(1) + ' va en 2.ª posición y el participio, al final: ' + au[1] + ' … ' + pal + '.';
     }
-    // pieza / auxiliar / participio: la explicación empieza con la frase y su traducción; lo útil es la regla que sigue
+    if ((item.skill === 'pasado-participio' || item.skill === 'pasado-pieza' || item.skill === 'pasado-conjugar-perfekt') && lema && yaConGe(lema, pal)) return '«' + lema + '» ya empieza con «ge-»: no se añade otro. El participio es «' + pal + '».';
+    if (item.skill === 'pasado-conjugar-presente') {
+      if (!lema || !SJ(m.sujeto)) return null;
+      if (IRREG_V.test(lema)) return '«' + lema + '» es irregular: con «' + SJ(m.sujeto) + '», ' + A + '.';
+      return recorta(m.cambio ? 'Con «' + SJ(m.sujeto) + '» el presente lleva ' + TERM_V[SJ(m.sujeto)] + ': ' + A + '. La vocal cambia con du y er: ' + m.cambio + '.' : 'Con «' + SJ(m.sujeto) + '» el presente lleva ' + TERM_V[SJ(m.sujeto)] + ': ' + A + '.', 160);
+    }
+    if (item.skill === 'pasado-conjugar-perfekt' && m.aux_correcto && SJ(m.sujeto)) {
+      var ptc = pal;
+      return 'Con «' + SJ(m.sujeto) + '»: «' + m.aux_correcto + '» + participio «' + ptc + '» (' + (m.aux === 'sein' ? 'sein: cambia de lugar o de estado' : 'haben: lo habitual') + ').';
+    }
+    if ((item.skill === 'pasado-conjugar-preteritum' || item.skill === 'pasado-siete') && SJ(m.sujeto)) {
+      var resto = item.explanation.replace(/^«[^»]+» = [^.]+\.\s*/, '').replace(/^«[^»]+» = [^—]+— [^.]+\.\s*/, '');
+      return recorta('Con «' + SJ(m.sujeto) + '» se dice ' + A.replace(/«[^ ]+ /, '«') + '. ' + resto, 160);
+    }
     if (item.skill === 'pasado-participio') { var rp = item.explanation.replace(/^«[^»]+» = [^.]+\.\s*/, '').replace(/^(«[^»]+»): [^;]*;\s*/, '$1: '); if (rp) return recorta(rp, 160); }
     var regla = /^(pasado-pieza|pasado-auxiliar|pasado-participio|pasado-siete|pasado-gerundio)$/.test(item.skill) ? item.explanation.replace(/^«[^»]+» = [^.]+\.\s*/, '') : '';
     return recorta(regla || item.explanation, 160);

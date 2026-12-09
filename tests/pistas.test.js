@@ -498,3 +498,39 @@ test('paso 5 · pantalla: pasado conserva el significado del verbo en el nivel 1
   const w = abrir(id), d = w.document;
   assert.match(d.querySelector('#pista-n1').textContent, /«ir/);
 });
+
+test('paso 5 (revisor) · Präteritum: fuertes no salen «mixtos»; haben, mixtos y modales con su regla', () => {
+  const w = app(), r = (re) => R(w).reglaAplicada(ITEMS5.find((i) => i.skill === 'praeteritum' && re.test(i.prompt)));
+  assert.match(r(/^halten · praeteritum · sie/), /fuerte/); assert.match(r(/^tun · praeteritum · sie/), /fuerte/);
+  assert.match(r(/^haben · praeteritum · ich/), /regular, pero pierde la -b-/);
+  assert.match(r(/^denken · praeteritum · ich/), /mixto/); assert.match(r(/^können · praeteritum · ich/), /mixto/);
+});
+test('paso 5 (revisor) · hilfsverb: sein/bleiben son excepciones y el criterio incluye objeto y reflexivos', () => {
+  const w = app(), it = (l) => ITEMS5.find((i) => i.skill === 'hilfsverb' && i.lemma === l);
+  assert.match(R(w).reglaAplicada(it('bleiben')), /excepción/); assert.match(R(w).reglaAplicada(it('sein')), /excepción/);
+  assert.match(R(w).reglaAplicada(it('bringen')), /lleva objeto, es reflexivo/);
+  assert.match(R(w).pregunta(it('bringen')), /lleva objeto o es reflexivo/);
+});
+test('paso 5 (revisor) · imperativo: separables sin cambio de vocal, sein/werden irregulares, Sie con prefijo al final', () => {
+  const w = app(), r = (re) => R(w).reglaAplicada(ITEMS5.find((i) => i.skill === 'imperativ' && re.test(i.prompt)));
+  assert.doesNotMatch(r(/^aufstehen · imperativ · du/), /cambia también/); assert.match(r(/^sein · imperativ · du/), /irregular/);
+  assert.match(r(/^abfahren · imperativ · sie/), /prefijo separable va al final/); assert.match(r(/^lesen · imperativ · du/), /cambia también/);
+});
+test('paso 5 (revisor) · Partizip II: verbos que ya empiezan con ge-, ver- inseparable y -ieren sin excepción falsa', () => {
+  const w = app(), r = (l) => R(w).reglaAplicada(ITEMS5.find((i) => i.skill === 'partizip-ii' && i.lemma === l));
+  assert.match(r('gewinnen'), /ya empieza con «ge-»/); assert.match(r('vergessen'), /inseparable/); assert.doesNotMatch(r('verlieren'), /-ieren no llevan/);
+  assert.doesNotMatch(r('vergessen'), /entre el prefijo/); assert.match(r('denken'), /mixto/);
+  const p = ITEMS5.find((i) => i.skill === 'pasado-participio' && /gegangen/.test(i.answer)); assert.doesNotMatch(R(w).reglaAplicada(p), /ya empieza con «ge-»/);
+});
+test('paso 5 (revisor) · presente: vocal que cambia con raíz en -t/-s, -z/-x y wir/sie iguales al infinitivo', () => {
+  const w = app(), r = (re) => R(w).reglaAplicada(ITEMS5.find((i) => i.skill === 'praesens' && re.test(i.prompt)));
+  assert.doesNotMatch(r(/^essen · praesens · du/), /lleva -st/); assert.match(r(/^halten · praesens · er/), /cambia la vocal/);
+  assert.match(r(/^tanzen · praesens · du/), /-z/); assert.match(r(/^können · praesens · wir/), /coincide con el infinitivo/);
+  assert.match(r(/^möchten · praesens · er/), /irregular/);
+});
+test('paso 5 (revisor) · pasado: el nivel 2 del conjugar trae regla, «sie (plural)» no rompe y el molde no regala la respuesta', () => {
+  const w = app();
+  for (const it of ITEMS5.filter((i) => /^pasado-conjugar/.test(i.skill))) assert.doesNotMatch(R(w).reglaAplicada(it) + R(w).pregunta(it), /undefined|plural\)/, it.id);
+  const m = ITEMS5.find((i) => i.skill === 'pasado-molde' && i.meta.marco === 'pasado-habe'); assert.doesNotMatch(R(w).pregunta(m), /al final/);
+  const c = ITEMS5.find((i) => i.skill === 'pasado-conjugar-presente' && i.meta.sujeto === 'ich'); assert.match(R(w).reglaAplicada(c), /lleva -e/);
+});
