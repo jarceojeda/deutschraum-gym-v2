@@ -58,7 +58,7 @@
   - Piezas, molde, wechsel-*, praep-wahl, praep-zeit, kontraktion, praep-artikel y verb-praeposition.
   - Verbos con Dativ/Akkusativ; Trampa.
   - La pista deja de repetir la traducción.
-- [ ] **Paso 3 · Conectores y orden de la frase**
+- [x] **Paso 3 · Conectores y orden de la frase**
   - konnektoren-molde, weil/denn/deshalb/wenn/dass/ob/obwohl/trotzdem, clasificar, mover y nebensatz-*.
   - Mapa de reglas corregido (las subordinadas usan la regla «el verbo va al final»).
 - [ ] **Paso 4 · Declinación**

@@ -41,8 +41,31 @@
 
   // Cápsula que corresponde a un ítem. En VERBOS sólo vale la regla de SU tiempo (nunca la del Präsens en un Präteritum): sin ella, hueco.
   var VERB_PREF = { praesens: ['cs:t3', 'md:verben-praesens'], praeteritum: ['md:verben-praeteritum'], 'partizip-ii': ['md:verben-partizip'], hilfsverb: ['cs:t5', 'md:verben-partizip'], plusquamperfekt: ['md:verben-plusquamperfekt'], futur: ['md:verben-futur'], imperativ: ['md:verben-imperativ'], konjunktiv2: ['md:verben-konjunktiv2'], passiv: ['md:verben-passiv'], 'passiv-praeteritum': ['md:verben-passiv-praeteritum'] };
+  /* Conectores: el conector del ítem decide qué regla es suya (las subordinadas usan «el verbo va al final», no la de aber/denn/und). */
+  var SUBORD = { solange: 1, falls: 1, sobald: 1, da: 1, sodass: 1, ehe: 1, indem: 1, weil: 1, wenn: 1, obwohl: 1, dass: 1, damit: 1, nachdem: 1, bevor: 1, bis: 1, seit: 1, 'während': 1, als: 1 };
+  var COORD = { denn: 1, aber: 1, und: 1, sondern: 1, oder: 1 };
+  var ADVERB = { deshalb: 1, trotzdem: 1, 'außerdem': 1, sonst: 1, dann: 1 };
+  R.conectorDe = function (item) {
+    var m = item.meta, sk = item.skill || '', c = '';
+    if (sk === 'molde' && m && m.conector) c = m.conector;
+    else if (sk === 'clasificar') c = (m && m.clave) || '';
+    else if (/^transform-/.test(sk)) c = sk.slice(10);
+    else if (sk === 'konnektor-wahl' || sk === 'aber-sondern' || sk === 'adverb-konnektor') c = item.answer;
+    else if (sk === 'als-wenn-ob') c = 'als';
+    else if (sk === 'nebensatz-b1') { var mm = /^Ordena: (\S+)/.exec(item.prompt || ''); c = mm ? mm[1] : ''; }
+    else if (/^nebensatz-/.test(sk)) c = sk.slice(10);
+    else c = sk.replace(/-vorn$/, '');
+    return String(c || '').toLowerCase();
+  };
+  function capsulaConector(item) {
+    if (item.module !== 'konnektoren' && item.module !== 'satzbau') return null;
+    var c = R.conectorDe(item);
+    if (item.skill === 'clasificar' && c === 'ob') return 'a2:nebensaetze';   // sólo se pregunta dónde va el verbo
+    return SUBORD[c] ? 'a2:nebensaetze' : COORD[c] ? 'a2:konnektoren' : ADVERB[c] ? 'b1:konnektoren' : c === 'ob' ? 'b1:indirekte-fragen' : null;
+  }
   R.pickCapsule = function (item, reglas) {
     var ids = item.conceptIds || [], i;
+    var cc = capsulaConector(item); if (cc && reglas[cc]) return Object.assign({ id: cc }, reglas[cc]);
     if (item.module === 'verben') {
       var pref = VERB_PREF[item.skill] || [];
       for (i = 0; i < pref.length; i++) if (ids.indexOf(pref[i]) >= 0 && reglas[pref[i]]) return Object.assign({ id: pref[i] }, reglas[pref[i]]);
@@ -231,7 +254,69 @@
     if (item.skill === 'verbo-akkusativ' && m && m.lema && m.objeto) return '«' + m.lema + '» lleva Akkusativ (¿wen? ¿was?): ' + m.objeto + '.';
     return null;
   }
-  var CON_EXPLICACION = { 'wechsel-wo': 1, 'wechsel-wohin': 1, 'praep-wahl': 1, kontraktion: 1, 'praep-artikel': 1, 'praep-zeit': 1, 'verb-praeposition': 1, 'verb-praeposition-artikel': 1 };
+  // Texto que sigue al hueco («___ ich krank bin.» → «ich krank bin»), acortado para que quepa en una línea.
+  function clausulaTrasHueco(item) {
+    var t = String(item.prompt || '').split(/_{2,}/)[1]; if (t == null) return null;
+    t = t.split(',')[0].replace(/[.?!\s]+$/, '').trim();   // una sola frase, con su verbo a la vista
+    return t && t.length <= 38 ? t : null;
+  }
+  function primerasPalabras(t, n) { return String(t || '').replace(/[.?!]+\s*$/, '').split(/\s+/).slice(0, n).join(' '); }
+  function conectorQ(c) { return '«' + c + '»'; }
+  // Nivel 1 de conectores y orden de la frase (paso 3 del plan de pistas).
+  function preguntaOrden(item, m) {
+    var sk = item.skill, c = R.conectorDe(item), q;
+    if (item.module === 'konnektoren' && sk === 'molde' && m && m.uso === 'conectores') return m.pregunta || null;
+    switch (sk) {
+      case 'konnektor-wahl': q = clausulaTrasHueco(item); return q ? 'Mira «' + q + '»: ¿qué relación expresa y dónde va su verbo?' : '¿Qué relación expresa la frase y dónde va el verbo después del hueco?';
+      case 'als-wenn-ob': return '¿Es un hecho único del pasado, algo que se repite, una condición o una pregunta sí/no?';
+      case 'aber-sondern': return '¿Se contrastan, se suman, se elige entre ellas o la 2.ª corrige una negación?';
+      case 'adverb-konnektor': return '¿Qué relación hay entre las dos frases: consecuencia, contraste, adición u otra?';
+      case 'doppelkonnektor': return '¿Qué une el par: suma, negación doble, alternativa o concesión?';
+      case 'transform-weil': return 'Une con «weil»: ¿dónde va el verbo conjugado de la parte con «weil»?';
+      case 'transform-deshalb': return 'Une con «deshalb»: ¿qué va justo después, el verbo o el sujeto?';
+      case 'denn': return 'Tras «denn», ¿cambia el orden de la frase?';
+      case 'deshalb': case 'trotzdem': return 'Si «' + sk + '» abre la frase, ¿qué va justo después: el verbo o el sujeto?';
+      case 'weil-vorn': case 'wenn-vorn': case 'obwohl-vorn': return 'Si la frase con «' + c + '» va primero, ¿qué va justo después de la coma?';
+      case 'weil': case 'wenn': case 'obwohl': case 'dass': case 'ob': case 'damit': case 'nebensatz-b1':
+        return c ? 'En la frase con ' + conectorQ(c) + ', ¿dónde va el verbo conjugado?' : null;
+      case 'nebensatz-weil': case 'nebensatz-wenn': case 'nebensatz-obwohl': case 'nebensatz-damit': return 'En la frase con ' + conectorQ(c) + ', ¿dónde va el verbo conjugado?';
+      case 'nebensatz-nachdem': return 'Con «nachdem», ¿qué tiempo va y dónde queda el verbo conjugado?';
+      case 'clasificar':
+        if (!m) return null;
+        if (m.tipo === 'principal') return '¿Dónde va el verbo? ¿Hay algo como weil, dass o wenn que lo mande al final?';
+        if (m.tipo === 'subordinada' && m.clave) return '¿Dónde va el verbo? Mira «' + m.clave + '»: ¿qué hace con el verbo de su frase?';
+        if (m.tipo === 'conector' && m.clave) return '¿Dónde va el verbo después de «' + m.clave + '»? ¿Cambia el orden de la frase?';
+        return null;
+      case 'mover':
+        return m && m.inicio ? 'Empieza con «' + m.inicio + '»: ¿qué va 2.º, el verbo o el sujeto?' : null;
+    }
+    return null;
+  }
+  function fraseCompleta(item) {   // «___ ich krank bin, …» + «Weil» → frase con el hueco lleno (dos huecos: «sowohl … als auch»)
+    var a = String(item.answer || ''), p = String(item.prompt || ''), partes = a.indexOf(' … ') > 0 ? a.split(' … ') : [a], k = 0;
+    var f = p.replace(/_{2,}/g, function () { return partes[Math.min(k++, partes.length - 1)]; });
+    return f.charAt(0).toUpperCase() + f.slice(1);
+  }
+  function reglaOrden(item, m) {
+    var sk = item.skill, c = R.conectorDe(item), a = String(item.answer || '');
+    var sub = function (cc) { var r = new RegExp('(?:^|, )(' + cc + '\\b[^,.?!]*)', 'i').exec(a); return r ? r[1] : null; };
+    if (sk === 'clasificar' && m && m.verbo) {
+      if (m.tipo === 'principal') return 'Sin conector que lo mande al final, el verbo «' + m.verbo + '» va en 2.ª posición, después de «' + m.primero + '».';
+      if (m.tipo === 'subordinada') return '«' + m.clave + '» manda el verbo conjugado («' + m.verbo + '») al final de su frase.';
+      if (m.tipo === 'conector') return '«' + m.clave + '» no cambia el orden: el verbo «' + m.verbo + '» sigue en 2.ª posición.';
+    }
+    if (sk === 'mover' && m && m.correcta && m.sujeto) return 'Cambia lo que abre la frase, no el verbo: «' + m.correcta.primero + '» + «' + m.correcta.verbo + '» + «' + m.sujeto + '».';
+    if (/^(weil|wenn|obwohl|dass|ob|damit|nebensatz-b1)$/.test(sk) && sub(c)) return '«' + c + '» manda el verbo conjugado al final de su frase: «' + sub(c) + '».';
+    if (sk === 'denn' && sub('denn')) return '«denn» no cambia el orden: sujeto + verbo, como en una frase suelta: «' + sub('denn') + '».';
+    if (/-vorn$/.test(sk)) { var cl = a.split(', ')[1]; return cl ? 'Con «' + c + '» al inicio, el verbo de la principal va justo tras la coma: «' + primerasPalabras(cl, 3) + '…».' : null; }
+    if (sk === 'deshalb' || sk === 'trotzdem' || sk === 'transform-deshalb') { sk = sk === 'transform-deshalb' ? 'deshalb' : sk; var q = /[.!?]\s+(\S.*)$/.exec(a); return q ? '«' + sk + '» ocupa el primer lugar, así que el verbo va justo después: «' + primerasPalabras(q[1], 3) + '…».' : null; }
+    if (/^nebensatz-(weil|wenn|obwohl|damit|nachdem)$/.test(sk) && item.hint) {
+      var ps = item.hint.split(' · ');   // «regla · empieza por la subordinada: …» → dos frases cortas
+      return ps[0].replace(/\.$/, '') + (ps[1] ? '. Si abre la frase, el verbo de la principal va tras la coma' : '') + '.';
+    }
+    return null;
+  }
+  var CON_EXPLICACION = { 'wechsel-wo': 1, 'wechsel-wohin': 1, 'praep-wahl': 1, kontraktion: 1, 'praep-artikel': 1, 'praep-zeit': 1, 'verb-praeposition': 1, 'verb-praeposition-artikel': 1, 'konnektor-wahl': 1, 'als-wenn-ob': 1, 'aber-sondern': 1, 'adverb-konnektor': 1, doppelkonnektor: 1, 'transform-weil': 1, 'transform-deshalb': 1 };
   R.pregunta = function (item) {
     if (!item) return null;
     if (item.pista1) return item.pista1;
@@ -242,14 +327,19 @@
       v = v.split(' …')[0];   // «hänge … an» → «hänge»
       return '¿«' + v + '» dice que algo está en un lugar o que se mueve a otro?';
     }
-    return preguntaPrep(item, m);
+    return preguntaPrep(item, m) || preguntaOrden(item, m);
   };
   R.reglaAplicada = function (item) {
     if (!item) return null;
     if (item.pista2) return item.pista2;
     var m = item.meta;
     if (item.skill === 'molde' && m && m.uso === 'donde' && verboDe(item) && item.explanation) return item.explanation;
-    var r = reglaPrep(item, m); if (r) return r;
+    if (item.skill === 'molde' && m && m.uso === 'conectores' && item.explanation) return item.explanation;
+    var r = reglaPrep(item, m) || reglaOrden(item, m); if (r) return r;
+    if (item.module === 'konnektoren' && CON_EXPLICACION[item.skill] && item.explanation && /^(konnektor-wahl|als-wenn-ob|aber-sondern|adverb-konnektor|doppelkonnektor)$/.test(item.skill)) {
+      var ej = item.explanation.replace(/\.$/, '') + ': «' + fraseCompleta(item) + '».';
+      return ej.length <= 160 ? ej : item.explanation;
+    }
     if ((CON_EXPLICACION[item.skill] || item.pista1) && item.explanation) return item.explanation;
     return null;
   };

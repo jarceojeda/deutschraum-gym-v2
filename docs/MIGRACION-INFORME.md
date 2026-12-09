@@ -45,6 +45,10 @@ Generado por `node tools/migrar-v1.js` (no editar a mano: se vuelve a generar).
 - A4 espacio doble en enunciados — 12 ítems
 - A4 «!.» en pistas — 2 ítems
 - Pistas nivel 1 de Trampa — 53 ítems
+- Pistas paso 3: enunciado -vorn unificado — 14 ítems
+- Pistas paso 3: enunciado sin la regla — 93 ítems
+- Pistas paso 3: nachdem sin ambigüedad — 12 ítems
+- Pistas paso 3: sin «inversión» — 9 ítems
 - R02 Bank acepta Bänke
 - R02 Bank traducción
 - R02 orden: inicio con adverbio de tiempo — 30 ítems

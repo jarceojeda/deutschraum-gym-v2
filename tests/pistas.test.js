@@ -237,3 +237,91 @@ test('paso 2 · las explicaciones genéricas de d244 (u16-022/023) ahora hablan 
     assert.ok(R(w).reglaAplicada(it).includes(id.endsWith('022') ? 'über' : 'vor'), id);
   }
 });
+
+/* ================= Paso 3 · Conectores y orden de la frase ================= */
+const SK3 = { 'konnektor-wahl': 73, 'als-wenn-ob': 12, 'aber-sondern': 8, 'adverb-konnektor': 6, doppelkonnektor: 6, 'transform-weil': 12, 'transform-deshalb': 12,
+  denn: 12, weil: 12, 'weil-vorn': 12, deshalb: 12, wenn: 8, 'wenn-vorn': 8, obwohl: 6, 'obwohl-vorn': 6, trotzdem: 6, dass: 8, ob: 5, damit: 4, 'nebensatz-b1': 8,
+  clasificar: 181, mover: 268, 'nebensatz-weil': 20, 'nebensatz-wenn': 16, 'nebensatz-obwohl': 16, 'nebensatz-damit': 12, 'nebensatz-nachdem': 12 };
+const ITEMS3 = TODOS.filter((i) => (i.skill === 'molde' && i.module === 'konnektoren') || (i.skill in SK3 && ['konnektoren', 'satzbau'].includes(i.module)));
+
+test('paso 3: cobertura esperada por habilidad (moldes de conectores, conectores, nebensatz-*, clasificar y mover)', () => {
+  assert.equal(ITEMS3.filter((i) => i.skill === 'molde').length, 60);
+  for (const [sk, n] of Object.entries(SK3)) assert.equal(ITEMS3.filter((i) => i.skill === sk).length, n, sk);
+});
+test('paso 3: TODOS los ítems traen nivel 1 y nivel 2', () => {
+  const w = app();
+  for (const it of ITEMS3) {
+    assert.ok(R(w).pregunta(it), 'sin nivel 1: ' + it.id);
+    assert.ok(R(w).reglaAplicada(it), 'sin nivel 2: ' + it.id + ' (' + it.skill + ')');
+  }
+});
+test('paso 3: el nivel 1 no contiene la respuesta; ≤ 90; el 2 ≤ 160; NFC; sin undefined/jerga/inglés', () => {
+  const w = app();
+  for (const it of ITEMS3) {
+    const p = R(w).pregunta(it), q = R(w).reglaAplicada(it);
+    assert.equal(w.DGUI.app.pistaRevela(it, p), false, 'revela: ' + it.id + ' · ' + p);
+    for (const a of it.accept || []) if (a.length > 3 && !/^(En 2|Al final)/.test(a)) assert.ok(!p.toLowerCase().includes(a.toLowerCase()), it.id + ' contiene la respuesta: ' + p);
+    assert.ok(p.length <= 90, it.id + ' (' + p.length + '): ' + p);
+    assert.ok(q.length <= 160, it.id + ' nivel 2 (' + q.length + '): ' + q);
+    for (const t of [p, q]) {
+      assert.equal(t, t.normalize('NFC'), 'NFC ' + it.id);
+      assert.doesNotMatch(t, /undefined|null|NaN|\[object/, it.id);
+      assert.doesNotMatch(t, /MEMORY|ALARMA|REUSE|ADUSO|Satzklammer|trigger|\bV₂\b/, 'jerga ' + it.id);
+      assert.doesNotMatch(t, /\b(accusative|dative|verb|clause)\b/i, 'inglés ' + it.id);
+    }
+  }
+});
+test('paso 3: el nivel 1 de clasificar nunca dice la posición («2.ª posición», «al final»)', () => {
+  const w = app();
+  for (const it of ITEMS3.filter((i) => i.skill === 'clasificar')) assert.doesNotMatch(R(w).pregunta(it), /2\.ª posición|Al final/, it.id);
+});
+test('paso 3: los enunciados «Ordena: …» ya no traen la regla entre paréntesis', () => {
+  for (const it of ITEMS3.filter((i) => i.type === 'order' && i.module === 'konnektoren')) {
+    assert.doesNotMatch(it.prompt, /\(|posición 1|verbo al final|verbo en 2/, it.id + ' · ' + it.prompt);
+  }
+});
+test('paso 3: mapa de reglas — la subordinada usa «el verbo va al final» y no la de aber/denn/und', () => {
+  const w = app(), reglas = JSON.parse(fs.readFileSync(path.join(RAIZ, 'content/lecciones-v1/reglas.json'), 'utf8')).datos.reglas;
+  const cap = (id) => R(w).pickCapsule(TODOS.find((i) => i.id === id), reglas).titulo;
+  const primero = (skill, mod = 'konnektoren') => TODOS.find((i) => i.skill === skill && i.module === mod).id;
+  for (const sk of ['weil', 'weil-vorn', 'wenn', 'dass', 'damit', 'obwohl']) assert.match(cap(primero(sk)), /Nebensätze: el verbo va al final/, sk);
+  assert.match(cap(primero('nebensatz-weil', 'satzbau')), /Nebensätze/);
+  assert.match(cap(primero('denn')), /aber, denn, und/);
+  assert.match(cap(primero('deshalb')), /Conectores B1/);
+  for (const it of ITEMS3.filter((i) => i.skill === 'konnektor-wahl' && /^(weil|dass|wenn|obwohl|damit)$/i.test(i.answer))) assert.match(R(w).pickCapsule(it, reglas).titulo, /Nebensätze/, it.id);
+});
+test('paso 3 · pantalla: clasificar muestra el nivel 1 y la pregunta vieja ya no', () => {
+  const w = abrir('cl-or-pri-001'), d = w.document;
+  assert.match(d.querySelector('#pista-n1').textContent, /weil, dass o wenn/);
+  assert.doesNotMatch(d.querySelector('.qcard').textContent, /Dónde va el verbo conjugado\?$/);
+  click(d.querySelector('#ver-regla'));
+  assert.match(d.querySelector('#pista-n2').textContent, /fahre/);
+});
+test('paso 3 · pantalla: mover conserva «Empieza con …» dentro del nivel 1', () => {
+  const w = abrir('mi-or-pri-001-1'), d = w.document;
+  assert.match(d.querySelector('#pista-n1').textContent, /Empieza con «Morgen»/);
+});
+test('paso 3 (revisor) · konnektor-wahl cita la frase completa o nada; als-wenn-ob incluye la condición; oder/und ya no engañan', () => {
+  const w = app();
+  for (const it of ITEMS3.filter((i) => i.skill === 'konnektor-wahl')) assert.doesNotMatch(R(w).pregunta(it), /…»/, it.id);
+  assert.match(R(w).pregunta(ITEMS3.find((i) => i.skill === 'als-wenn-ob')), /condición/);
+  assert.match(R(w).pregunta(ITEMS3.find((i) => i.skill === 'aber-sondern')), /se suman, se elige entre ellas/);
+});
+test('paso 3 (revisor) · conectores solange/falls/sobald van a «Nebensätze»; clasificar con «ob» también', () => {
+  const w = app(), reglas = JSON.parse(fs.readFileSync(path.join(RAIZ, 'content/lecciones-v1/reglas.json'), 'utf8')).datos.reglas;
+  for (const c of ['solange', 'falls', 'sobald', 'ob']) {
+    const it = ITEMS3.find((i) => i.skill === 'clasificar' && i.meta.clave === c);
+    if (it) assert.match(R(w).pickCapsule(it, reglas).titulo, /Nebensätze/, c);
+  }
+});
+test('paso 3 (revisor) · nachdem: el nivel 2 ya no sugiere «hatte gegessen»; sin «inversión»; enunciados -vorn unificados', () => {
+  const w = app();
+  for (const it of ITEMS3.filter((i) => i.skill === 'nebensatz-nachdem')) assert.doesNotMatch(R(w).reglaAplicada(it), /hatte\/war \+ Partizip/, it.id);
+  for (const it of ITEMS3.filter((i) => i.module === 'konnektoren')) assert.doesNotMatch(it.explanation || '', /con inversión/, it.id);
+  for (const it of ITEMS3.filter((i) => /-vorn$/.test(i.skill))) assert.equal(it.prompt, 'Ordena: la subordinada va primero', it.id);
+});
+test('paso 3 (revisor) · el nivel 2 de conectores trae la frase del ítem como ejemplo', () => {
+  const w = app(), it = ITEMS3.find((i) => i.id === 'gx-konn-aber-sondern-003');
+  assert.match(R(w).reglaAplicada(it), /«Er ist nicht krank, sondern müde\.»/);
+  assert.match(R(w).reglaAplicada(ITEMS3.find((i) => i.skill === 'doppelkonnektor')), /«[^»]*sowohl[^»]*als auch[^»]*»/);
+});
