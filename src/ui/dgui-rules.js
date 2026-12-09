@@ -443,8 +443,8 @@
       }
       case 'hilfsverb':
         if (!l) return null;
-        if (item.hint) return '¿Hay un trayecto o no? El sentido decide el auxiliar.';
-        return corto('¿' + (a === l ? 'Este verbo' : '«' + l + '»') + ' lleva objeto o es reflexivo? ¿O el sujeto cambia de lugar o de estado?', '¿' + (a === l ? 'Este verbo' : '«' + l + '»') + ' lleva objeto, o el sujeto cambia de lugar o de estado?');
+        if (item.hint) return '¿Algo cambia en ti (lugar o estado) o haces una actividad?';
+        return corto('¿En «' + l + '» algo cambia en ti (llegas, te duermes…) o haces una actividad?', '¿En «' + l + '» algo cambia en ti o haces una actividad?');
       case 'konjunktiv2':
         if (!l || !p) return null;
         return corto('¿«' + l + '» tiene forma propia en Konjunktiv II? Si no, ¿qué auxiliar va con «' + p + '»?', '¿«' + l + '» tiene forma propia en Konjunktiv II?');
@@ -500,8 +500,9 @@
       case 'hilfsverb':
         if (!l) return null;
         if (item.hint) return item.hint.length <= 160 ? item.hint : item.hint.replace(/ Valen las dos\.$/, '').slice(0, 160);
-        if (a === 'sein') return SEIN_FIJO.test(l) ? '«' + l + '» es una excepción que se aprende: va con «sein».' : '«' + l + '» no lleva objeto y el sujeto cambia de lugar o de estado: va con «sein».';
-        return '«' + l + '» lleva objeto, es reflexivo o no cambia de lugar ni de estado: va con «haben».';
+        var trio = item.meta && item.meta.participio ? ' Apréndelo en bloque: ' + l + ' – ' + (a === 'sein' ? 'ist ' : 'hat ') + item.meta.participio + '.' : '';
+        if (a === 'sein') return SEIN_FIJO.test(l) ? '«' + l + '» es una excepción que se aprende: va con «sein».' + trio : '«' + l + '»: algo cambia en ti (lugar o estado) → «sein». El español usaría «haber».' + trio;
+        return '«' + l + '»: haces una actividad (o lleva objeto, o es reflexivo): «haben».' + trio;
       case 'konjunktiv2':
         if (!l || !p) return null;
         return /^würd/.test(a) ? '«würde» + infinitivo; con «' + p + '» queda «' + a.split(' ')[0] + '»: ' + A + '.' : '«' + l + '» tiene forma propia en Konjunktiv II: ' + A + '.';
@@ -536,7 +537,7 @@
     if (!vp || !lema) return null;
     var vq = sinPunto(vp);
     if (sk === 'pasado-conjugar-presente') return corto(vq + '. ' + (SJ(m.sujeto) === 'du' || SJ(m.sujeto) === 'er' ? '¿Cambia la vocal con «' + SJ(m.sujeto) + '»?' : '¿Qué terminación lleva «' + SJ(m.sujeto) + '»?'), vq + '. ¿Y la terminación?');
-    if (sk === 'pasado-conjugar-perfekt' || sk === 'pasado-auxiliar' || sk === 'pasado-pieza') return corto(vq + '. ¿Haben o sein? ¿Cambia de lugar o de estado?', vq + '. ¿Haben o sein?');
+    if (sk === 'pasado-conjugar-perfekt' || sk === 'pasado-auxiliar' || sk === 'pasado-pieza') return corto(vq + '. ¿Algo cambia en ti (lugar o estado) o haces una actividad?', vq + '. ¿Haben o sein?');
     if (sk === 'pasado-participio') return corto(vq + '. ' + (yaConGe(lema, item.answer) ? '¿Se añade otro «ge-»?' : m.forma === 'separable' ? '¿Dónde va «ge-» en «' + lema + '»?' : m.forma === 'inseparable' ? '¿Lleva «ge-» un verbo con este prefijo?' : '¿Regular, fuerte o con cambio de vocal y -t?'), vq + '. ¿Y «ge-»?');
     if (sk === 'pasado-conjugar-preteritum' || sk === 'pasado-siete') return corto(vq + '. ¿Qué terminación lleva «' + SJ(m.sujeto) + '» en Präteritum?', vq + '. ¿Y la terminación?');
     return null;
@@ -558,7 +559,7 @@
     }
     if (item.skill === 'pasado-conjugar-perfekt' && m.aux_correcto && SJ(m.sujeto)) {
       var ptc = pal;
-      return 'Con «' + SJ(m.sujeto) + '»: «' + m.aux_correcto + '» + participio «' + ptc + '» (' + (m.aux === 'sein' ? 'sein: cambia de lugar o de estado' : 'haben: lo habitual') + ').';
+      return 'Con «' + SJ(m.sujeto) + '»: «' + m.aux_correcto + '» + participio «' + ptc + '» (' + (m.aux === 'sein' ? 'sein: algo cambia en ti' : 'haben: una actividad') + ').';
     }
     if ((item.skill === 'pasado-conjugar-preteritum' || item.skill === 'pasado-siete') && SJ(m.sujeto)) {
       var resto = item.explanation.replace(/^«[^»]+» = [^.]+\.\s*/, '').replace(/^«[^»]+» = [^—]+— [^.]+\.\s*/, '');
@@ -591,7 +592,7 @@
       if ((g + q).length <= 90) return g + q; return q.length <= 90 ? q : '¿Cómo termina la palabra? ¿Esa terminación da el género o se memoriza?';
     }
     if (sk === 'plural') { var ar = /^(der|die|das) /.exec(item.prompt || ''); return ar ? corto('«' + ar[1] + ' ' + l + '»: ¿su plural añade -n, -e, -er, -s o no cambia? ¿Lleva Umlaut?', '«' + ar[1] + ' ' + l + '»: ¿cómo se forma su plural?') : null; }
-    if (sk === 'indefinido') { var m = /^(der|die|das) (\S+)/.exec(item.hint || ''); return m ? '«' + m[1] + ' ' + m[2] + '»: ¿qué artículo indefinido le toca? Piensa en el género.' : null; }
+    if (sk === 'indefinido') { var m = /^(der|die|das) (\S+)/.exec(item.hint || ''); return m ? corto('«' + m[2] + '»: ¿masculino, femenino o neutro? Sólo el femenino cambia.', '¿Masculino, femenino o neutro? Sólo el femenino cambia.') : null; }   // no se muestra el «der/die/das»: eso ya sería la respuesta
     return null;
   }
   function reglaArticulo(item) {

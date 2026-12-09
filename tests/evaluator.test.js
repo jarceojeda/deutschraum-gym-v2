@@ -140,7 +140,7 @@ test('minimal-pair: ambas partes; una mala → wrong con detalle por parte', () 
 
 /* ---------- needs_translation / impersonal en la vista ---------- */
 test('view: needs_translation hace visible la traducción; si no, queda oculta', () => {
-  const amb = byId('gx-konn-partikel-001'), plain = byId('d244-decl-001');
+  const amb = byId('gx-konn-partikel-001'), plain = byId('gx-verb-sein-praesens-ich');   // sin traducción propia (el verbo muestra su significado desde verbos-es)
   const v1 = I.view(amb, 'write'), v2 = I.view(plain, 'write');
   assert.equal(v1.showTranslation, true); assert.ok(v1.translation.length > 3);
   assert.equal(v2.showTranslation, false); assert.equal(v2.translation, '');

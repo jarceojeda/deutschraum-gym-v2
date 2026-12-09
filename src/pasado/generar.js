@@ -3,7 +3,18 @@
 const ascii = (t) => t.replace(/ö/g, 'oe').replace(/ä/g, 'ae').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
 const unir = (...p) => p.filter((x) => x !== '' && x != null).join(' ');
 const AUX_DUDOSO = new Set(['fahren', 'fliegen', 'laufen', 'reisen', 'wandern']);
-const MOTIVO = { sein: 'vas de un lugar a otro o cambias de estado (y sein, bleiben y passieren, que se aprenden así)', haben: 'no vas a otro lugar ni cambias de estado: haben es lo normal (también si te mueves sin ir a ningún sitio: ich habe getanzt)' };
+const MOTIVO = { sein: 'algo cambia en ti: tu lugar o tu estado (llegas, te levantas, te duermes); y sein, bleiben y passieren, que se aprenden así', haben: 'haces una actividad, o hay objeto, o es reflexivo: haben es lo normal (también si hay movimiento sin ir a ningún sitio: ich habe getanzt)' };
+/** Qué cambia en ti (verbos con sein) y con qué verbo de actividad se compara. Idea: pensar en el resultado («¿dónde o cómo estoy ahora?»), no sólo en la acción. */
+const CAMBIO = {
+  fahren: 'te trasladas a otro lugar', gehen: 'te desplazas a otro lugar', kommen: 'llegas a un lugar', fliegen: 'te trasladas por el aire', bleiben: 'no cambia nada, pero es una excepción que se aprende',
+  werden: 'pasas a ser otra cosa', passieren: 'algo ocurre: verbo fijo con sein', laufen: 'te desplazas corriendo', aufstehen: 'pasas de sentado o acostado a de pie', einsteigen: 'pasas de fuera a dentro',
+  aussteigen: 'pasas de dentro a fuera', ankommen: 'llegas: tu lugar cambió', abfahren: 'sales: tu lugar cambia', umziehen: 'cambias de casa: tu lugar cambia', reisen: 'te desplazas de un lugar a otro',
+  aufwachen: 'pasas de dormido a despierto', einschlafen: 'pasas de despierto a dormido', fallen: 'pasas de arriba a abajo', wandern: 'te desplazas a pie', zurückkommen: 'vuelves: tu lugar cambia',
+};
+const CONTRASTE = {
+  ankommen: 'warten (esperar) es una actividad: hat gewartet', warten: 'ankommen (llegar) cambia tu lugar: ist angekommen', einschlafen: 'schlafen (dormir) es un estado: hat geschlafen', schlafen: 'einschlafen (dormirse) cambia tu estado: ist eingeschlafen',
+  aufstehen: 'sitzen (estar sentado) es un estado: hat gesessen', aufwachen: 'schlafen (estar dormido) es un estado: hat geschlafen',
+};
 
 /** Los 6 presentes (ich, du, er/sie/es, wir, ihr, sie/Sie) y, si el verbo es irregular, la forma «regular» que NO es (para du y er). */
 export function presente(v, { IRREGULARES, PRESENTE_COMPLETO }) {
@@ -66,7 +77,8 @@ export function generar(D) {
     const comunes = {
       lema: v.lema, aux: v.aux, forma: v.forma, sujeto: suj, aux_correcto: ax, motivo: MOTIVO[v.aux], regla_part: regla, rutina: 'pasado',
     };
-    const expl = `«${completa}» = ${v.esFrase} «${v.lema}»: ${v.aux === 'sein' ? 'bin/ist (vas a otro lugar o cambias de estado)' : 'habe/hat (haben por defecto)'}; participio ${regla}.`;
+    const cambio = CAMBIO[v.lema], contraste = CONTRASTE[v.lema], bloque = `${v.lema} – ${v.aux === 'sein' ? 'ist' : 'hat'} ${v.part}`;
+    const expl = `«${completa}» = ${v.esFrase} «${v.lema}»: ${v.aux === 'sein' ? `${cambio ? cambio + ' → ' : 'algo cambia en ti → '}«sein» (el español usaría «haber»)` : 'haces una actividad → «haben»'}. Bloque: ${bloque}; participio ${regla}.${contraste ? ` Compara: ${contraste}.` : ''}`;
     const tag = `pasado:${v.lema}`;
     // 1) la pieza entera (auxiliar + participio): el hueco es toda la cláusula tras el inicio
     const ok = clausula(ax, v.part), malAux = clausula(otro, v.part), malPart = clausula(ax, v.mal), pret = unir(v.pret, suj, v.comp, v.sep);
