@@ -12,6 +12,7 @@ import { aplicar as aplicarAuditoria } from './correcciones-2026-12.js';
 import { aplicarPistas } from './pistas-trampas.js';
 import { aplicarDeclinacion } from './pistas-declinacion.js';
 import { limpiarReglas } from './limpiar-reglas.js';
+import { enriquecer } from './enriquecer.js';
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const opcion = (n, def) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : def; };
@@ -231,5 +232,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (!fs.existsSync(path.join(V1, 'data'))) { console.error('No encuentro la v1 en ' + V1 + ' (usa --v1 <ruta>)'); process.exit(1); }
   const inf = migrar();
   escribirInforme(inf);
+  console.log('enriquecido (traducciones visibles, participios):', JSON.stringify(enriquecer({ dir: path.join(RAIZ, 'content') })));
   console.log('migrado:', inf.copiados.length, 'archivos de ejercicios,', inf.referencia.length, 'de consulta; personales descartados:', inf.personales);
 }

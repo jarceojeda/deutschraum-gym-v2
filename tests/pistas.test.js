@@ -509,8 +509,8 @@ test('paso 5 (revisor) · Präteritum: fuertes no salen «mixtos»; haben, mixto
 test('paso 5 (revisor) · hilfsverb: sein/bleiben son excepciones y el criterio incluye objeto y reflexivos', () => {
   const w = app(), it = (l) => ITEMS5.find((i) => i.skill === 'hilfsverb' && i.lemma === l);
   assert.match(R(w).reglaAplicada(it('bleiben')), /excepción/); assert.match(R(w).reglaAplicada(it('sein')), /excepción/);
-  assert.match(R(w).reglaAplicada(it('bringen')), /lleva objeto, es reflexivo/);
-  assert.match(R(w).pregunta(it('bringen')), /lleva objeto o es reflexivo/);
+  assert.match(R(w).reglaAplicada(it('bringen')), /haces una actividad \(o lleva objeto, o es reflexivo\)/);
+  assert.match(R(w).pregunta(it('bringen')), /algo cambia en ti.*o haces una actividad/);
 });
 test('paso 5 (revisor) · imperativo: separables sin cambio de vocal, sein/werden irregulares, Sie con prefijo al final', () => {
   const w = app(), r = (re) => R(w).reglaAplicada(ITEMS5.find((i) => i.skill === 'imperativ' && re.test(i.prompt)));
@@ -564,6 +564,27 @@ test('paso 6: plural — nivel 2 coherente con la transformación real', () => {
 test('paso 6: indefinido — nivel 2 según el género', () => {
   const w = app(), it = ITEMS6.find((i) => i.skill === 'indefinido' && i.answer === 'eine');
   assert.match(R(w).reglaAplicada(it), /femenino/);
+});
+test('haben/sein: nivel 1 por el resultado («algo cambia en ti»); nivel 2 con el bloque infinitivo – ist/hat – participio', () => {
+  const w = app(), h = (l) => ITEMS5.find((i) => i.skill === 'hilfsverb' && i.lemma === l);
+  assert.match(R(w).pregunta(h('ankommen')), /algo cambia en ti/); assert.doesNotMatch(R(w).pregunta(h('ankommen')), /lleva objeto|trayecto/);
+  assert.match(R(w).reglaAplicada(h('ankommen')), /algo cambia en ti.*sein.*Apréndelo en bloque: ankommen – ist angekommen\./);
+  assert.match(R(w).reglaAplicada(h('schlafen')), /haces una actividad.*schlafen – hat geschlafen\./);
+  assert.match(R(w).reglaAplicada(h('bleiben')), /excepción.*bleiben – ist geblieben\./);
+  for (const it of ITEMS5.filter((i) => i.skill === 'hilfsverb')) assert.ok(it.meta && it.meta.participio, 'sin participio: ' + it.id);
+});
+test('haben/sein: la explicación de los ejercicios de pasado contrasta actividad y cambio, y da el bloque', () => {
+  const e = (id) => TODOS.find((i) => i.id === id).explanation;
+  assert.match(e('pas-aux-ankommen'), /llegas: tu lugar cambió → «sein».*Bloque: ankommen – ist angekommen.*Compara: warten \(esperar\) es una actividad: hat gewartet/);
+  assert.match(e('pas-aux-einschlafen'), /Compara: schlafen \(dormir\) es un estado: hat geschlafen/);
+  assert.match(e('pas-aux-kaufen'), /haces una actividad → «haben».*Bloque: kaufen – hat gekauft/);
+  for (const it of TODOS.filter((i) => /^pasado-(auxiliar|pieza)$/.test(i.skill))) assert.doesNotMatch(it.explanation, /vas a otro lugar o cambias de estado/, it.id);
+});
+test('indefinido: el nivel 1 no muestra el artículo del sustantivo (eso ya sería la respuesta)', () => {
+  const w = app(); for (const it of ITEMS6.filter((i) => i.skill === 'indefinido')) assert.doesNotMatch(R(w).pregunta(it), /\b(der|die|das) /i, it.id);
+});
+test('traducciones: todo ejercicio de gramática con traducción la muestra; los de orden y verbos la tienen por otra vía', () => {
+  for (const it of TODOS.filter((i) => ['artikel', 'deklination', 'konnektoren', 'praepositionen', 'satzbau'].includes(i.module) && i.type !== 'order' && i.translation)) assert.equal(it.needs_translation, true, 'traducción oculta: ' + it.id);
 });
 test('paso 6: las reglas de lecciones-v1 no traen jerga ni numeración en el título', () => {
   const d = JSON.parse(fs.readFileSync(path.join(RAIZ, 'content/lecciones-v1/reglas.json'), 'utf8')), txt = JSON.stringify(d.datos, (k, v) => (k === 'fuentes' ? undefined : v));   // los nombres de los archivos de origen no se ven en pantalla

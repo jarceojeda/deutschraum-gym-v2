@@ -181,7 +181,7 @@
       }
       if (v.module === 'verben' && ctx.verbos && ctx.verbos[parts[0]]) box.appendChild(h('div.p-es', { 'data-verb-es': parts[0] }, '= ' + ctx.verbos[parts[0]]));   // significado del verbo (todas las habilidades)
       if (v.type === 'order' && item.translation) box.appendChild(h('div.p-tr', '“' + item.translation + '”'));
-      if (v.showTranslation && v.translation) box.appendChild(h('div.p-tr', '“' + v.translation + '”'));
+      if (v.showTranslation && v.translation && v.type !== 'order') box.appendChild(h('div.p-tr', '“' + v.translation + '”'));
       var temaOculto = item.module === 'wortschatz' && item.skill === 'de-es';   // paso 6: la pista de tema («comida y bebidas…») no ayuda a traducir: no se muestra (los datos quedan)
       var p1 = !tras && D.rules.pregunta(item);   // con pista en dos niveles, la pista vieja (que repetía la traducción o daba la respuesta) ya no se muestra antes de responder
       if (p1 || temaOculto) { /* nivel 1 más abajo, o pista de tema oculta */ } else if (v.hint && !tras && pistaRevela(item, v.hint)) {
